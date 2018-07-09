@@ -1,0 +1,30 @@
+buildscript {
+    ext {
+        kotlin_version = '1.2.51'
+
+        supportLib_version = '1.0.0-alpha1'
+        constraintLayout_version = '2.0.0-alpha1'
+
+        aacNavigation_version = '1.0.0-alpha02'
+
+        junit_version = '4.12'
+        espresso_version = '3.1.0-alpha3'
+        testRunner_version = '1.1.0-alpha3'
+    }
+
+    repositories {
+        google()
+        jcenter()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:3.3.0-alpha02'
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        jcenter()
+    }
+}
