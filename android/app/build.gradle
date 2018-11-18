@@ -26,6 +26,12 @@ apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-android-extensions'
 apply plugin: 'kotlin-kapt'
 
+def signingPropertiesFile = file('../../_ci/secret/playstore.properties')
+def keystoreProperties = new Properties()
+if (signingPropertiesFile && signingPropertiesFile.isFile()) {
+    keystoreProperties.load(new FileInputStream(signingPropertiesFile))
+}
+
 android {
     compileSdkVersion versions.compileSdk
 
@@ -37,6 +43,23 @@ android {
         versionName "alpha1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
+
+    signingConfigs {
+        debug {
+            storeFile file('../dev.keystore')
+            storePassword 'devdev'
+            keyAlias 'dev'
+            keyPassword 'devdev'
+        }
+        release {
+            // TODO fallback to dev if not CI
+            storeFile = keystoreProperties['storeFile'] ? file("${signingPropertiesFile.parentFile.absolutePath}/${keystoreProperties['storeFile']}") : null
+            storePassword = keystoreProperties['storePassword']
+            keyAlias = keystoreProperties['keyAlias']
+            keyPassword = keystoreProperties['keyPassword']
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
