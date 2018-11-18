@@ -2,16 +2,17 @@ image: "java:8"
 
 before_script:
   - export GRADLE_USER_HOME=$PWD/.gradle
-  - ANDROID_HOME=$PWD/android-sdk bash ./_ci/ci_setup.sh
+  - export ANDROID_HOME=$PWD/android-sdk
+  - bash ./_ci/ci_setup.sh
   # - git config --file=.gitmodules submodule.build/secret.url https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/shhtapp/shhtapp-secret.git
   # - git submodule sync
   # - git submodule update --init _ci/secret
 
 cache:
   paths:
-  - $PWD/.gradle/wrapper
-  - $PWD/.gradle/caches
-  - $PWD/android-sdk
+  - $GRADLE_USER_HOME/wrapper
+  - $GRADLE_USER_HOME/caches
+  - $ANDROID_HOME/android-sdk
 
 stages:
   - build
@@ -19,7 +20,7 @@ stages:
 build:
   stage: build
   script:
-    - ANDROID_HOME=$PWD/android-sdk bash ./_ci/android.sh standard "${CI_JOB_ID}" "${CI_COMMIT_SHA}" "${CI_COMMIT_REF_NAME}"
+    - bash ./_ci/android.sh standard "${CI_JOB_ID}" "${CI_COMMIT_SHA}" "${CI_COMMIT_REF_NAME}"
   artifacts:
     paths:
     - artifacts/
