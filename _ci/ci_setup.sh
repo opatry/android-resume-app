@@ -49,4 +49,4 @@ cat "${cur_dir}/package_file.txt"
 
 # the --package_file option seems broken right now, use a workaround in the meantime (see https://issuetracker.google.com/issues/66465833)
 # ( sleep 5 && while [ 1 ]; do sleep 1; echo y; done ) | sdkmanager --package_file="${cur_dir}/package_file.txt"
-while read -r pkg; do echo "y" | sdkmanager "${pkg}"; done <"${cur_dir}/package_file.txt"
+while read -r pkg; do echo "y" | sdkmanager "${pkg}"; done <"${cur_dir}/package_file.txt" >> /dev/null
