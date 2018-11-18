@@ -42,7 +42,7 @@ gradle_task="assembleDebug"
   # build the application using Gradle
   cd "${app_dir}"
 
-  ./gradlew --console rich "${gradle_task}" # TODO lintRelease sonarqube -DbuildType=release
+  ./gradlew --console=rich "${gradle_task}" # TODO lintRelease sonarqube -DbuildType=release
 
   # TODO flavors
   # output_file="${output_dir}/app-${flavor}-${build_number}-${short_commit}.apk"
