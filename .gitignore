@@ -2,6 +2,6 @@ android/.idea/sonarlint/
 android/.idea/misc.xml
 android/.idea/gradle.xml
 android/.idea/caches
-_ci/android-sdk-*
+_ci/android-sdk*
 android/.idea/encodings.xml
 android/.idea/runConfigurations.xml

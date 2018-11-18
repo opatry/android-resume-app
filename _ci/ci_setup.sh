@@ -23,14 +23,14 @@ case $(uname -s) in
   ;;
 esac
 
-export ANDROID_HOME="${cur_dir}/android-sdk-${os}"
+ANDROID_HOME="${ANDROID_HOME:-${cur_dir}/android-sdk}"
 
 if [ ! -f "${ANDROID_HOME}/tools/bin/sdkmanager" ]; then
   # Download and unzip Android sdk
   echo "Downloading Android SDK '${android_sdk_zip_version}' for '${os}'"
   output_file="${cur_dir}/sdk-tools-${os}-${android_sdk_zip_version}.zip"
   curl "https://dl.google.com/android/repository/sdk-tools-${os}-${android_sdk_zip_version}.zip" --output "${output_file}"
-  unzip "${output_file}" -d "${ANDROID_HOME}"
+  unzip -q "${output_file}" -d "${ANDROID_HOME}"
   rm "${output_file}"
 fi
 

@@ -26,7 +26,9 @@ info "build_number: '${YELLOW}${build_number}${RESET}'"
 info "git_commit: '${YELLOW}${git_commit}${RESET}'"
 info "git_branch: '${YELLOW}${git_branch}${RESET}'"
 
-gradle_task="assemble$(capitalize "$flavor")Release"
+# TODO flavors
+# gradle_task="assemble$(capitalize "$flavor")Release"
+gradle_task="assembleRelease"
 
 (
   step "Building application for '${YELLOW}${flavor}${RESET}' edition"
@@ -41,10 +43,13 @@ gradle_task="assemble$(capitalize "$flavor")Release"
 
   ./gradlew --console rich "${gradle_task}" # TODO lintRelease sonarqube -DbuildType=release
 
-  output_file="${output_dir}/MyCV-${flavor}-${build_number}-${short_commit}.apk"
+  # TODO flavors
+  # output_file="${output_dir}/app-${flavor}-${build_number}-${short_commit}.apk"
+  output_file="${output_dir}/app-${build_number}-${short_commit}.apk"
 
   # TODO use gradle to customize output filename
-  cp "app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk" "${output_file}"
+  # cp "app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk" "${output_file}"
+  cp "app/build/outputs/apk/release/app-release.apk" "${output_file}"
 
   info "APK available '${YELLOW}${output_file}${RESET}'"
   step_done
