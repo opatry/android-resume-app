@@ -27,8 +27,9 @@ info "git_commit: '${YELLOW}${git_commit}${RESET}'"
 info "git_branch: '${YELLOW}${git_branch}${RESET}'"
 
 # TODO flavors
+# TODO release build
 # gradle_task="assemble$(capitalize "$flavor")Release"
-gradle_task="assembleRelease"
+gradle_task="assembleDebug"
 
 (
   step "Building application for '${YELLOW}${flavor}${RESET}' edition"
@@ -49,7 +50,8 @@ gradle_task="assembleRelease"
 
   # TODO use gradle to customize output filename
   # cp "app/build/outputs/apk/${flavor}/release/app-${flavor}-release.apk" "${output_file}"
-  cp "app/build/outputs/apk/release/app-release.apk" "${output_file}"
+  # TODO release build
+  cp "app/build/outputs/apk/debug/app-debug.apk" "${output_file}"
 
   info "APK available '${YELLOW}${output_file}${RESET}'"
   step_done
