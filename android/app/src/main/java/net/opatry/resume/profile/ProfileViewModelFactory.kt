@@ -28,6 +28,6 @@ import java.io.File
 
 class ProfileViewModelFactory(val profileFile: File) : ViewModelProvider.Factory {
     override fun <T : ViewModel?> create(modelClass: Class<T>): T {
-        return ProfileViewModel(profileFile)
+        return ProfileViewModel(profileFile) as T
     }
 }
