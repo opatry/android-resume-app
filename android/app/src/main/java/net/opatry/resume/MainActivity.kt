@@ -1,21 +1,67 @@
+/*
+ Copyright 2018 Olivier Patry
+
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the Software
+ is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
 package net.opatry.resume
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProviders
 import kotlinx.android.synthetic.main.main_activity.*
-import net.opatry.resume.R.drawable.ic_launcher_background
 import net.opatry.resume.R.layout.main_activity
+import net.opatry.resume.profile.ProfileViewModel
+import net.opatry.resume.profile.ProfileViewModelFactory
+import java.io.File
+
+fun <T> LifecycleOwner.observe(liveData: LiveData<T>, block: (value: T) -> Unit) {
+    liveData.observe(this, Observer<T> {
+        block(it)
+    })
+}
 
 class MainActivity : AppCompatActivity() {
 
+    private val profileViewModel: ProfileViewModel by lazy {
+        ViewModelProviders.of(this, ProfileViewModelFactory(File(cacheDir, "profile.json"))) // FIXME define invalidate policy
+                .get(ProfileViewModel::class.java)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContentView(main_activity)
 
-        main_avatar.setImageResource(ic_launcher_background)
-        main_name.text = "Olivier Patry"
-    }
+        observe(profileViewModel.profileDisplayName) { displayName ->
+            main_name.text = displayName
+        }
 
+        profileViewModel.fetchProfile()
+
+        // FIXME in ViewModel?
+        GlideApp.with(this)
+                .load(profileViewModel.gravatar.imageUrl())
+                .placeholder(R.mipmap.ic_launcher)
+                .into(main_avatar)
+    }
 }

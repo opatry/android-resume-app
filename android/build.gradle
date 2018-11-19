@@ -1,27 +1,75 @@
+/*
+ Copyright 2018 Olivier Patry
+
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the Software
+ is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
 buildscript {
-    ext {
-        kotlin_version = '1.2.51'
-
-        supportLib_version = '1.0.0-alpha1'
-        constraintLayout_version = '2.0.0-alpha1'
-
-        aacNavigation_version = '1.0.0-alpha02'
-
-        junit_version = '4.12'
-        espresso_version = '3.1.0-alpha3'
-        testRunner_version = '1.1.0-alpha3'
-    }
+    ext.versions = [
+            'compileSdk'         : 28,
+            'minSdk'             : 21,
+            'targetSdk'          : 28,
+            'agp'                : '3.2.1',
+            'androidx'           : '1.0.0',
+            'appcompat'          : '1.0.0',
+            'androidxCollection' : '1.0.0',
+            'androidxCoreRuntime': '2.0.1-alpha01',
+            'circleImageView'    : '2.2.0',
+            'constraintLayout'   : '2.0.0-alpha2',
+            'coreKtx'            : '1.0.0',
+            'coroutines'         : '1.0.0',
+            'crashlytics'        : '2.9.5',
+            'espresso'           : '3.1.0',
+            'fabric'             : '1.25.4',
+            'firebase'           : '16.0.3',
+            'glide'              : '4.8.0',
+            'googleServices'     : '4.0.1',
+            'gson'               : '2.8.5',
+            'junit'              : '4.12',
+            'jsoup'              : '1.11.3',
+            'kotlin'             : '1.3.10',
+            'leak_canary'        : '1.6.2',
+            'lifecycle'          : '2.0.0',
+            'material'           : '1.0.0',
+            'navigation'         : '1.0.0-alpha07',
+            'room'               : '2.1.0-alpha02',
+            'test_rules'         : '1.1.0',
+            'test_runner'        : '1.1.0',
+            'ui_automator'       : '2.2.0'
+    ]
 
     repositories {
         google()
         jcenter()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:3.3.0-alpha02'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath "com.android.tools.build:gradle:${versions.agp}"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${versions.kotlin}"
     }
 }
 
+apply plugin: 'idea'
+idea {
+    module {
+        excludeDirs += file('_ci')
+    }
+}
 allprojects {
     repositories {
         google()
