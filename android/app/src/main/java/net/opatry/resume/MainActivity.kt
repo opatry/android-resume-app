@@ -36,6 +36,8 @@ import kotlinx.android.synthetic.main.main_activity.*
 import net.opatry.resume.R.layout.main_activity
 import net.opatry.resume.profile.ProfileViewModel
 import net.opatry.resume.profile.ProfileViewModelFactory
+import net.opatry.resume.project.ui.ProjectsAdapter
+import net.opatry.resume.project.ui.ProjectsViewModel
 import java.io.File
 
 fun <T> LiveData<T>.observe(lifecycleOwner: LifecycleOwner, atLeast: Lifecycle.State = Lifecycle.State.INITIALIZED, block: (value: T) -> Unit) {
@@ -58,6 +60,13 @@ class MainActivity : AppCompatActivity() {
                 .get(ProfileViewModel::class.java)
     }
 
+    private val projectsViewModel: ProjectsViewModel by lazy {
+        ViewModelProviders.of(this)
+                .get(ProjectsViewModel::class.java)
+    }
+
+    private val projectsAdapter = ProjectsAdapter()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -71,6 +80,12 @@ class MainActivity : AppCompatActivity() {
             main_name.text = displayName
         }
         profileViewModel.fetchProfile()
+
+        projects_list.adapter = projectsAdapter
+        projectsViewModel.projectsListLive.observe(this) { projects ->
+            projectsAdapter.submitList(projects)
+        }
+        projectsViewModel.fetchProjects()
 
         // FIXME in ViewModel?
         GlideApp.with(this)
