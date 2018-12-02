@@ -23,7 +23,11 @@
 package net.opatry.resume
 
 import android.os.Bundle
+import android.preference.PreferenceManager
+import android.view.Menu
+import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
@@ -34,13 +38,20 @@ import net.opatry.resume.profile.ProfileViewModel
 import net.opatry.resume.profile.ProfileViewModelFactory
 import java.io.File
 
-fun <T> LifecycleOwner.observe(liveData: LiveData<T>, block: (value: T) -> Unit) {
-    liveData.observe(this, Observer<T> {
-        block(it)
+fun <T> LiveData<T>.observe(lifecycleOwner: LifecycleOwner, atLeast: Lifecycle.State = Lifecycle.State.INITIALIZED, block: (value: T) -> Unit) {
+    observe(lifecycleOwner, Observer<T> {
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(atLeast)) {
+            block(it)
+        }
     })
 }
 
 class MainActivity : AppCompatActivity() {
+
+    private val prefsViewModel: PrefsViewModel by lazy {
+        ViewModelProviders.of(this, PrefsViewModelFactory(PreferenceManager.getDefaultSharedPreferences(applicationContext))) // FIXME inject
+                .get(PrefsViewModel::class.java)
+    }
 
     private val profileViewModel: ProfileViewModel by lazy {
         ViewModelProviders.of(this, ProfileViewModelFactory(File(cacheDir, "profile.json"))) // FIXME define invalidate policy
@@ -52,10 +63,13 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(main_activity)
 
-        observe(profileViewModel.profileDisplayName) { displayName ->
-            main_name.text = displayName
+        prefsViewModel.nightMode.observe(this, Lifecycle.State.RESUMED) {
+             recreate()
         }
 
+        profileViewModel.profileDisplayName.observe(this) { displayName ->
+            main_name.text = displayName
+        }
         profileViewModel.fetchProfile()
 
         // FIXME in ViewModel?
@@ -63,5 +77,18 @@ class MainActivity : AppCompatActivity() {
                 .load(profileViewModel.gravatar.imageUrl())
                 .placeholder(R.mipmap.ic_launcher)
                 .into(main_avatar)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.main_menu, menu)
+        return super.onCreateOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem?) = when (item?.itemId) {
+        R.id.main_daynight -> {
+            prefsViewModel.toggleNightMode()
+            true
+        }
+        else -> super.onOptionsItemSelected(item)
     }
 }
