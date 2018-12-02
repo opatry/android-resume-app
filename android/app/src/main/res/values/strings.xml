@@ -22,4 +22,5 @@
 
 <resources>
     <string name="app_name">My Resume</string>
+    <string name="main_daynight">Day/Night</string>
 </resources>

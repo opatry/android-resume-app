@@ -22,9 +22,26 @@
   -->
 
 <resources>
-    <color name="colorPrimary">#008577</color>
-    <color name="colorPrimaryDark">#00574B</color>
-    <color name="colorAccent">#D81B60</color>
+    <color name="colorPrimary">#a572ae</color>
+    <color name="colorPrimaryDark">#75457e</color>
+    <color name="colorAccent">#3b69b3</color>
+
+    <color name="lightBackground">#FFFFFFFF</color>
+    <color name="darkBackground">#FF2F2F2F</color>
+
+    <color name="black">#FF000000</color>
+    <color name="primaryBlack">#DE000000</color> <!-- 87% opacity -->
+    <color name="secondaryBlack">#8F000000</color> <!-- 56% opacity -->
+    <color name="hintBlack">#61000000</color> <!-- 38% opacity -->
+    <color name="inactiveBlack">#42000000</color> <!-- 26% opacity -->
+    <color name="ghostBlack">#1F000000</color> <!-- 12% opacity -->
+
+    <color name="white">#FFFFFFFF</color>
+    <color name="primaryWhite">#DEFFFFFF</color> <!-- 87% opacity -->
+    <color name="secondaryWhite">#8FFFFFFF</color> <!-- 56% opacity -->
+    <color name="hintWhite">#61FFFFFF</color> <!-- 38% opacity -->
+    <color name="inactiveWhite">#42FFFFFF</color> <!-- 26% opacity -->
+    <color name="ghostWhite">#1FFFFFFF</color> <!-- 12% opacity -->
 
     <color name="profile_picture_border_color">@color/colorAccent</color>
 </resources>
