@@ -84,6 +84,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:${versions.coroutines}")
 
     implementation("androidx.appcompat:appcompat:${versions.supportLib}")
+    implementation("androidx.core:core-ktx:${versions.coreKtx}")
     implementation("androidx.lifecycle:lifecycle-extensions:${versions.lifecycle}")
 
     implementation("com.google.code.gson:gson:${versions.gson}")
