@@ -22,9 +22,36 @@
 
 package net.opatry.resume.project
 
-data class ProjectDesc(val id: Int, val name: String) {
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
+interface IProjectDesc {
+    val id: Int
+    val name: String
 }
 
-data class Project(val projectDesc: ProjectDesc) {
+private data class ProjectDesc(override val id: Int, override val name: String) : IProjectDesc
+
+interface IProject {
+    val projectDesc: IProjectDesc
+}
+
+private data class Project(override val projectDesc: ProjectDesc) : IProject {
+}
+
+interface IProjectRepository {
+    suspend fun getProjects(): List<IProjectDesc>
+}
+
+object StubProjectRepository : IProjectRepository {
+    private val projectsList = ArrayList<IProjectDesc>()
+
+    override suspend fun getProjects() = withContext(Dispatchers.IO) {
+        delay(1500)
+        repeat(10) {
+            projectsList.add(ProjectDesc(it, "FOOO $it"))
+        }
+        return@withContext projectsList
+    }
 }
