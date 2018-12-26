@@ -34,31 +34,37 @@ import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.*
 
+interface IProfile {
+    val displayName: String
+    val imageUrl : String
+}
+
 interface IProfileRepository {
-    // FIXME shouldn't be flagged Gravatar, need to define a more generic API
-    suspend fun loadGravatarProfile() : GravatarEntry
-    // FIXME really part of this API or from the generic profile API to come
-    fun getProfileImageUrl() : String
+    suspend fun getProfile() : IProfile
 }
 
 @Throws(JsonSyntaxException::class)
 private fun gravatarProfileFromJson(profileJson: String) = Gson().fromJson(profileJson, GravatarProfile::class.java)!!
 
+private data class GravatarProfileImpl(private val gravatar: Gravatar, private val gravatarEntry: GravatarEntry) : IProfile {
+    override val displayName: String
+        get() = gravatarEntry.displayName
+    override val imageUrl
+        get() = gravatar.imageUrl()
+}
+
 class GravatarProfileRepository(private val profileFile: File) : IProfileRepository {
 
-    val gravatar = getGravatar(Date())
-
-    override suspend fun loadGravatarProfile() = withContext(Dispatchers.IO) {
+    override suspend fun getProfile(): IProfile = withContext(Dispatchers.IO) {
+        val gravatar = getGravatar(Date())
         val hasCache = profileFile.exists()
         val profileUrl = if (hasCache) "file://${profileFile.absolutePath}" else gravatar.profileUrl()
         val profileJson = URL(profileUrl).readText()
         if (!hasCache) {
             profileFile.writeText(profileJson)
         }
-        gravatarProfileFromJson(profileJson)
-    }.entry.first()
-
-    override fun getProfileImageUrl() = gravatar.imageUrl()
+        GravatarProfileImpl(gravatar, gravatarProfileFromJson(profileJson).entry.first())
+    }
 
     private fun getGravatar(date: Date): Gravatar {
         val calendar = Calendar.getInstance().apply { time = date }

@@ -48,9 +48,9 @@ class ProfileViewModel(private val repository: IProfileRepository) : ViewModel()
     fun fetchProfile() {
         if (profileImageUrl.value == null) {
             launch {
-                val profile = repository.loadGravatarProfile()
+                val profile = repository.getProfile()
                 profileDisplayName.value = profile.displayName
-                profileImageUrl.value = repository.getProfileImageUrl()
+                profileImageUrl.value = profile.imageUrl
             }
         }
     }
