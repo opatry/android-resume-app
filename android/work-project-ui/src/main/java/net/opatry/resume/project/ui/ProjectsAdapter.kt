@@ -30,7 +30,7 @@ import androidx.annotation.LayoutRes
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import net.opatry.resume.project.ProjectDesc
+import net.opatry.resume.project.IProjectDesc
 
 sealed class ProjectDescViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
@@ -46,7 +46,7 @@ sealed class ProjectDescViewHolder(itemView: View) : RecyclerView.ViewHolder(ite
     class ConcreteProjectViewHolder(parent: ViewGroup)
         : ProjectDescViewHolder(LayoutInflater.from(parent.context).inflate(LayoutId, parent, false)) {
 
-        fun bind(projectDesc: ProjectDesc) {
+        fun bind(projectDesc: IProjectDesc) {
             itemView.findViewById<TextView>(R.id.project_name).text = projectDesc.name
         }
 
@@ -57,15 +57,18 @@ sealed class ProjectDescViewHolder(itemView: View) : RecyclerView.ViewHolder(ite
     }
 }
 
-val PROJECT_DESC_DIFF = object: DiffUtil.ItemCallback<ProjectDesc>() {
-    override fun areItemsTheSame(oldItem: ProjectDesc, newItem: ProjectDesc) = oldItem == newItem
+val PROJECT_DESC_DIFF = object : DiffUtil.ItemCallback<IProjectDesc>() {
+    override fun areItemsTheSame(oldItem: IProjectDesc, newItem: IProjectDesc) = oldItem == newItem
 
-    override fun areContentsTheSame(oldItem: ProjectDesc, newItem: ProjectDesc) = true
+    override fun areContentsTheSame(oldItem: IProjectDesc, newItem: IProjectDesc) = true
 }
 
-val EMPTY_PROJECT = ProjectDesc(-1, "")
+val EMPTY_PROJECT = object : IProjectDesc {
+    override val id: Int = -1
+    override val name: String = ""
+}
 
-class ProjectsAdapter : ListAdapter<ProjectDesc, ProjectDescViewHolder>(PROJECT_DESC_DIFF) {
+class ProjectsAdapter : ListAdapter<IProjectDesc, ProjectDescViewHolder>(PROJECT_DESC_DIFF) {
 
     init {
         setHasStableIds(true)
@@ -89,7 +92,7 @@ class ProjectsAdapter : ListAdapter<ProjectDesc, ProjectDescViewHolder>(PROJECT_
         else -> ProjectDescViewHolder.ConcreteProjectViewHolder.LayoutId
     }
 
-    override fun submitList(list: List<ProjectDesc>?) {
+    override fun submitList(list: List<IProjectDesc>?) {
         if (list?.isEmpty() == false) {
             super.submitList(list)
         } else {

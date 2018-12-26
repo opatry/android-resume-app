@@ -27,32 +27,22 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import net.opatry.resume.project.ProjectDesc
+import net.opatry.resume.project.IProjectDesc
+import net.opatry.resume.project.IProjectRepository
 import kotlin.coroutines.CoroutineContext
 
-class ProjectsViewModel : ViewModel(), CoroutineScope {
+class ProjectsViewModel(private val repository: IProjectRepository) : ViewModel(), CoroutineScope {
 
     private val job = Job()
     override var coroutineContext: CoroutineContext = Dispatchers.Main + job
 
-    private val projectsList = ArrayList<ProjectDesc>()
-    val projectsListLive = MutableLiveData<List<ProjectDesc>>()
-
-    init {
-        projectsListLive.value = projectsList
-    }
+    val projectsListLive = MutableLiveData<List<IProjectDesc>>()
 
     fun fetchProjects() {
-        if (projectsList.isEmpty()) {
+        if (projectsListLive.value == null) {
             launch {
-                delay(1500)
-                repeat(10) {
-                    delay(1500)
-                    projectsList.add(ProjectDesc(it, "FOOO ${projectsList.size}"))
-                    projectsListLive.value = ArrayList(projectsList)
-                }
+                projectsListLive.value = repository.getProjects()
             }
         }
     }

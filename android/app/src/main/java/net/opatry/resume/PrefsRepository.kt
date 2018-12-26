@@ -20,14 +20,20 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.resume.profile
+package net.opatry.resume
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import java.io.File
+import android.content.SharedPreferences
 
-class ProfileViewModelFactory(val profileFile: File) : ViewModelProvider.Factory {
-    override fun <T : ViewModel?> create(modelClass: Class<T>): T {
-        return ProfileViewModel(profileFile) as T
+abstract class PrefsRepository(open val prefs: SharedPreferences, private val prefKeyPrefix: String)
+    : SharedPreferences.OnSharedPreferenceChangeListener {
+
+    fun getKey(key: String) = "$prefKeyPrefix.$key"
+
+    fun bind() {
+        prefs.registerOnSharedPreferenceChangeListener(this)
+    }
+
+    fun unbind() {
+        prefs.unregisterOnSharedPreferenceChangeListener(this)
     }
 }

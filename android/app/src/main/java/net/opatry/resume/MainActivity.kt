@@ -23,7 +23,6 @@
 package net.opatry.resume
 
 import android.os.Bundle
-import android.preference.PreferenceManager
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
@@ -31,14 +30,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProviders
 import kotlinx.android.synthetic.main.main_activity.*
 import net.opatry.resume.R.layout.main_activity
 import net.opatry.resume.profile.ProfileViewModel
-import net.opatry.resume.profile.ProfileViewModelFactory
 import net.opatry.resume.project.ui.ProjectsAdapter
 import net.opatry.resume.project.ui.ProjectsViewModel
-import java.io.File
+import org.koin.android.ext.android.inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 fun <T> LiveData<T>.observe(lifecycleOwner: LifecycleOwner, atLeast: Lifecycle.State = Lifecycle.State.INITIALIZED, block: (value: T) -> Unit) {
     observe(lifecycleOwner, Observer<T> {
@@ -50,21 +48,13 @@ fun <T> LiveData<T>.observe(lifecycleOwner: LifecycleOwner, atLeast: Lifecycle.S
 
 class MainActivity : AppCompatActivity() {
 
-    private val prefsViewModel: PrefsViewModel by lazy {
-        ViewModelProviders.of(this, PrefsViewModelFactory(PreferenceManager.getDefaultSharedPreferences(applicationContext))) // FIXME inject
-                .get(PrefsViewModel::class.java)
-    }
+    private val prefs by inject<AppsPrefsRepository>()
 
-    private val profileViewModel: ProfileViewModel by lazy {
-        ViewModelProviders.of(this, ProfileViewModelFactory(File(cacheDir, "profile.json"))) // FIXME define invalidate policy
-                .get(ProfileViewModel::class.java)
-    }
+    private val profileViewModel by viewModel<ProfileViewModel>()
 
-    private val projectsViewModel: ProjectsViewModel by lazy {
-        ViewModelProviders.of(this)
-                .get(ProjectsViewModel::class.java)
-    }
+    private val projectsViewModel by viewModel<ProjectsViewModel>()
 
+    // FIXME should be in a dedicated fragment
     private val projectsAdapter = ProjectsAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,12 +62,19 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(main_activity)
 
-        prefsViewModel.nightMode.observe(this, Lifecycle.State.RESUMED) {
+        prefs.nightMode.observe(this, Lifecycle.State.RESUMED) {
              recreate()
         }
 
         profileViewModel.profileDisplayName.observe(this) { displayName ->
             main_name.text = displayName
+        }
+
+        profileViewModel.profileImageUrl.observe(this) { profileImageUrl ->
+            GlideApp.with(this)
+                    .load(profileImageUrl)
+                    .placeholder(R.mipmap.ic_launcher)
+                    .into(main_avatar)
         }
         profileViewModel.fetchProfile()
 
@@ -86,12 +83,6 @@ class MainActivity : AppCompatActivity() {
             projectsAdapter.submitList(projects)
         }
         projectsViewModel.fetchProjects()
-
-        // FIXME in ViewModel?
-        GlideApp.with(this)
-                .load(profileViewModel.gravatar.imageUrl())
-                .placeholder(R.mipmap.ic_launcher)
-                .into(main_avatar)
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -101,7 +92,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onOptionsItemSelected(item: MenuItem?) = when (item?.itemId) {
         R.id.main_daynight -> {
-            prefsViewModel.toggleNightMode()
+            prefs.toggleNightMode()
             true
         }
         else -> super.onOptionsItemSelected(item)
