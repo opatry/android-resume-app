@@ -92,7 +92,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-extensions:${versions.lifecycle}")
     implementation("com.android.support.constraint:constraint-layout:${versions.constraintLayout}")
     implementation("com.google.android.material:material:${versions.material}")
-    implementation("com.google.code.gson:gson:${versions.gson}")
 
     // DI
     implementation("org.koin:koin-android:${versions.koin}")
@@ -103,6 +102,6 @@ dependencies {
     implementation("com.github.bumptech.glide:glide:${versions.glide}")
     kapt("com.github.bumptech.glide:compiler:${versions.glide}")
 
-    implementation(project(':kravatar'))
     implementation(project(':work-project-ui'))
+    implementation(project(':profile-ui'))
 }
