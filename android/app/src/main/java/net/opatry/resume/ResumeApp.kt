@@ -23,15 +23,53 @@
 package net.opatry.resume
 
 import android.app.Application
+import android.os.Build
+import android.os.StrictMode
 import net.opatry.resume.di.AppModule
 import org.koin.android.ext.android.startKoin
+
+
 
 class ResumeApp : Application() {
 
     override fun onCreate() {
+        if (BuildConfig.DEBUG) {
+            configureStrictMode()
+        }
+
         super.onCreate()
 
         startKoin(this, listOf(AppModule))
+    }
+
+    private fun configureStrictMode() {
+        val threadPolicyBuilder = StrictMode.ThreadPolicy.Builder()
+                .detectDiskReads()
+                .detectDiskWrites()
+                .detectNetwork()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            threadPolicyBuilder.detectResourceMismatches()
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            threadPolicyBuilder.detectUnbufferedIo()
+        }
+        StrictMode.setThreadPolicy(threadPolicyBuilder
+                .penaltyLog()
+                .penaltyFlashScreen()
+                .build())
+
+        val vmPolicyBuilder = StrictMode.VmPolicy.Builder()
+                .detectLeakedClosableObjects()
+                .detectActivityLeaks()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vmPolicyBuilder.detectContentUriWithoutPermission()
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            vmPolicyBuilder.detectNonSdkApiUsage()
+        }
+        StrictMode.setVmPolicy(vmPolicyBuilder
+                .penaltyLog()
+                .build())
     }
 
 }
