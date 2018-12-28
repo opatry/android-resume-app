@@ -29,9 +29,10 @@ import kotlinx.coroutines.withContext
 interface IProjectDesc {
     val id: Int
     val name: String
+    val iconName: String
 }
 
-private data class ProjectDesc(override val id: Int, override val name: String) : IProjectDesc
+private data class ProjectDesc(override val id: Int, override val name: String, override val iconName: String) : IProjectDesc
 
 interface IProject {
     val projectDesc: IProjectDesc
@@ -45,12 +46,28 @@ interface IProjectRepository {
 }
 
 object StubProjectRepository : IProjectRepository {
-    private val projectsList = ArrayList<IProjectDesc>()
+    private val projectsList = mutableListOf<IProjectDesc>()
 
     override suspend fun getProjects() = withContext(Dispatchers.IO) {
         delay(1500)
         repeat(10) {
-            projectsList.add(ProjectDesc(it, "FOOO $it"))
+            projectsList += ProjectDesc(it, "FOOO $it", "foo")
+        }
+        return@withContext projectsList
+    }
+}
+
+/**
+ * Hardcoded concrete projects until local storage format and remote data API defined.
+ */
+object StaticProjectRepository : IProjectRepository {
+    private val projectsList = mutableListOf<IProjectDesc>()
+
+    override suspend fun getProjects() = withContext(Dispatchers.IO) {
+        if (projectsList.isEmpty()) {
+            projectsList += ProjectDesc(projectsList.size, "MyScript Nebo", "nebo")
+            projectsList += ProjectDesc(projectsList.size, "MyScript Calculator", "calculator")
+            projectsList += ProjectDesc(projectsList.size, "MicroEJ", "microej")
         }
         return@withContext projectsList
     }

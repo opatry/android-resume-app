@@ -22,15 +22,23 @@
 
 package net.opatry.resume.project.ui
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.LayoutRes
+import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import net.opatry.resume.project.IProjectDesc
+
+// TODO move to android-utils
+fun Context.getResourceIdByName(resIdName: String, resType: String) = resources.getIdentifier(resIdName, resType, packageName)
+
+fun Context.getDrawableByName(name: String) = ResourcesCompat.getDrawable(resources, getResourceIdByName(name, "drawable"), theme)
 
 sealed class ProjectDescViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
@@ -46,8 +54,13 @@ sealed class ProjectDescViewHolder(itemView: View) : RecyclerView.ViewHolder(ite
     class ConcreteProjectViewHolder(parent: ViewGroup)
         : ProjectDescViewHolder(LayoutInflater.from(parent.context).inflate(LayoutId, parent, false)) {
 
+        private val projectName = itemView.findViewById<TextView>(R.id.project_name)
+        private val projectIcon = itemView.findViewById<ImageView>(R.id.project_icon)
+
         fun bind(projectDesc: IProjectDesc) {
-            itemView.findViewById<TextView>(R.id.project_name).text = projectDesc.name
+            val context = itemView.context
+            projectName.text = projectDesc.name
+            projectIcon.setImageDrawable(context.getDrawableByName(projectDesc.iconName))
         }
 
         companion object {
@@ -64,8 +77,9 @@ val PROJECT_DESC_DIFF = object : DiffUtil.ItemCallback<IProjectDesc>() {
 }
 
 val EMPTY_PROJECT = object : IProjectDesc {
-    override val id: Int = -1
-    override val name: String = ""
+    override val id = -1
+    override val name = ""
+    override val iconName = ""
 }
 
 class ProjectsAdapter : ListAdapter<IProjectDesc, ProjectDescViewHolder>(PROJECT_DESC_DIFF) {
