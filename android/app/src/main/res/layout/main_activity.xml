@@ -20,52 +20,57 @@
   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
   -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            xmlns:tools="http://schemas.android.com/tools"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fitsSystemWindows="true"
+            android:fillViewport="true">
 
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-                                                   xmlns:app="http://schemas.android.com/apk/res-auto"
-                                                   xmlns:tools="http://schemas.android.com/tools"
-                                                   android:layout_width="match_parent"
-                                                   android:layout_height="match_parent">
-
-
-    <de.hdodenhof.circleimageview.CircleImageView
-        android:id="@+id/main_avatar"
-        android:layout_width="256dp"
-        android:layout_height="256dp"
-        app:civ_border_color="@color/profile_picture_border_color"
-        app:civ_border_width="4dp"
-        app:layout_constraintBottom_toTopOf="@+id/main_name"
-        app:layout_constraintEnd_toEndOf="@+id/main_name"
-        app:layout_constraintHorizontal_bias="0.5"
-        app:layout_constraintStart_toStartOf="@+id/main_name"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed"
-        tools:src="@tools:sample/avatars[8]"/>
-
-    <TextView
-        android:id="@+id/main_name"
-        style="@style/TextAppearance.MaterialComponents.Headline3"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
-        app:layout_constraintBottom_toTopOf="@id/main_project_overview_list"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/main_avatar"
-        tools:text="@tools:sample/full_names"/>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/main_project_overview_list"
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
-        android:orientation="horizontal"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:layout_constraintBottom_toBottomOf="parent"
-        tools:listitem="@layout/main_project_overview_item"/>
+        android:focusableInTouchMode="true"
+        android:descendantFocusability="blocksDescendants">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <de.hdodenhof.circleimageview.CircleImageView
+            android:id="@+id/main_avatar"
+            android:layout_width="256dp"
+            android:layout_height="256dp"
+            app:civ_border_color="@color/profile_picture_border_color"
+            app:civ_border_width="4dp"
+            android:layout_margin="16dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="@+id/main_name"
+            app:layout_constraintStart_toStartOf="@+id/main_name"
+            tools:src="@tools:sample/avatars[2]"/>
+
+        <TextView
+            android:id="@+id/main_name"
+            style="@style/TextAppearance.MaterialComponents.Headline3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/main_avatar"
+            tools:text="@tools:sample/full_names[6]"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/projects_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:scrollbars="horizontal"
+            app:layout_constraintVertical_bias="1"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/main_name"
+            tools:listitem="@layout/project_desc"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

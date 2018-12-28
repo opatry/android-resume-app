@@ -22,15 +22,10 @@
 
 package net.opatry.resume.profile
 
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import com.google.gson.Gson
 import com.google.gson.JsonSyntaxException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import net.opatry.kravatar.Gravatar
 import net.opatry.kravatar.GravatarEntry
 import net.opatry.kravatar.GravatarProfile
@@ -38,51 +33,39 @@ import java.io.File
 import java.net.URL
 import java.text.SimpleDateFormat
 import java.util.*
-import kotlin.coroutines.CoroutineContext
+
+interface IProfile {
+    val displayName: String
+    val imageUrl : String
+}
+
+interface IProfileRepository {
+    suspend fun getProfile() : IProfile
+}
 
 @Throws(JsonSyntaxException::class)
-fun gravatarProfileFromJson(profileJson: String) = Gson().fromJson(profileJson, GravatarProfile::class.java)!!
+private fun gravatarProfileFromJson(profileJson: String) = Gson().fromJson(profileJson, GravatarProfile::class.java)!!
 
-class ProfileViewModel(val profileFile: File) : ViewModel(), CoroutineScope {
+private data class GravatarProfileImpl(private val gravatar: Gravatar, private val gravatarEntry: GravatarEntry) : IProfile {
+    override val displayName: String
+        get() = gravatarEntry.displayName
+    override val imageUrl
+        get() = gravatar.imageUrl()
+}
 
-    private val job = Job()
-    override var coroutineContext: CoroutineContext = Dispatchers.Main + job
+class GravatarProfileRepository(private val profileFile: File) : IProfileRepository {
 
-    val profileDisplayName: /*FIXME not mutable in API*/MutableLiveData<String> by lazy { MutableLiveData<String>() }
-
-    val gravatar = getGravatar(Date())
-
-    init {
-        // TODO define first value built-in app
-        // TODO define caching policy to avoid useless query
-        profileDisplayName.value = "TODO"
-    }
-
-    fun fetchProfile() {
-        launch {
-            val profile = loadGravatarProfile()
-            profileDisplayName.value = profile.displayName
-        }
-    }
-
-    override fun onCleared() {
-        job.cancel()
-        super.onCleared()
-    }
-
-    private suspend fun loadGravatarProfile(): GravatarEntry {
+    override suspend fun getProfile(): IProfile = withContext(Dispatchers.IO) {
+        val gravatar = getGravatar(Date())
         val hasCache = profileFile.exists()
-        return async(Dispatchers.IO) {
-            val profileUrl = if (hasCache) "file://${profileFile.absolutePath}" else gravatar.profileUrl()
-            val profileJson = URL(profileUrl).readText()
-            if (!hasCache) {
-                profileFile.writeText(profileJson)
-            }
-            gravatarProfileFromJson(profileJson)
-        }.await().entry.first()
+        val profileUrl = if (hasCache) "file://${profileFile.absolutePath}" else gravatar.profileUrl()
+        val profileJson = URL(profileUrl).readText()
+        if (!hasCache) {
+            profileFile.writeText(profileJson)
+        }
+        GravatarProfileImpl(gravatar, gravatarProfileFromJson(profileJson).entry.first())
     }
 
-    // TODO extract outside Activity
     private fun getGravatar(date: Date): Gravatar {
         val calendar = Calendar.getInstance().apply { time = date }
         val month = calendar.get(Calendar.MONTH)
@@ -98,7 +81,7 @@ class ProfileViewModel(val profileFile: File) : ViewModel(), CoroutineScope {
             // St Patrick (March 17th)
             weekOfYear == getWeek("$year-03-17") -> "+stpatrick"
             // Christmas (December 24th)
-            weekOfYear == getWeek("$year-12-24") -> "+christmas"
+            //weekOfYear == getWeek("$year-12-24") -> "+christmas"
             // Regular
             else -> ""
         }

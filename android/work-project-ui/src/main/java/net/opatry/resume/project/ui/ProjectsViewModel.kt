@@ -20,14 +20,35 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.resume.profile
+package net.opatry.resume.project.ui
 
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import net.opatry.resume.project.IProjectDesc
+import net.opatry.resume.project.IProjectRepository
+import kotlin.coroutines.CoroutineContext
 
-class ProfileViewModelFactory(val profileFile: File) : ViewModelProvider.Factory {
-    override fun <T : ViewModel?> create(modelClass: Class<T>): T {
-        return ProfileViewModel(profileFile) as T
+class ProjectsViewModel(private val repository: IProjectRepository) : ViewModel(), CoroutineScope {
+
+    private val job = Job()
+    override var coroutineContext: CoroutineContext = Dispatchers.Main + job
+
+    val projectsListLive = MutableLiveData<List<IProjectDesc>>()
+
+    fun fetchProjects() {
+        if (projectsListLive.value == null) {
+            launch {
+                projectsListLive.value = repository.getProjects()
+            }
+        }
+    }
+
+    override fun onCleared() {
+        job.cancel()
+        super.onCleared()
     }
 }

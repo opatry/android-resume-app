@@ -26,50 +26,38 @@ import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 
-class PrefsViewModelFactory(private val prefs: SharedPreferences /*Singleton to be injected*/) : ViewModelProvider.Factory {
-    override fun <T : ViewModel?> create(modelClass: Class<T>): T {
-        return PrefsViewModel(prefs) as T
-    }
-}
-
-class PrefsViewModel(private val prefs: SharedPreferences /*Singleton to be injected*/) : ViewModel(), SharedPreferences.OnSharedPreferenceChangeListener {
+class AppsPrefsRepository(override val prefs: SharedPreferences)
+    : PrefsRepository(prefs, "app") {
 
     val nightMode = MutableLiveData<Boolean>()
 
     init {
-        prefs.registerOnSharedPreferenceChangeListener(this)
+        bind()
 
         applyNightMode()
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         when (key) {
-            NIGHT_MODE_KEY -> applyNightMode()
+            getKey(NIGHT_MODE_KEY) -> applyNightMode()
         }
     }
 
     private fun applyNightMode() {
-        val nightModeValue = prefs.getBoolean(NIGHT_MODE_KEY, DEFAULT_NIGHT_MODE == AppCompatDelegate.MODE_NIGHT_YES)
+        val nightModeValue = prefs.getBoolean(getKey(NIGHT_MODE_KEY), DEFAULT_NIGHT_MODE == AppCompatDelegate.MODE_NIGHT_YES)
         AppCompatDelegate.setDefaultNightMode(if (nightModeValue) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO)
         nightMode.value = nightModeValue
     }
 
     fun toggleNightMode() {
         prefs.edit {
-            putBoolean(NIGHT_MODE_KEY, nightMode.value != true)
+            putBoolean(getKey(NIGHT_MODE_KEY), nightMode.value != true)
         }
     }
 
-    override fun onCleared() {
-        prefs.unregisterOnSharedPreferenceChangeListener(this)
-        super.onCleared()
-    }
-
     companion object {
-        const val NIGHT_MODE_KEY = "app.ui.night_mode"
+        const val NIGHT_MODE_KEY = "night_mode"
         const val DEFAULT_NIGHT_MODE = AppCompatDelegate.MODE_NIGHT_NO
     }
 }
