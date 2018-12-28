@@ -28,7 +28,7 @@ import net.opatry.resume.profile.GravatarProfileRepository
 import net.opatry.resume.profile.IProfileRepository
 import net.opatry.resume.profile.ProfileViewModel
 import net.opatry.resume.project.IProjectRepository
-import net.opatry.resume.project.StubProjectRepository
+import net.opatry.resume.project.StaticProjectRepository
 import net.opatry.resume.project.ui.ProjectsViewModel
 import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
@@ -42,7 +42,10 @@ val AppModule = module {
     single("profile_file") { File(androidContext().filesDir, "profile.json") }
 
     viewModel { ProjectsViewModel(get()) }
-    single<IProjectRepository> { StubProjectRepository }
+    single<IProjectRepository> {
+//        StubProjectRepository
+        StaticProjectRepository
+    }
 
     single { AppsPrefsRepository(get("app_shared_prefs")) }
     single("app_shared_prefs") { PreferenceManager.getDefaultSharedPreferences(androidApplication()) }
