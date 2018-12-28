@@ -25,7 +25,7 @@ apply plugin: 'kotlin'
 
 dependencies {
     testImplementation("junit:junit:${versions.junit}")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:${versions.kotlin}")
+    implementation("org.jetbrains.kotlin:kotlin-stdlib:${versions.kotlin}")
 
     implementation(project(':utils'))
 }

@@ -21,5 +21,9 @@
  */
 
 include ':app'
+include ':profile'
+include ':profile-ui'
+include ':work-project'
+include ':work-project-ui'
 include ':kravatar'
 include ':utils'
