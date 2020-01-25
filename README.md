@@ -4,6 +4,13 @@ This is a toy project used as a lab to test bleeding edge things.
 It's also used to showcase the way I work as a software engineer (Android, Kotlin, Git, Test, CI...).
 The resulting app (if any, anytime) should present my resume (experiences, skills, projects...).
 
+## CI
+
+  [![Main Status](https://github.com/opatry/android-resume-app/workflows/Main/badge.svg)](https://github.com/opatry/android-resume-app/actions)
+
+  - App release build
+  - Unit tests execution
+
 # License
 
 ```
