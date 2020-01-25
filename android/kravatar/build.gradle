@@ -1,5 +1,5 @@
 /*
- Copyright 2018 Olivier Patry
+ Copyright 2020 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -24,8 +24,8 @@ apply plugin: 'java'
 apply plugin: 'kotlin'
 
 dependencies {
-    testImplementation("junit:junit:${versions.junit}")
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:${versions.kotlin}")
+    testImplementation TestLibs.junit
+    implementation Libs.kotlin_stdlib
 
-    implementation(project(':utils'))
+    implementation project(':utils')
 }

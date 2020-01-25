@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Copyright 2018 Olivier Patry
+  Copyright 2020 Olivier Patry
 
   Permission is hereby granted, free of charge, to any person obtaining
   a copy of this software and associated documentation files (the "Software"),
@@ -42,6 +42,4 @@
     <color name="hintWhite">#61FFFFFF</color> <!-- 38% opacity -->
     <color name="inactiveWhite">#42FFFFFF</color> <!-- 26% opacity -->
     <color name="ghostWhite">#1FFFFFFF</color> <!-- 12% opacity -->
-
-    <color name="profile_picture_border_color">@color/colorAccent</color>
 </resources>
