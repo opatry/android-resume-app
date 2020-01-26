@@ -41,6 +41,7 @@ fun Context.getResourceIdByName(resIdName: String, resType: String) = resources.
 fun Context.getDrawableByName(name: String) = ResourcesCompat.getDrawable(resources, getResourceIdByName(name, "drawable"), theme)
 
 sealed class ProjectDescViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    open fun unbind() = Unit
 
     class EmptyProject(parent: ViewGroup)
         : ProjectDescViewHolder(LayoutInflater.from(parent.context).inflate(LayoutId, parent, false)) {
@@ -54,8 +55,8 @@ sealed class ProjectDescViewHolder(itemView: View) : RecyclerView.ViewHolder(ite
     class ConcreteProjectViewHolder(parent: ViewGroup)
         : ProjectDescViewHolder(LayoutInflater.from(parent.context).inflate(LayoutId, parent, false)) {
 
-        private val projectName = itemView.findViewById<TextView>(R.id.project_name)
-        private val projectIcon = itemView.findViewById<ImageView>(R.id.project_icon)
+        private val projectName: TextView = itemView.findViewById(R.id.project_name)
+        private val projectIcon: ImageView = itemView.findViewById(R.id.project_icon)
 
         fun bind(projectDesc: IProjectDesc) {
             val context = itemView.context
@@ -101,16 +102,21 @@ class ProjectsAdapter : ListAdapter<IProjectDesc, ProjectDescViewHolder>(PROJECT
         }
     }
 
+    override fun onViewRecycled(holder: ProjectDescViewHolder) {
+        super.onViewDetachedFromWindow(holder)
+        holder.unbind()
+    }
+
     override fun getItemViewType(position: Int) = when (getItem(position)) {
         EMPTY_PROJECT -> ProjectDescViewHolder.EmptyProject.LayoutId
         else -> ProjectDescViewHolder.ConcreteProjectViewHolder.LayoutId
     }
 
     override fun submitList(list: List<IProjectDesc>?) {
-        if (list?.isEmpty() == false) {
-            super.submitList(list)
-        } else {
+        if (list.isNullOrEmpty()) {
             super.submitList(listOf(EMPTY_PROJECT))
+        } else {
+            super.submitList(list)
         }
     }
 }

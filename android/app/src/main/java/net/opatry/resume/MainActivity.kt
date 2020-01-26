@@ -38,7 +38,7 @@ import net.opatry.resume.project.ui.ProjectsViewModel
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-fun <T> LiveData<T>.observe(lifecycleOwner: LifecycleOwner, atLeast: Lifecycle.State = Lifecycle.State.INITIALIZED, block: (value: T) -> Unit) {
+fun <T> LiveData<T>.observeWithState(lifecycleOwner: LifecycleOwner, atLeast: Lifecycle.State = Lifecycle.State.INITIALIZED, block: (value: T) -> Unit) {
     observe(lifecycleOwner, Observer<T> {
         if (lifecycleOwner.lifecycle.currentState.isAtLeast(atLeast)) {
             block(it)
@@ -62,28 +62,23 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(main_activity)
 
-        prefs.nightMode.observe(this, Lifecycle.State.RESUMED) {
+        prefs.nightMode.observeWithState(this, Lifecycle.State.RESUMED) {
              recreate()
         }
 
-        profileViewModel.profileDisplayName.observe(this) { displayName ->
-            main_name.text = displayName
-        }
-
-        profileViewModel.profileImageUrl.observe(this) { profileImageUrl ->
+        profileViewModel.profile.observe(this, Observer { profile ->
+            main_name.text = profile.displayName
             GlideApp.with(this)
-                    .load(profileImageUrl)
+                    .load(profile.imageUrl)
                     .placeholder(R.mipmap.ic_launcher)
                     .circleCrop()
                     .into(main_avatar)
-        }
-        profileViewModel.fetchProfile()
+        })
 
         projects_list.adapter = projectsAdapter
-        projectsViewModel.projectsListLive.observe(this) { projects ->
+        projectsViewModel.projects.observe(this, Observer { projects ->
             projectsAdapter.submitList(projects)
-        }
-        projectsViewModel.fetchProjects()
+        })
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -91,7 +86,7 @@ class MainActivity : AppCompatActivity() {
         return super.onCreateOptionsMenu(menu)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem?) = when (item?.itemId) {
+    override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
         R.id.main_daynight -> {
             prefs.toggleNightMode()
             true
