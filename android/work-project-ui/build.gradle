@@ -52,6 +52,7 @@ dependencies {
 
     implementation Libs.appcompat
     implementation Libs.recycler_view
+    implementation Libs.lifecycle_viewmodel_ktx
 
     api project(':work-project')
 }

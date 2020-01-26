@@ -76,10 +76,9 @@ class MainActivity : AppCompatActivity() {
         })
 
         projects_list.adapter = projectsAdapter
-        projectsViewModel.projectsListLive.observe(this, Observer { projects ->
+        projectsViewModel.projects.observe(this, Observer { projects ->
             projectsAdapter.submitList(projects)
         })
-        projectsViewModel.fetchProjects()
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
