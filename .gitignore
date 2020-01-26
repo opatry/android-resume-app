@@ -7,3 +7,4 @@ android/.idea/encodings.xml
 android/.idea/runConfigurations.xml
 android/.idea/assetWizardSettings.xml
 android/.idea/vcs.xml
+_ci/secret
