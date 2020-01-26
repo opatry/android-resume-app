@@ -1,5 +1,5 @@
 /*
- Copyright 2018 Olivier Patry
+ Copyright 2020 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
             GlideApp.with(this)
                     .load(profileImageUrl)
                     .placeholder(R.mipmap.ic_launcher)
+                    .circleCrop()
                     .into(main_avatar)
         }
         profileViewModel.fetchProfile()
