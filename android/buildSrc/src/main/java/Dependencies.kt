@@ -65,6 +65,7 @@ object Libs {
   const val fragment_ktx = "androidx.fragment:fragment-ktx:${Versions.fragment}"
   const val swipe_refresh_layout = "androidx.swiperefreshlayout:swiperefreshlayout:1.0.0"
   const val recycler_view = "androidx.recyclerview:recyclerview:${Versions.recycler_view}"
+  const val lifecycle_viewmodel_ktx = "androidx.lifecycle:lifecycle-viewmodel-ktx:2.2.0"
 
   const val material = "com.google.android.material:material:1.1.0-beta01"
   const val constraint_layout = "androidx.constraintlayout:constraintlayout:1.1.3"

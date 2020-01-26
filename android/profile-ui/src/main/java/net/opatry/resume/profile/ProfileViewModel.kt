@@ -22,41 +22,33 @@
 
 package net.opatry.resume.profile
 
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.CoroutineScope
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlin.coroutines.CoroutineContext
 
-class ProfileViewModel(private val repository: IProfileRepository) : ViewModel(), CoroutineScope {
+data class ProfileData(val displayName: String, val imageUrl: String)
 
-    private val job = Job()
-    override var coroutineContext: CoroutineContext = Dispatchers.Main + job
+class ProfileViewModel(private val repository: IProfileRepository,
+                       private val uiDispatcher: CoroutineDispatcher = Dispatchers.Main) : ViewModel() {
 
-    val profileDisplayName: MutableLiveData<String> by lazy { MutableLiveData<String>() }
-    val profileImageUrl: MutableLiveData<String> by lazy { MutableLiveData<String>() }
+    private val _profile = MutableLiveData<ProfileData>()
+    val profile: LiveData<ProfileData>
+      get() = _profile
 
     init {
-        // TODO define first value built-in app
-        // TODO define caching policy to avoid useless query
-        profileDisplayName.value = "TODO"
-        profileImageUrl.value = null
+        // forces the display of a place holder
+        _profile.value = ProfileData("", "")
+        fetchProfile()
     }
 
-    fun fetchProfile() {
-        if (profileImageUrl.value == null) {
-            launch {
-                val profile = repository.getProfile()
-                profileDisplayName.value = profile.displayName
-                profileImageUrl.value = profile.imageUrl
-            }
+    private fun fetchProfile() {
+        viewModelScope.launch(uiDispatcher) {
+            val profile = repository.getProfile()
+            _profile.value = ProfileData(profile.displayName, profile.imageUrl)
         }
-    }
-
-    override fun onCleared() {
-        job.cancel()
-        super.onCleared()
     }
 }
