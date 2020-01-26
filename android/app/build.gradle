@@ -1,5 +1,5 @@
 /*
- Copyright 2018 Olivier Patry
+ Copyright 2020 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -33,12 +33,12 @@ if (signingPropertiesFile && signingPropertiesFile.isFile()) {
 }
 
 android {
-    compileSdkVersion versions.compileSdk
+    compileSdkVersion Versions.compileSdk
 
     defaultConfig {
+        minSdkVersion Versions.minSdk
+        targetSdkVersion Versions.targetSdk
         applicationId "net.opatry.resume"
-        minSdkVersion versions.minSdk
-        targetSdkVersion versions.targetSdk
         versionCode 1
         versionName "alpha1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -52,7 +52,6 @@ android {
             keyPassword 'devdev'
         }
         prod {
-            // TODO fallback to dev if not CI
             storeFile = keystoreProperties['storeFile'] ? file("${signingPropertiesFile.parentFile.absolutePath}/${keystoreProperties['storeFile']}") : null
             storePassword = keystoreProperties['storePassword']
             keyAlias = keystoreProperties['keyAlias']
@@ -79,29 +78,26 @@ android {
 }
 
 dependencies {
-    testImplementation("junit:junit:${versions.junit}")
-    androidTestImplementation("androidx.test.espresso:espresso-core:${versions.espresso}")
-    androidTestImplementation("androidx.test:runner:${versions.test_runner}")
+    testImplementation TestLibs.junit
+    androidTestImplementation TestLibs.espresso_core
+    androidTestImplementation TestLibs.test_runner
 
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk7:${versions.kotlin}")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:${versions.coroutines}")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:${versions.coroutines}")
+    implementation Libs.kotlin_stdlib
+    implementation Libs.kotlin_coroutines_core
+    implementation Libs.kotlin_coroutines_android
 
-    implementation("androidx.appcompat:appcompat:${versions.appcompat}")
-    implementation("androidx.core:core-ktx:${versions.coreKtx}")
-    implementation("androidx.lifecycle:lifecycle-extensions:${versions.lifecycle}")
-    implementation("com.android.support.constraint:constraint-layout:${versions.constraintLayout}")
-    implementation("com.google.android.material:material:${versions.material}")
+    implementation Libs.appcompat
+    implementation Libs.core_ktx
+    implementation Libs.constraint_layout
+    implementation Libs.material
 
     // DI
-    implementation("org.koin:koin-android:${versions.koin}")
-    implementation("org.koin:koin-androidx-viewmodel:${versions.koin}")
+    implementation Libs.koin_android
+    implementation Libs.koin_androidx_viewmodel
 
-    implementation("de.hdodenhof:circleimageview:${versions.circleImageView}")
+    implementation Libs.glide
+    kapt Libs.glide_compiler
 
-    implementation("com.github.bumptech.glide:glide:${versions.glide}")
-    kapt("com.github.bumptech.glide:compiler:${versions.glide}")
-
-    implementation(project(':work-project-ui'))
-    implementation(project(':profile-ui'))
+    implementation project(':work-project-ui')
+    implementation project(':profile-ui')
 }
