@@ -22,33 +22,30 @@
 
 package net.opatry.resume.project.ui
 
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.CoroutineScope
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import net.opatry.resume.project.IProjectDesc
 import net.opatry.resume.project.IProjectRepository
-import kotlin.coroutines.CoroutineContext
 
-class ProjectsViewModel(private val repository: IProjectRepository) : ViewModel(), CoroutineScope {
+class ProjectsViewModel(private val repository: IProjectRepository,
+                        private val uiDispatcher: CoroutineDispatcher = Dispatchers.Main) : ViewModel() {
 
-    private val job = Job()
-    override var coroutineContext: CoroutineContext = Dispatchers.Main + job
+    private val _projects = MutableLiveData<List<IProjectDesc>>()
+    val projects: LiveData<List<IProjectDesc>>
+        get() = _projects
 
-    val projectsListLive = MutableLiveData<List<IProjectDesc>>()
-
-    fun fetchProjects() {
-        if (projectsListLive.value == null) {
-            launch {
-                projectsListLive.value = repository.getProjects()
-            }
-        }
+    init {
+        fetchProjects()
     }
 
-    override fun onCleared() {
-        job.cancel()
-        super.onCleared()
+    private fun fetchProjects() {
+        viewModelScope.launch(uiDispatcher) {
+            _projects.value = repository.getProjects()
+        }
     }
 }
