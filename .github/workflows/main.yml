@@ -21,5 +21,8 @@ jobs:
     - name: Build Android app
       run: |
             set -eux
+            cd _ci
+            git clone https://${{ secrets.CI_JOB_TOKEN }}:x-oauth-basic@github.com/opatry/android-resume-app-secrets.git secret
+            cd -
             cd android
-            ./gradlew assembleRelease
+            CI=true ./gradlew assembleRelease
