@@ -58,6 +58,21 @@ subprojects {
                     // Let CI reporting tools manage lint reports and determine stage state accordingly
                     abortOnError false
                 }
+
+                testOptions {
+                    unitTests.all {
+                        // let JUnit report mark the job status in case of error
+                        ignoreFailures = true
+                        testLogging {
+                            events "passed", "skipped", "failed"
+                            exceptionFormat "short"
+
+                            debug {
+                                exceptionFormat "full"
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -72,6 +87,7 @@ subprojects {
 
         if (proj.hasProperty('test')) {
             test {
+                // let JUnit report mark the job status in case of error
                 testLogging {
                     events "passed", "skipped", "failed"
                     exceptionFormat "short"
