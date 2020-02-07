@@ -39,7 +39,7 @@ object Versions {
 
   const val glide = "4.9.0"
 
-  const val leakcanary = "2.1"
+  const val leakcanary = "2.2"
 
   const val koin = "1.0.2" // TODO migrate to Koin 2
 }
