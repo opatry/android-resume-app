@@ -33,6 +33,8 @@ object Versions {
   const val fragment = "1.2.0-alpha04"
   const val recycler_view = "1.1.0"
 
+  const val lifecycle = "2.2.0"
+
   const val espresso = "3.2.0"
 
   const val retrofit = "2.6.2"
@@ -65,7 +67,8 @@ object Libs {
   const val fragment_ktx = "androidx.fragment:fragment-ktx:${Versions.fragment}"
   const val swipe_refresh_layout = "androidx.swiperefreshlayout:swiperefreshlayout:1.0.0"
   const val recycler_view = "androidx.recyclerview:recyclerview:${Versions.recycler_view}"
-  const val lifecycle_viewmodel_ktx = "androidx.lifecycle:lifecycle-viewmodel-ktx:2.2.0"
+  const val lifecycle_viewmodel_ktx = "androidx.lifecycle:lifecycle-viewmodel-ktx:${Versions.lifecycle}"
+  const val lifecycle_livedata_ktx = "androidx.lifecycle:lifecycle-livedata-ktx:${Versions.lifecycle}"
 
   const val material = "com.google.android.material:material:1.1.0-beta01"
   const val constraint_layout = "androidx.constraintlayout:constraintlayout:1.1.3"

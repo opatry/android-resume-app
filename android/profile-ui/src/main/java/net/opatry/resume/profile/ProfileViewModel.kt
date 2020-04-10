@@ -1,5 +1,5 @@
 /*
- Copyright 2018 Olivier Patry
+ Copyright 2020 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -23,32 +23,20 @@
 package net.opatry.resume.profile
 
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.liveData
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 data class ProfileData(val displayName: String, val imageUrl: String)
 
 class ProfileViewModel(private val repository: IProfileRepository,
                        private val uiDispatcher: CoroutineDispatcher = Dispatchers.Main) : ViewModel() {
 
-    private val _profile = MutableLiveData<ProfileData>()
-    val profile: LiveData<ProfileData>
-      get() = _profile
-
-    init {
+    val profile: LiveData<ProfileData> = liveData(uiDispatcher) {
         // forces the display of a place holder
-        _profile.value = ProfileData("", "")
-        fetchProfile()
-    }
-
-    private fun fetchProfile() {
-        viewModelScope.launch(uiDispatcher) {
-            val profile = repository.getProfile()
-            _profile.value = ProfileData(profile.displayName, profile.imageUrl)
-        }
+        emit(ProfileData("", ""))
+        val profile = repository.getProfile()
+        emit(ProfileData(profile.displayName, profile.imageUrl))
     }
 }
