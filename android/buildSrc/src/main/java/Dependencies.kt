@@ -25,19 +25,20 @@ object Versions {
   const val minSdk = 21
   const val targetSdk = 29
 
-  const val kotlin_stdlib = "1.3.61"
+  const val kotlin_stdlib = "1.3.71"
   const val kotlin_gradle_plugin = kotlin_stdlib
-  const val kotlin_coroutines = "1.3.3"
+  const val kotlin_coroutines = "1.3.5"
 
-  const val androidx_core = "1.1.0"
-  const val fragment = "1.2.0-alpha04"
+  const val appcompat = "1.1.0"
+  const val androidx_core = "1.2.0"
+  const val fragment = "1.2.4"
   const val recycler_view = "1.1.0"
 
   const val espresso = "3.2.0"
 
-  const val retrofit = "2.6.2"
+  const val retrofit = "2.8.1"
 
-  const val glide = "4.9.0"
+  const val glide = "4.11.0"
 
   const val leakcanary = "2.2"
 
@@ -45,7 +46,7 @@ object Versions {
 }
 
 object GradlePlugins {
-  const val agp = "com.android.tools.build:gradle:3.5.0"
+  const val agp = "com.android.tools.build:gradle:3.6.2"
   const val kotlin = "org.jetbrains.kotlin:kotlin-gradle-plugin:${Versions.kotlin_gradle_plugin}"
   const val oss_licenses = "com.google.android.gms:oss-licenses-plugin:0.9.5"
 }
@@ -58,7 +59,7 @@ object Libs {
   const val koin_android = "org.koin:koin-android:${Versions.koin}"
   const val koin_androidx_viewmodel = "org.koin:koin-androidx-viewmodel:${Versions.koin}"
 
-  const val appcompat = "androidx.appcompat:appcompat:${Versions.androidx_core}"
+  const val appcompat = "androidx.appcompat:appcompat:${Versions.appcompat}"
   const val annotation = "androidx.annotation:annotation:1.1.0"
   const val core_ktx = "androidx.core:core-ktx:${Versions.androidx_core}"
   const val fragment = "androidx.fragment:fragment:${Versions.fragment}"
@@ -67,7 +68,7 @@ object Libs {
   const val recycler_view = "androidx.recyclerview:recyclerview:${Versions.recycler_view}"
   const val lifecycle_viewmodel_ktx = "androidx.lifecycle:lifecycle-viewmodel-ktx:2.2.0"
 
-  const val material = "com.google.android.material:material:1.1.0-beta01"
+  const val material = "com.google.android.material:material:1.1.0-rc02"
   const val constraint_layout = "androidx.constraintlayout:constraintlayout:1.1.3"
 
   const val gms_oss_licenses = "com.google.android.gms:play-services-oss-licenses:16.0.2"
@@ -78,7 +79,7 @@ object Libs {
   const val glide = "com.github.bumptech.glide:glide:${Versions.glide}"
   const val glide_compiler = "com.github.bumptech.glide:compiler:${Versions.glide}"
 
-  const val gson = "com.google.code.gson:gson:2.8.5"
+  const val gson = "com.google.code.gson:gson:2.8.6"
 
   const val leakcanary = "com.squareup.leakcanary:leakcanary-android:${Versions.leakcanary}"
 }
@@ -98,8 +99,8 @@ object TestLibs {
   const val test_rules = "androidx.test:rules:1.2.0"
   const val fragment_testing = "androidx.fragment:fragment-testing:1.1.0"
 
-  const val mockwebserver = "com.squareup.okhttp3:mockwebserver:3.12.0"
-  const val okhttp3 = "com.squareup.okhttp3:okhttp:3.12.0"
+  const val mockwebserver = "com.squareup.okhttp3:mockwebserver:3.14.7"
+  const val okhttp3 = "com.squareup.okhttp3:okhttp:3.14.7"
 
   const val leakcanary_android_instrumentation = "com.squareup.leakcanary:leakcanary-android-instrumentation:${Versions.leakcanary}"
 }
