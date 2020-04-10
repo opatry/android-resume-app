@@ -88,6 +88,7 @@ subprojects {
         if (proj.hasProperty('test')) {
             test {
                 // let JUnit report mark the job status in case of error
+                ignoreFailures = true
                 testLogging {
                     events "passed", "skipped", "failed"
                     exceptionFormat "short"
