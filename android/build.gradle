@@ -54,6 +54,12 @@ subprojects {
                     targetCompatibility JavaVersion.VERSION_1_8
                 }
 
+                if (proj.hasProperty('kotlin')) {
+                    kotlinOptions {
+                        jvmTarget = JavaVersion.VERSION_1_8
+                    }
+                }
+
                 lintOptions {
                     // Let CI reporting tools manage lint reports and determine stage state accordingly
                     abortOnError false
