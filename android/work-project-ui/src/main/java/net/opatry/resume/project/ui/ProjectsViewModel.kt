@@ -1,5 +1,5 @@
 /*
- Copyright 2018 Olivier Patry
+ Copyright 2020 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -23,29 +23,17 @@
 package net.opatry.resume.project.ui
 
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.liveData
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import net.opatry.resume.project.IProjectDesc
 import net.opatry.resume.project.IProjectRepository
 
 class ProjectsViewModel(private val repository: IProjectRepository,
                         private val uiDispatcher: CoroutineDispatcher = Dispatchers.Main) : ViewModel() {
 
-    private val _projects = MutableLiveData<List<IProjectDesc>>()
-    val projects: LiveData<List<IProjectDesc>>
-        get() = _projects
-
-    init {
-        fetchProjects()
-    }
-
-    private fun fetchProjects() {
-        viewModelScope.launch(uiDispatcher) {
-            _projects.value = repository.getProjects()
-        }
+    val projects: LiveData<List<IProjectDesc>> = liveData(uiDispatcher) {
+        emit(repository.getProjects())
     }
 }
