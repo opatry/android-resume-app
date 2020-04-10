@@ -46,7 +46,7 @@ object Versions {
 }
 
 object GradlePlugins {
-  const val agp = "com.android.tools.build:gradle:3.6.2"
+  const val agp = "com.android.tools.build:gradle:4.1.0-alpha05"
   const val kotlin = "org.jetbrains.kotlin:kotlin-gradle-plugin:${Versions.kotlin_gradle_plugin}"
   const val oss_licenses = "com.google.android.gms:oss-licenses-plugin:0.9.5"
 }
