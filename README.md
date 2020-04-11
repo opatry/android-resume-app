@@ -14,7 +14,7 @@ The resulting app (if any, anytime) should present my resume (experiences, skill
 # License
 
 ```
-Copyright 2018 Olivier Patry
+Copyright 2020 Olivier Patry
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the "Software"),
