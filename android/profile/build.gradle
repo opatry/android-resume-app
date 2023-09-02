@@ -20,16 +20,16 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-apply plugin: 'java'
-apply plugin: 'kotlin'
+plugins {
+    alias(libs.plugins.jetbrains.kotlin.jvm)
+}
 
 dependencies {
-    testImplementation TestLibs.junit
+    testImplementation libs.junit
 
-    implementation Libs.kotlin_stdlib
-    implementation Libs.kotlin_coroutines_core
+    implementation libs.kotlinx.coroutines.core
 
-    implementation Libs.gson
+    implementation libs.gson
 
-    implementation project(':kravatar')
+    implementation projects.kravatar
 }

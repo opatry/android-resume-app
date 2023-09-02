@@ -1,0 +1,64 @@
+[versions]
+
+agp = "8.1.0"
+
+compileSdk = "33"
+minSdk = "21"
+targetSdk = "33"
+
+kotlin = "1.9.10"
+ksp = "1.9.10-1.0.13"
+kotlinx-coroutines = "1.7.2"
+
+androidx-appcompat = "1.6.1"
+androidx-core = "1.10.1"
+androidx-lifecycle = "2.6.1"
+androidx-preference = "1.2.1"
+
+androidx-espresso = "3.5.1"
+
+glide = "4.16.0"
+
+koin = "1.0.2" # TODO migrate to Koin 2
+
+[libraries]
+kotlin = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
+
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
+androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
+androidx-recyclerview = "androidx.recyclerview:recyclerview:1.3.1"
+androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "androidx-lifecycle" }
+androidx-lifecycle-common = { module = "androidx.lifecycle:lifecycle-common", version.ref = "androidx-lifecycle" }
+androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "androidx-lifecycle" }
+androidx-lifecycle-livedata-ktx = { module = "androidx.lifecycle:lifecycle-livedata-ktx", version.ref = "androidx-lifecycle" }
+androidx-preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "androidx-preference" }
+
+material = "com.google.android.material:material:1.9.0"
+androidx-constraintlayout = "androidx.constraintlayout:constraintlayout:2.1.4"
+
+glide-lib = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
+glide-ksp = { module = "com.github.bumptech.glide:ksp", version.ref = "glide" }
+
+gson = "com.google.code.gson:gson:2.10"
+
+junit = "junit:junit:4.13.2"
+
+androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidx-espresso" }
+androidx-testRunner = "androidx.test:runner:1.5.2"
+
+koin-android-lib = { module = "org.koin:koin-android", version.ref = "koin" }
+koin-androidx-viewmodel = { module = "org.koin:koin-androidx-viewmodel", version.ref = "koin" }
+
+[bundles]
+kotlinx-coroutines = ["kotlinx-coroutines-core", "kotlinx-coroutines-android"]
+androidx-lifecycle = ["androidx-lifecycle-common", "androidx-lifecycle-viewmodel-ktx", "androidx-lifecycle-livedata-ktx", "androidx-lifecycle-runtime-ktx"]
+koin = ["koin-android-lib", "koin-androidx-viewmodel"]
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+jetbrains-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+google-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
