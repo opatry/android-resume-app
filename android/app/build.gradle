@@ -19,12 +19,11 @@
  TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
-
-apply plugin: 'com.android.application'
-
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-android-extensions'
-apply plugin: 'kotlin-kapt'
+plugins {
+    alias(libs.plugins.jetbrains.kotlin.android)
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.google.ksp)
+}
 
 def signingPropertiesFile = file('../../_ci/secret/playstore.properties')
 def keystoreProperties = new Properties()
@@ -33,15 +32,18 @@ if (signingPropertiesFile && signingPropertiesFile.isFile()) {
 }
 
 android {
-    compileSdkVersion Versions.compileSdk
+    namespace 'net.opatry.resume'
 
     defaultConfig {
-        minSdkVersion Versions.minSdk
-        targetSdkVersion Versions.targetSdk
-        applicationId "net.opatry.resume"
+        applicationId 'net.opatry.resume'
         versionCode 1
-        versionName "alpha1"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        versionName 'alpha1'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    buildFeatures {
+        buildConfig true
+        viewBinding true
     }
 
     signingConfigs {
@@ -78,26 +80,25 @@ android {
 }
 
 dependencies {
-    testImplementation TestLibs.junit
-    androidTestImplementation TestLibs.espresso_core
-    androidTestImplementation TestLibs.test_runner
+    testImplementation libs.junit
+    androidTestImplementation libs.androidx.espresso.core
+    androidTestImplementation libs.androidx.testRunner
 
-    implementation Libs.kotlin_stdlib
-    implementation Libs.kotlin_coroutines_core
-    implementation Libs.kotlin_coroutines_android
+    testImplementation libs.junit
 
-    implementation Libs.appcompat
-    implementation Libs.core_ktx
-    implementation Libs.constraint_layout
-    implementation Libs.material
+    implementation libs.bundles.kotlinx.coroutines
 
-    // DI
-    implementation Libs.koin_android
-    implementation Libs.koin_androidx_viewmodel
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.preference.ktx
+    implementation libs.androidx.constraintlayout
+    implementation libs.material
 
-    implementation Libs.glide
-    kapt Libs.glide_compiler
+    implementation libs.bundles.koin
 
-    implementation project(':work-project-ui')
-    implementation project(':profile-ui')
+    implementation libs.glide.lib
+    ksp libs.glide.ksp
+
+    implementation projects.workProjectUi
+    implementation projects.profileUi
 }

@@ -1,5 +1,5 @@
 /*
- Copyright 2018 Olivier Patry
+ Copyright 2023 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -99,6 +99,7 @@ class ProjectsAdapter : ListAdapter<IProjectDesc, ProjectDescViewHolder>(PROJECT
     override fun onBindViewHolder(holder: ProjectDescViewHolder, position: Int) {
         when (holder) {
             is ProjectDescViewHolder.ConcreteProjectViewHolder -> holder.bind(getItem(position))
+            is ProjectDescViewHolder.EmptyProject -> {}
         }
     }
 

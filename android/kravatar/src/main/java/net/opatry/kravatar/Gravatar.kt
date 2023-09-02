@@ -1,5 +1,5 @@
 /*
- Copyright 2018 Olivier Patry
+ Copyright 2023 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -33,8 +33,6 @@ data class GravatarName(val givenName: String, val familyName: String, val forma
 data class Gravatar(val email: String, val qualifier: String = "", val fallback: GravatarFallback = GravatarFallback.MYSTERY_PERSON) {
     val hash: String by lazy { email.replaceFirst("@", "$qualifier@").md5() }
 
-    @UseExperimental(ExperimentalUnsignedTypes::class)
-    @Suppress("EXPERIMENTAL_UNSIGNED_LITERALS")
     fun imageUrl(size: UInt = 512u) = "$URL_ROOT/avatar/$hash?s=$size&d=${fallback.url()}"
 
     fun profileUrl(format: String = ".json") = "$URL_ROOT/${email.md5()}$format"
