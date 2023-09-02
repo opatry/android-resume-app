@@ -1,5 +1,5 @@
 /*
- Copyright 2020 Olivier Patry
+ Copyright 2023 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -28,14 +28,16 @@ import androidx.lifecycle.liveData
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 
-data class ProfileData(val displayName: String, val imageUrl: String)
+data class ProfileData(val displayName: String = "", val imageUrl: String = "")
 
-class ProfileViewModel(private val repository: IProfileRepository,
-                       private val uiDispatcher: CoroutineDispatcher = Dispatchers.Main) : ViewModel() {
+class ProfileViewModel(
+    private val repository: IProfileRepository,
+    private val uiDispatcher: CoroutineDispatcher = Dispatchers.Main
+) : ViewModel() {
 
     val profile: LiveData<ProfileData> = liveData(uiDispatcher) {
         // forces the display of a place holder
-        emit(ProfileData("", ""))
+        emit(ProfileData())
         val profile = repository.getProfile()
         emit(ProfileData(profile.displayName, profile.imageUrl))
     }

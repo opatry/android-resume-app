@@ -1,5 +1,5 @@
 /*
- Copyright 2020 Olivier Patry
+ Copyright 2023 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -29,9 +29,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.Observer
-import kotlinx.android.synthetic.main.main_activity.*
-import net.opatry.resume.R.layout.main_activity
+import com.bumptech.glide.Glide
+import net.opatry.resume.databinding.MainActivityBinding
 import net.opatry.resume.profile.ProfileViewModel
 import net.opatry.resume.project.ui.ProjectsAdapter
 import net.opatry.resume.project.ui.ProjectsViewModel
@@ -39,11 +38,11 @@ import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
 fun <T> LiveData<T>.observeWithState(lifecycleOwner: LifecycleOwner, atLeast: Lifecycle.State = Lifecycle.State.INITIALIZED, block: (value: T) -> Unit) {
-    observe(lifecycleOwner, Observer<T> {
+    observe(lifecycleOwner) {
         if (lifecycleOwner.lifecycle.currentState.isAtLeast(atLeast)) {
             block(it)
         }
-    })
+    }
 }
 
 class MainActivity : AppCompatActivity() {
@@ -57,28 +56,31 @@ class MainActivity : AppCompatActivity() {
     // FIXME should be in a dedicated fragment
     private val projectsAdapter = ProjectsAdapter()
 
+    private lateinit var viewBinding: MainActivityBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        setContentView(main_activity)
+        viewBinding = MainActivityBinding.inflate(layoutInflater)
+        setContentView(viewBinding.root)
 
         prefs.nightMode.observeWithState(this, Lifecycle.State.RESUMED) {
-             recreate()
+            recreate()
         }
 
-        profileViewModel.profile.observe(this, Observer { profile ->
-            main_name.text = profile.displayName
-            GlideApp.with(this)
-                    .load(profile.imageUrl)
-                    .placeholder(R.mipmap.ic_launcher)
-                    .circleCrop()
-                    .into(main_avatar)
-        })
+        profileViewModel.profile.observe(this) { profile ->
+            viewBinding.mainName.text = profile.displayName
+            Glide.with(this)
+                .load(profile.imageUrl)
+                .placeholder(R.mipmap.ic_launcher)
+                .circleCrop()
+                .into(viewBinding.mainAvatar)
+        }
 
-        projects_list.adapter = projectsAdapter
-        projectsViewModel.projects.observe(this, Observer { projects ->
+        viewBinding.projectsList.adapter = projectsAdapter
+        projectsViewModel.projects.observe(this) { projects ->
             projectsAdapter.submitList(projects)
-        })
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
