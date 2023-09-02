@@ -21,10 +21,16 @@ jobs:
             ./gradlew --no-daemon clean test :app:testDebugUnitTest -x :app:test -x testReleaseUnitTest -x :app:build
 
     - name: Build Android app
+      env:
+        PLAYSTORE_SECRET_PASSPHRASE: ${{ secrets.PLAYSTORE_SECRET_PASSPHRASE }}
+        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
       run: |
             set -eux
-            cd _ci
-            git clone https://${{ secrets.CI_JOB_TOKEN }}:x-oauth-basic@github.com/opatry/android-resume-app-secrets.git secret
-            cd -
+            playstore_file=$(_ci/decrypt_keystore.sh)
             cd android
-            CI=true ./gradlew assembleRelease
+            ./gradlew --no-daemon assembleRelease \
+              -Pci=true \
+              -Pplaystore.keystore.file="$playstore_file" \
+              -Pplaystore.keystore.password="$KEYSTORE_PASSWORD" \
+              -Pplaystore.keystore.key_password="$KEYSTORE_KEY_PASSWORD"
