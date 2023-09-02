@@ -4,7 +4,7 @@ set -eu
 
 cur_dir=$(cd "$(dirname "$0")"; pwd)
 
-default_android_sdk_zip_version="4333796"
+default_android_sdk_zip_version="10406996_latest"
 android_sdk_zip_version=${1:-${default_android_sdk_zip_version}}
 
 case $(uname -s) in
@@ -12,10 +12,10 @@ case $(uname -s) in
     os="linux"
   ;;
   Darwin)
-    os="darwin"
+    os="mac"
   ;;
   CYGWIN*|MINGW*)
-    os="windows"
+    os="win"
   ;;
   *)
     echo "!! Unsupported OS $(uname -s)"
@@ -29,7 +29,7 @@ if [ ! -f "${ANDROID_HOME}/tools/bin/sdkmanager" ]; then
   # Download and unzip Android sdk
   echo "Downloading Android SDK '${android_sdk_zip_version}' for '${os}'"
   output_file="${cur_dir}/sdk-tools-${os}-${android_sdk_zip_version}.zip"
-  curl "https://dl.google.com/android/repository/sdk-tools-${os}-${android_sdk_zip_version}.zip" --output "${output_file}"
+  curl "https://dl.google.com/android/repository/commandlinetools-${os}-${android_sdk_zip_version}.zip" --output "${output_file}"
   unzip -q "${output_file}" -d "${ANDROID_HOME}"
   rm "${output_file}"
 fi

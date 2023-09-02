@@ -1,5 +1,5 @@
 /*
- Copyright 2018 Olivier Patry
+ Copyright 2023 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -22,7 +22,7 @@
 
 package net.opatry.resume.di
 
-import android.preference.PreferenceManager
+import androidx.preference.PreferenceManager
 import net.opatry.resume.AppsPrefsRepository
 import net.opatry.resume.profile.GravatarProfileRepository
 import net.opatry.resume.profile.IProfileRepository

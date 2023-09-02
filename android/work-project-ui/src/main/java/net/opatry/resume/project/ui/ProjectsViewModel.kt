@@ -1,5 +1,5 @@
 /*
- Copyright 2020 Olivier Patry
+ Copyright 2023 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -30,8 +30,10 @@ import kotlinx.coroutines.Dispatchers
 import net.opatry.resume.project.IProjectDesc
 import net.opatry.resume.project.IProjectRepository
 
-class ProjectsViewModel(private val repository: IProjectRepository,
-                        private val uiDispatcher: CoroutineDispatcher = Dispatchers.Main) : ViewModel() {
+class ProjectsViewModel(
+    private val repository: IProjectRepository,
+    private val uiDispatcher: CoroutineDispatcher = Dispatchers.Main
+) : ViewModel() {
 
     val projects: LiveData<List<IProjectDesc>> = liveData(uiDispatcher) {
         emit(repository.getProjects())

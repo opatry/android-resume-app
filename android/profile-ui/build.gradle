@@ -20,39 +20,28 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
+plugins {
+    alias(libs.plugins.jetbrains.kotlin.android)
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.google.ksp)
+}
 
 android {
-    compileSdkVersion Versions.compileSdk
+    namespace 'com.myscript.resume.profile'
 
     defaultConfig {
-        minSdkVersion Versions.minSdk
-        targetSdkVersion Versions.targetSdk
-
-        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner 'android.support.test.runner.AndroidJUnitRunner'
     }
-
-    buildTypes {
-        release {
-            minifyEnabled false
-        }
-    }
-
 }
 
 dependencies {
-    testImplementation TestLibs.junit
+    testImplementation libs.junit
 
-    implementation Libs.kotlin_stdlib
-    implementation Libs.kotlin_coroutines_core
-    implementation Libs.kotlin_coroutines_android
+    implementation libs.bundles.kotlinx.coroutines
 
-    implementation Libs.appcompat
-    implementation Libs.recycler_view
-    implementation Libs.lifecycle_viewmodel_ktx
-    implementation Libs.lifecycle_livedata_ktx
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.recyclerview
+    implementation libs.bundles.androidx.lifecycle
 
-    api project(':profile')
+    api projects.profile
 }
