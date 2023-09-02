@@ -54,10 +54,11 @@ android {
             keyPassword 'devdev'
         }
         prod {
-            storeFile = keystoreProperties['storeFile'] ? file("${signingPropertiesFile.parentFile.absolutePath}/${keystoreProperties['storeFile']}") : null
-            storePassword = keystoreProperties['storePassword']
-            keyAlias = keystoreProperties['keyAlias']
-            keyPassword = keystoreProperties['keyPassword']
+            def keystoreFilePath = findProperty('playstore.keystore.file') ?: null
+            storeFile = keystoreFilePath ? file(keystoreFilePath) : null
+            storePassword = findProperty('playstore.keystore.password')
+            keyAlias = 'resume_android'
+            keyPassword = findProperty('playstore.keystore.key_password')
         }
     }
 
@@ -67,7 +68,8 @@ android {
         }
         release {
             // we allow dev signing config in release build when not in CI to allow release builds on dev machine
-            if (signingConfigs.prod.storeFile == null && System.env['CI'] == null) {
+            def ciBuild = findProperty('ci') ?: false
+            if (signingConfigs.prod.storeFile == null && !ciBuild) {
                 signingConfig signingConfigs.dev
             } else {
                 signingConfig signingConfigs.prod
