@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Copyright 2018 Olivier Patry
+  Copyright 2023 Olivier Patry
 
   Permission is hereby granted, free of charge, to any person obtaining
   a copy of this software and associated documentation files (the "Software"),
@@ -22,14 +22,19 @@
   -->
 
 <menu xmlns:app="http://schemas.android.com/apk/res-auto"
-      xmlns:android="http://schemas.android.com/apk/res/android">
+    xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:id="@+id/main_daynight"
+        android:id="@+id/main_menu_daynight"
         android:checkable="false"
         android:enabled="true"
-        android:title="@string/main_daynight"
+        android:title="@string/main_menu_daynight"
         android:icon="?attr/dayNightToggleIcon"
         android:visible="true"
-        app:showAsAction="ifRoom"/>
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/main_menu_privacy_policy"
+        android:title="@string/main_menu_privacy_policy"
+        android:icon="@drawable/baseline_open_in_new_24"
+        app:showAsAction="never" />
 </menu>

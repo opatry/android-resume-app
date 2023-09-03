@@ -1,5 +1,5 @@
 <!--
-  Copyright 2018 Olivier Patry
+  Copyright 2023 Olivier Patry
 
   Permission is hereby granted, free of charge, to any person obtaining
   a copy of this software and associated documentation files (the "Software"),
@@ -22,5 +22,6 @@
 
 <resources>
     <string name="app_name">My Resume</string>
-    <string name="main_daynight">Day/Night</string>
+    <string name="main_menu_daynight">Day/Night</string>
+    <string name="main_menu_privacy_policy">Privacy Policy</string>
 </resources>
