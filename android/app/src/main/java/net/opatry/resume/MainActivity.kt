@@ -34,6 +34,7 @@ import net.opatry.resume.databinding.MainActivityBinding
 import net.opatry.resume.profile.ProfileViewModel
 import net.opatry.resume.project.ui.ProjectsAdapter
 import net.opatry.resume.project.ui.ProjectsViewModel
+import net.opatry.resume.util.openUrl
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -89,10 +90,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
-        R.id.main_daynight -> {
+        R.id.main_menu_daynight -> {
             prefs.toggleNightMode()
             true
         }
+
+        R.id.main_menu_privacy_policy -> {
+            openUrl(R.string.privacy_policy_url)
+            true
+        }
+
         else -> super.onOptionsItemSelected(item)
     }
 }
