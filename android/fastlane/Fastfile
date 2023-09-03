@@ -1,0 +1,8 @@
+default_platform(:android)
+
+platform :android do
+  desc "Publish a new version to the Google Play Store"
+  lane :publish do
+    upload_to_play_store(track: 'internal')
+  end
+end
