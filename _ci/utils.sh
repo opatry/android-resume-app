@@ -19,7 +19,7 @@ function step_done()
 
 function step_error()
 {
-  echo -e " ❌  Error (${RED_BOLD}$1${RESET})\n"
+  echo -e " ❌  ${RED_BOLD}Error${RESET} ($1)\n"
   exit 1
 }
 
@@ -31,4 +31,9 @@ function step()
 function info()
 {
   echo -e " ℹ️  $1"
+}
+
+function warn()
+{
+  echo -e "⚠️ $1"
 }

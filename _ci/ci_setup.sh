@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-set -eu
+set -euo pipefail
 
 cur_dir=$(cd "$(dirname "$0")"; pwd)
 
