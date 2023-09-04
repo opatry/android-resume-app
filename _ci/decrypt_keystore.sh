@@ -3,7 +3,7 @@
 # Script to decrypt signing keystore
 # see https://help.github.com/en/actions/configuring-and-managing-workflows/creating-and-storing-encrypted-secrets
 
-set -eu
+set -euo pipefail
 
 origin=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit
 
