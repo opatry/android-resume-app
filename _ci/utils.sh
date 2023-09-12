@@ -1,16 +1,48 @@
 #!/usr/bin/env bash
 
-RESET="\033[0m"
-RED="\033[0;31m"
-RED_BOLD="\033[1;31m"
-GREEN="\033[0;32m"
-GREEN_BOLD="\033[1;32m"
-YELLOW="\033[0;33m"
-YELLOW_BOLD="\033[1;33m"
-BLUE="\033[0;34m"
-BLUE_BOLD="\033[1;34m"
-PURPLE="\033[0;35m"
-PURPLE_BOLD="\033[1;35m"
+if [ -t 1 ] && [ "$(tput colors)" ]; then
+  RESET="$(tput sgr0)"
+  UNDERLINE="$(tput smul)"
+  BOLD="$(tput bold)"
+  RED="$(tput setaf 1)"
+  RED_BOLD="$RED$BOLD"
+  GREEN="$(tput setaf 2)"
+  GREEN_BOLD="$GREEN$BOLD"
+  YELLOW="$(tput setaf 3)"
+  YELLOW_BOLD="$YELLOW$BOLD"
+  BLUE="$(tput setaf 4)"
+  BLUE_BOLD="$BLUE$BOLD"
+  MAGENTA="$(tput setaf 5)"
+  MAGENTA_BOLD="$MAGENTA$BOLD"
+else
+  RESET=""
+  UNDERLINE=""
+  BOLD=""
+  RED=""
+  RED_BOLD=""
+  GREEN=""
+  GREEN_BOLD=""
+  YELLOW=""
+  YELLOW_BOLD=""
+  BLUE=""
+  BLUE_BOLD=""
+  MAGENTA=""
+  MAGENTA_BOLD=""
+fi
+
+export RESET
+export UNDERLINE
+export BOLD
+export RED
+export RED_BOLD
+export GREEN
+export GREEN_BOLD
+export YELLOW
+export YELLOW_BOLD
+export BLUE
+export BLUE_BOLD
+export MAGENTA
+export MAGENTA_BOLD
 
 function step_done()
 {
@@ -36,4 +68,17 @@ function info()
 function warn()
 {
   echo -e "⚠️ $1"
+}
+
+function ask_yn_choice()
+{
+  read -r -p "${1} (y/${BOLD}N${RESET}) " choice
+  case "${choice}" in 
+    y|Y)
+      echo true
+    ;;
+    *)
+      echo false
+    ;;
+  esac
 }
