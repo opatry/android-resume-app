@@ -19,8 +19,6 @@ androidx-espresso = "3.5.1"
 
 glide = "4.16.0"
 
-koin = "1.0.2" # TODO migrate to Koin 2
-
 [libraries]
 kotlin = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
@@ -48,13 +46,9 @@ junit = "junit:junit:4.13.2"
 androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidx-espresso" }
 androidx-testRunner = "androidx.test:runner:1.5.2"
 
-koin-android-lib = { module = "org.koin:koin-android", version.ref = "koin" }
-koin-androidx-viewmodel = { module = "org.koin:koin-androidx-viewmodel", version.ref = "koin" }
-
 [bundles]
 kotlinx-coroutines = ["kotlinx-coroutines-core", "kotlinx-coroutines-android"]
 androidx-lifecycle = ["androidx-lifecycle-common", "androidx-lifecycle-viewmodel-ktx", "androidx-lifecycle-livedata-ktx", "androidx-lifecycle-runtime-ktx"]
-koin = ["koin-android-lib", "koin-androidx-viewmodel"]
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

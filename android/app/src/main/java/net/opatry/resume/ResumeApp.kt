@@ -1,5 +1,5 @@
 /*
- Copyright 2018 Olivier Patry
+ Copyright 2024 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -25,12 +25,17 @@ package net.opatry.resume
 import android.app.Application
 import android.os.Build
 import android.os.StrictMode
-import net.opatry.resume.di.AppModule
-import org.koin.android.ext.android.startKoin
+import net.opatry.resume.profile.GravatarProfileRepository
+import net.opatry.resume.profile.IProfileRepository
+import net.opatry.resume.project.IProjectRepository
+import net.opatry.resume.project.StaticProjectRepository
+import java.io.File
 
 
+class ResumeApp : Application(), IProfileRepository.Provider, IProjectRepository.Provider {
 
-class ResumeApp : Application() {
+    private lateinit var profileRepository: IProfileRepository
+    private lateinit var projectRepository: IProjectRepository
 
     override fun onCreate() {
         if (BuildConfig.DEBUG) {
@@ -39,7 +44,8 @@ class ResumeApp : Application() {
 
         super.onCreate()
 
-        startKoin(this, listOf(AppModule))
+        profileRepository = GravatarProfileRepository(File(filesDir, "profile.json"))
+        projectRepository = StaticProjectRepository
     }
 
     private fun configureStrictMode() {
@@ -70,6 +76,14 @@ class ResumeApp : Application() {
         StrictMode.setVmPolicy(vmPolicyBuilder
                 .penaltyLog()
                 .build())
+    }
+
+    override fun provideProfileRepository(): IProfileRepository {
+        return profileRepository
+    }
+
+    override fun provideProjectRepository(): IProjectRepository {
+        return projectRepository
     }
 
 }

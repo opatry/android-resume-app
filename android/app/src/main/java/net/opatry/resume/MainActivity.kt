@@ -1,5 +1,5 @@
 /*
- Copyright 2023 Olivier Patry
+ Copyright 2024 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -25,18 +25,18 @@ package net.opatry.resume
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
+import androidx.preference.PreferenceManager
 import com.bumptech.glide.Glide
 import net.opatry.resume.databinding.MainActivityBinding
 import net.opatry.resume.profile.ProfileViewModel
 import net.opatry.resume.project.ui.ProjectsAdapter
 import net.opatry.resume.project.ui.ProjectsViewModel
 import net.opatry.resume.util.openUrl
-import org.koin.android.ext.android.inject
-import org.koin.androidx.viewmodel.ext.android.viewModel
 
 fun <T> LiveData<T>.observeWithState(lifecycleOwner: LifecycleOwner, atLeast: Lifecycle.State = Lifecycle.State.INITIALIZED, block: (value: T) -> Unit) {
     observe(lifecycleOwner) {
@@ -48,11 +48,13 @@ fun <T> LiveData<T>.observeWithState(lifecycleOwner: LifecycleOwner, atLeast: Li
 
 class MainActivity : AppCompatActivity() {
 
-    private val prefs by inject<AppsPrefsRepository>()
+    private val prefs by lazy {
+        AppsPrefsRepository(PreferenceManager.getDefaultSharedPreferences(application))
+    }
 
-    private val profileViewModel by viewModel<ProfileViewModel>()
+    private val profileViewModel by viewModels<ProfileViewModel> { ProfileViewModel.Factory }
 
-    private val projectsViewModel by viewModel<ProjectsViewModel>()
+    private val projectsViewModel by viewModels<ProjectsViewModel> { ProjectsViewModel.Factory }
 
     // FIXME should be in a dedicated fragment
     private val projectsAdapter = ProjectsAdapter()
