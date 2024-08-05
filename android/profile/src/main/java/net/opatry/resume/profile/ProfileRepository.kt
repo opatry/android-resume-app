@@ -1,5 +1,5 @@
 /*
- Copyright 2018 Olivier Patry
+ Copyright 2024 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -40,6 +40,9 @@ interface IProfile {
 }
 
 interface IProfileRepository {
+    fun interface Provider {
+        fun provideProfileRepository(): IProfileRepository
+    }
     suspend fun getProfile() : IProfile
 }
 

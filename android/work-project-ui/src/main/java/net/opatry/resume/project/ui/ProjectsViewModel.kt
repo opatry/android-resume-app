@@ -1,5 +1,5 @@
 /*
- Copyright 2023 Olivier Patry
+ Copyright 2024 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -24,7 +24,10 @@ package net.opatry.resume.project.ui
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.liveData
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import net.opatry.resume.project.IProjectDesc
@@ -37,5 +40,15 @@ class ProjectsViewModel(
 
     val projects: LiveData<List<IProjectDesc>> = liveData(uiDispatcher) {
         emit(repository.getProjects())
+    }
+
+    companion object {
+        val Factory = viewModelFactory {
+            initializer {
+                val application = checkNotNull(this[APPLICATION_KEY])
+                val repository = (application as IProjectRepository.Provider).provideProjectRepository()
+                ProjectsViewModel(repository)
+            }
+        }
     }
 }

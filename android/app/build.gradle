@@ -96,8 +96,6 @@ dependencies {
     implementation libs.androidx.constraintlayout
     implementation libs.material
 
-    implementation libs.bundles.koin
-
     implementation libs.glide.lib
     ksp libs.glide.ksp
 
