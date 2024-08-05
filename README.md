@@ -11,10 +11,22 @@ The resulting app (if any, anytime) should present my resume (experiences, skill
   - App release build
   - Unit tests execution
 
+## Play Store
+
+Retrieve Keystore password, decrypt it using `_ci/decrypt_keystore.sh`.
+Retrieve Fastlane's json key file and put it in `_ci/api-9064832520773894557-417132-bdc7875bde18.json`.
+
+Publish the standard app (need to provide keystore secrets, see `app/build.gradle`):
+
+```bash
+./gradlew assembleRelease -Pci=true -Pplaystore.keystore.file=../../_ci/resume.keystore
+bundle exec fastlane supply --apk app/build/outputs/apk/release/app-release.apk --track internal --metadata_path fastlane/metadata --package_name net.opatry.resume
+```
+
 # License
 
 ```
-Copyright 2020 Olivier Patry
+Copyright 2024 Olivier Patry
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the "Software"),
