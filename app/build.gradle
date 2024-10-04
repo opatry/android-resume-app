@@ -117,6 +117,8 @@ dependencies {
     implementation projects.workProjectUi
     implementation projects.profileUi
 
+    implementation("com.composables:icons-lucide:1.0.0")
+
     implementation projects.jsonResume
     implementation(libs.bundles.ktor.client)
 }
