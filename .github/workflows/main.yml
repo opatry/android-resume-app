@@ -1,6 +1,12 @@
-name: Main
+name: Build
 
-on: [push]
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'fastlane/**'
+      - '**/*.md'
 
 jobs:
   build:
@@ -8,17 +14,24 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
-    - name: set up JDK 17
-      uses: actions/setup-java@v3
+    - uses: actions/checkout@v4
+
+    - name: ☕ Setup JDK 21
+      uses: actions/setup-java@v4
       with:
-        distribution: 'temurin'
-        java-version: '17'
+        java-version: '21'
+        distribution: 'adopt'
+
+    - name: 🐘 Setup Gradle
+      uses: gradle/actions/setup-gradle@v4
+      with:
+        add-job-summary-as-pr-comment: on-failure
+
     - name: Run unit tests
       run: |
             set -eux
             cd android
-            ./gradlew --no-daemon clean test :app:testDebugUnitTest -x :app:test -x testReleaseUnitTest -x :app:build
+            ./gradlew --no-daemon test :app:testDebugUnitTest -x :app:test -x testReleaseUnitTest -x :app:build
 
     - name: Build Android app
       env:
