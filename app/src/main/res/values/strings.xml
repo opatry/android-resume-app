@@ -1,5 +1,5 @@
 <!--
-  Copyright 2023 Olivier Patry
+  Copyright 2024 Olivier Patry
 
   Permission is hereby granted, free of charge, to any person obtaining
   a copy of this software and associated documentation files (the "Software"),
@@ -24,4 +24,8 @@
     <string name="app_name">My Resume</string>
     <string name="main_menu_daynight">Day/Night</string>
     <string name="main_menu_privacy_policy">Privacy Policy</string>
+
+    <string name="json_resume_github_user">opatry</string>
+    <string name="json_resume_github_gist_id">0ae5c49d91a60f9351044fb8ae852095</string>
+    <string name="json_resume_github_resume_file">resume.json</string>
 </resources>
