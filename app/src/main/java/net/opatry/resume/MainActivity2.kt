@@ -29,7 +29,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +55,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import net.opatry.json.resume.model.JsonResume
 import net.opatry.resume.ui.ResumeScreen
+import net.opatry.resume.ui.theme.MyResumeTheme
 
 class MainActivity2 : AppCompatActivity() {
     @ExperimentalSerializationApi
@@ -90,7 +90,7 @@ class MainActivity2 : AppCompatActivity() {
                 }
             }
 
-            MaterialTheme {
+            MyResumeTheme {
                 Surface {
                     Crossfade(resume, label = "resume_loading") { state ->
                         when (state) {
