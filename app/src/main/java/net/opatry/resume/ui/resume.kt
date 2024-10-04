@@ -24,6 +24,8 @@ package net.opatry.resume.ui
 
 import android.webkit.URLUtil
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,6 +34,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,19 +54,23 @@ import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.WorkOutline
+import androidx.compose.material3.Badge
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -131,16 +139,48 @@ fun ResumeScreen(resume: JsonResume) {
         navigator.navigateBack()
     }
 
+    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
+
+    val topAppBarElevation = animateDpAsState(
+        navigator.currentDestination?.content
+            ?.let { 4.dp }
+            ?: 0.dp,
+        label = "top_app_bar_elevation"
+    )
+    val topAppBarHeightOffset = animateFloatAsState(
+        navigator.currentDestination?.content
+            ?.let { -242f }
+            ?: 0f,
+//            ?.let { -TopAppBarDefaults.LargeAppBarExpandedHeight }
+//            ?: -TopAppBarDefaults.LargeAppBarCollapsedHeight,
+        label = "top_app_bar_height_offset"
+    )
+    scrollBehavior.state.heightOffset = topAppBarHeightOffset.value
+    println("scrollBehavior.state.heightOffset=${scrollBehavior.state.heightOffset}")
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(resume.basics?.name ?: stringResource(R.string.app_name)) },
-                navigationIcon = {
-                    resume.basics?.picture?.let { picture ->
-                        ProfilePicture(picture)
-                    }
-                }
-            )
+            Surface(shadowElevation = topAppBarElevation.value) {
+                LargeTopAppBar(
+//            TopAppBar(
+                    title = {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(resume.basics?.name ?: stringResource(R.string.app_name))
+                            resume.basics?.label?.let { title ->
+                                Text(title, style = MaterialTheme.typography.titleSmall)
+                            }
+                        }
+                    },
+                    navigationIcon = {
+                        resume.basics?.picture?.let { picture ->
+                            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                ProfilePicture(picture)
+                            }
+                        }
+                    },
+                    scrollBehavior = scrollBehavior
+                )
+            }
         },
     ) { innerPadding ->
         ListDetailPaneScaffold(
@@ -222,16 +262,6 @@ fun ResumeScreen(resume: JsonResume) {
                                 )
                             }
                         }
-
-                        resume.basics?.profiles
-                            ?.filter { it.network != null && it.url != null }
-                            ?.let { profiles ->
-                                items(profiles) { profile ->
-                                    SocialProfileItem(profile) {
-                                        uriHandler.openUri(profile.url!!)
-                                    }
-                                }
-                            }
                     }
                 }
             },
@@ -239,8 +269,7 @@ fun ResumeScreen(resume: JsonResume) {
                 AnimatedPane {
                     when (navigator.currentDestination?.content) {
                         null -> Text("EMPTY STATE CHOOSE PANE")
-                        Pane.Profile -> resume.basics?.picture?.let { ProfilePicture(it) }
-                            ?: run { Text("NO PROFILE PICTURE") }
+                        Pane.Profile -> ProfilePane(resume.basics!!)
 
                         Pane.Role -> RolePane(resume.work!!) { role ->
                             navigator.navigateTo(ListDetailPaneScaffoldRole.Extra, Pane.RoleDetail(role))
@@ -249,7 +278,7 @@ fun ResumeScreen(resume: JsonResume) {
                             navigator.navigateTo(ListDetailPaneScaffoldRole.Extra, Pane.ProjectDetail(project))
                         }
 
-                        Pane.Skills -> Text("TODO SKILLS")
+                        Pane.Skills -> SkillsPane(resume.skills!!)
                         is Pane.ProjectDetail -> Text("TODO PROJECT DETAIL") // SHOULDN'T, it's an extra pane
                         is Pane.RoleDetail -> Text("TODO ROLE DETAIL") // SHOULDN'T, it's an extra pane
                     }
@@ -303,6 +332,54 @@ fun SocialProfileItem(profile: JsonResume.Profile, onClick: () -> Unit) {
             Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
         }
     )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ProfilePane(profile: JsonResume.Basics) {
+    val uriHandler = LocalUriHandler.current
+
+    Column(Modifier.padding(vertical = 16.dp, horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        profile.summary?.let { summary ->
+            Text(summary, style = MaterialTheme.typography.bodyLarge)
+        }
+
+        if (!profile.profiles.isNullOrEmpty()) {
+            LazyColumn {
+                stickyHeader {
+                    Text(
+                        "Web links",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.background),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                profile.profiles
+                    ?.filter { it.network != null && it.url != null }
+                    ?.let { profiles ->
+                        profile.website?.let { website ->
+                            item {
+                                ListItem(
+                                    headlineContent = { Text("Website") },
+                                    modifier = Modifier.clickable {
+                                        uriHandler.openUri(website)
+                                    },
+                                    leadingContent = { Icon(Icons.Outlined.Public, null) },
+                                    trailingContent = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, null) }
+                                )
+                            }
+                        }
+                        items(profiles) { profile ->
+                            SocialProfileItem(profile) {
+                                uriHandler.openUri(profile.url!!)
+                            }
+                        }
+                    }
+            }
+        }
+    }
 }
 
 @Composable
@@ -554,4 +631,37 @@ fun ProjectDetail(project: JsonResume.Project) {
             }
         }
     }
+}
+
+@Composable
+fun SkillsPane(skills: List<JsonResume.Skill>) {
+    LazyColumn {
+        items(skills) { skill ->
+            Skill(skill)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun Skill(skill: JsonResume.Skill) {
+    ListItem(
+        headlineContent = { Text(skill.name!!, style = MaterialTheme.typography.titleMedium) },
+        supportingContent = {
+            FlowRow(
+                modifier = Modifier.padding(vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                skill.keywords?.forEach { keyword ->
+                    Badge(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(alpha = .5f),
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ) {
+                        Text(keyword, Modifier.padding(2.dp))
+                    }
+                }
+            }
+        }
+    )
 }
