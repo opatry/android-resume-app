@@ -34,13 +34,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // TODO restrict to koin only dependency
-        //noinspection JcenterRepositoryObsolete
-        jcenter {
-            content {
-                includeGroup 'org.koin'
-            }
-        }
     }
 }
 
