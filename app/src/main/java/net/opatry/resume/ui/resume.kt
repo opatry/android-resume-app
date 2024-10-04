@@ -22,11 +22,18 @@
 
 package net.opatry.resume.ui
 
+import android.webkit.URLUtil
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,9 +41,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Engineering
 import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,6 +54,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.AnimatedPane
@@ -51,31 +62,61 @@ import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffold
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.composables.icons.lucide.Github
 import com.composables.icons.lucide.Linkedin
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Twitter
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import net.opatry.json.resume.model.JsonResume
 import net.opatry.resume.R
+import java.text.SimpleDateFormat
+import java.util.Locale
+import net.opatry.resume.project.ui.R as ProjectUiR
 
-enum class Pane {
-    Profile,
-    Work,
-    Projects,
-    Skills,
+@Serializable
+sealed class Pane {
+    @Serializable
+    data object Profile : Pane()
+
+    @Serializable
+    data object Work : Pane()
+
+    @Serializable
+    data object Projects : Pane()
+
+    @Serializable
+    data class ProjectDetail(
+        @SerialName("project")
+        val project: JsonResume.Project
+    ) : Pane()
+
+    @Serializable
+    data object Skills : Pane()
 }
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ResumeScreen(resume: JsonResume) {
     val uriHandler = LocalUriHandler.current
+    // FIXME @Serializable is not enough to serialize in a Bundle
+    //  would need a way to serialize/deserialize Pane with a callback
+    //  -> crashes on config change or when leaving the app
     val navigator = rememberListDetailPaneScaffoldNavigator<Pane>()
 
     BackHandler(navigator.canNavigateBack()) {
@@ -109,15 +150,7 @@ fun ResumeScreen(resume: JsonResume) {
                                         navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, Pane.Profile)
                                     },
                                     leadingContent = {
-                                        Crossfade(
-                                            targetState = profile.image,
-                                            label = "avatar_crossfade"
-                                        ) { pictureUrl ->
-                                            when (pictureUrl) {
-                                                null -> Icon(Icons.Outlined.Person, null)
-                                                else -> ProfilePicture(pictureUrl)
-                                            }
-                                        }
+                                        Icon(Icons.Outlined.Person, null)
                                     }
                                 )
                             }
@@ -165,13 +198,32 @@ fun ResumeScreen(resume: JsonResume) {
                             }
                         }
 
-                        val profiles =
-                            resume.basics?.profiles?.filter { it.network != null && it.url != null } ?: emptyList()
-                        items(profiles) { profile ->
-                            SocialProfileItem(profile) {
-                                uriHandler.openUri(profile.url!!)
+                        resume.basics?.website?.let { website ->
+                            item {
+                                ListItem(
+                                    headlineContent = { Text("Website") },
+                                    modifier = Modifier.clickable {
+                                        uriHandler.openUri(website)
+                                    },
+                                    leadingContent = {
+                                        Icon(Icons.Outlined.Public, null)
+                                    },
+                                    trailingContent = {
+                                        Icon(Icons.Outlined.OpenInNew, null)
+                                    }
+                                )
                             }
                         }
+
+                        resume.basics?.profiles
+                            ?.filter { it.network != null && it.url != null }
+                            ?.let { profiles ->
+                                items(profiles) { profile ->
+                                    SocialProfileItem(profile) {
+                                        uriHandler.openUri(profile.url!!)
+                                    }
+                                }
+                            }
                     }
                 }
             },
@@ -179,12 +231,24 @@ fun ResumeScreen(resume: JsonResume) {
                 AnimatedPane {
                     when (navigator.currentDestination?.content) {
                         null -> Text("EMPTY STATE CHOOSE PANE")
-                        Pane.Profile -> resume.basics?.image?.let { ProfilePicture(it) }
+                        Pane.Profile -> resume.basics?.picture?.let { ProfilePicture(it) }
                             ?: run { Text("NO PROFILE PICTURE") }
 
                         Pane.Work -> RolePane(resume.work!!)
-                        Pane.Projects -> ProjectPane(resume.projects!!)
+                        Pane.Projects -> ProjectPane(resume.projects!!) { project ->
+                            navigator.navigateTo(ListDetailPaneScaffoldRole.Extra, Pane.ProjectDetail(project))
+                        }
+
                         Pane.Skills -> Text("TODO SKILLS")
+                        is Pane.ProjectDetail -> Text("TODO PROJECT DETAIL") // SHOULDN'T, it's an extra pane
+                    }
+                }
+            },
+            extraPane = {
+                AnimatedPane {
+                    when (val content = navigator.currentDestination?.content) {
+                        is Pane.ProjectDetail -> ProjectDetail(content.project)
+                        else -> Unit
                     }
                 }
             }
@@ -244,15 +308,134 @@ fun Role(role: JsonResume.Work) {
 }
 
 @Composable
-fun ProjectPane(projects: List<JsonResume.Project>) {
+fun ProjectPane(projects: List<JsonResume.Project>, onClick: (JsonResume.Project) -> Unit) {
     LazyColumn {
         items(projects) { project ->
-            Project(project)
+            Project(project) {
+                onClick(project)
+            }
         }
     }
 }
 
 @Composable
-fun Project(project: JsonResume.Project) {
-    Text("PROJ ${project.name}")
+fun ProjectIcon(project: JsonResume.Project, modifier: Modifier = Modifier, useSpacerAsFallback: Boolean = true) {
+    val name = project.name
+    when {
+        name == null -> if (useSpacerAsFallback) Spacer(modifier)
+        name.contains("nebo", ignoreCase = true) ->
+            Image(painterResource(ProjectUiR.drawable.nebo), null, modifier)
+
+        name.contains("calculator", ignoreCase = true) ->
+            Image(painterResource(ProjectUiR.drawable.calculator), null, modifier)
+
+        name.contains("delta dore", ignoreCase = true) ->
+            // TODO
+            Image(painterResource(ProjectUiR.drawable.microej), null, modifier)
+
+        name.contains("microej", ignoreCase = true) ->
+            Image(painterResource(ProjectUiR.drawable.microej), null, modifier)
+        // TODO
+        name.contains("dell", ignoreCase = true) -> if (useSpacerAsFallback) Spacer(modifier)
+        name.contains("taskfolio", ignoreCase = true) ->
+            Box(
+                modifier
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(Color(0xFF023232)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    Icons.Outlined.CheckCircle,
+                    null,
+                    Modifier.fillMaxSize(.7f),
+                    tint = Color(0xFF81FFDE)
+                )
+            }
+
+        else -> if (useSpacerAsFallback) Spacer(modifier)
+    }
+}
+
+@Composable
+fun Project(project: JsonResume.Project, onClick: () -> Unit) {
+    ListItem(
+        headlineContent = {
+            Text(project.name!!, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
+        modifier = Modifier.clickable(onClick = onClick),
+        leadingContent = {
+            ProjectIcon(project, Modifier.size(24.dp), useSpacerAsFallback = true)
+        },
+    )
+}
+
+@Composable
+fun ProjectDetail(project: JsonResume.Project) {
+    val uriHandler = LocalUriHandler.current
+
+    val sdf = SimpleDateFormat("MMM yyyy", Locale.getDefault())
+    val era = if (project.startDate != null && project.endDate != null) {
+        "${sdf.format(project.startDate!!)} - ${sdf.format(project.endDate!!)}"
+    } else {
+        null
+    }
+    Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            ProjectIcon(project, Modifier.size(48.dp), useSpacerAsFallback = false)
+            Column(verticalArrangement = Arrangement.SpaceEvenly) {
+                Text(
+                    project.name!!,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (era != null) {
+                    Text(era, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
+                }
+            }
+        }
+        project.description?.let { description ->
+            Text(description)
+        }
+
+        if (!project.highlights.isNullOrEmpty()) {
+            Text("Highlights", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Column {
+                project.highlights?.forEach { highlight ->
+                    if (URLUtil.isNetworkUrl(highlight)) {
+                        Text(
+                            buildAnnotatedString {
+                                append(" • ")
+                                withStyle(
+                                    SpanStyle(
+                                        color = MaterialTheme.colorScheme.primary,
+                                        textDecoration = TextDecoration.Underline
+                                    )
+                                ) {
+                                    append(highlight)
+                                }
+                            },
+                            Modifier.clickable { uriHandler.openUri(highlight) },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    } else {
+                        Text(" • $highlight")
+                    }
+                }
+            }
+        }
+
+        project.url?.let { projectUrl ->
+            TextButton(onClick = { uriHandler.openUri(projectUrl) }, Modifier.align(Alignment.CenterHorizontally)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("Learn more")
+                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
+                }
+            }
+        }
+    }
 }
