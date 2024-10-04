@@ -98,6 +98,8 @@ data class JsonResume(
         val label: String? = null,
         @SerialName("image")
         val image: String? = null,
+        @SerialName("picture")
+        val picture: String? = null, // FIXME not part of schema, but this is what is used by JSON Resume website
         @SerialName("email")
         val email: String? = null,
         @SerialName("phone")
