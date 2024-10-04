@@ -82,10 +82,12 @@ data class JsonResume(
      *
      * @property name e.g. Thomas Anderson
      * @property label e.g. Web Developer
-     * @property image URL (as per RFC 3986) to a image in JPEG or PNG format
+    //     * @property image URL (as per RFC 3986) to a image in JPEG or PNG format
+     * @property picture URL (as per RFC 3986) to a image in JPEG or PNG format
      * @property email e.g. thomas@gmail.com
      * @property phone Phone numbers are stored as strings so use any format you like, e.g. 712-117-2923
-     * @property url URL (as per RFC 3986) to your website, e.g. personal homepage
+    //     * @property url URL (as per RFC 3986) to your website, e.g. personal homepage
+     * @property website URL (as per RFC 3986) to your website, e.g. personal homepage
      * @property summary Write a short 2-3 sentence biography about yourself
      * @property location
      * @property profiles Specify any number of social networks that you participate in
@@ -96,16 +98,18 @@ data class JsonResume(
         val name: String? = null,
         @SerialName("label")
         val label: String? = null,
-        @SerialName("image")
-        val image: String? = null,
+//        @SerialName("image")
+//        val image: String? = null,
         @SerialName("picture")
         val picture: String? = null, // FIXME not part of schema, but this is what is used by JSON Resume website
         @SerialName("email")
         val email: String? = null,
         @SerialName("phone")
         val phone: String? = null,
-        @SerialName("url")
-        val url: String? = null,
+//        @SerialName("url")
+//        val url: String? = null,
+        @SerialName("website")
+        val website: String? = null, // FIXME not part of schema, but this is what is used by JSON Resume website
         @SerialName("summary")
         val summary: String? = null,
         @SerialName("location")
@@ -159,11 +163,13 @@ data class JsonResume(
     /**
      * Specify career history
      *
-     * @property name e.g. Facebook
+    //     * @property name e.g. Facebook
+     * @property company e.g. Facebook
      * @property location e.g. Menlo Park, CA
      * @property description e.g. Social Media Company
      * @property position e.g. Software Engineer
-     * @property url e.g. http://facebook.example.com
+    //     * @property url e.g. http://facebook.example.com
+     * @property website e.g. http://facebook.example.com
      * @property startDate
      * @property endDate
      * @property summary Give an overview of your responsibilities at the company
@@ -171,16 +177,20 @@ data class JsonResume(
      */
     @Serializable
     data class Work(
-        @SerialName("name")
-        val name: String? = null,
+//        @SerialName("name")
+//        val name: String? = null,
+        @SerialName("company")
+        val company: String? = null, // FIXME not part of schema, but this is what is used by JSON Resume website
         @SerialName("location")
         val location: String? = null,
         @SerialName("description")
         val description: String? = null,
         @SerialName("position")
         val position: String? = null,
-        @SerialName("url")
-        val url: String? = null,
+//        @SerialName("url")
+//        val url: String? = null,
+        @SerialName("website")
+        val website: String? = null, // FIXME not part of schema, but this is what is used by JSON Resume website
         @Serializable(with = DateSerializer::class)
         @SerialName("startDate")
         val startDate: Date? = null,
@@ -233,7 +243,8 @@ data class JsonResume(
      * @property studyType e.g. Bachelor
      * @property startDate
      * @property endDate
-     * @property score grade point average, e.g. 3.67/4.0
+    //     * @property score grade point average, e.g. 3.67/4.0
+     * @property gpa grade point average, e.g. 3.67/4.0
      * @property courses List notable courses/subjects
      */
     @Serializable
@@ -257,8 +268,10 @@ data class JsonResume(
         @SerialName("endDate")
         val endDate: Date? = null,
         /** grade point average, e.g. 3.67/4.0 */
-        @SerialName("score")
-        val score: String? = null,
+//        @SerialName("score")
+//        val score: String? = null,
+        @SerialName("gpa")
+        val gpa: String? = null, // FIXME not part of schema, but this is what is used by JSON Resume website
         /** List notable courses/subjects */
         @SerialName("courses")
         val courses: List<String>? = null,
