@@ -50,7 +50,6 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Engineering
 import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.WorkOutline
@@ -156,7 +155,6 @@ fun ResumeScreen(resume: JsonResume) {
         label = "top_app_bar_height_offset"
     )
     scrollBehavior.state.heightOffset = topAppBarHeightOffset.value
-    println("scrollBehavior.state.heightOffset=${scrollBehavior.state.heightOffset}")
 
     Scaffold(
         topBar = {
@@ -241,23 +239,6 @@ fun ResumeScreen(resume: JsonResume) {
                                     },
                                     leadingContent = {
                                         Icon(Icons.Outlined.Engineering, null)
-                                    }
-                                )
-                            }
-                        }
-
-                        resume.basics?.website?.let { website ->
-                            item {
-                                ListItem(
-                                    headlineContent = { Text("Website") },
-                                    modifier = Modifier.clickable {
-                                        uriHandler.openUri(website)
-                                    },
-                                    leadingContent = {
-                                        Icon(Icons.Outlined.Public, null)
-                                    },
-                                    trailingContent = {
-                                        Icon(Icons.Outlined.OpenInNew, null)
                                     }
                                 )
                             }
@@ -385,9 +366,9 @@ fun ProfilePane(profile: JsonResume.Basics) {
 @Composable
 fun RolePane(roles: List<JsonResume.Work>, onClick: (JsonResume.Work) -> Unit) {
     // FIXME or group by company? (might be misleading if I worked for the same company multiple times)
-    LazyColumn {
+    LazyColumn(Modifier.padding(vertical = 16.dp)) {
         items(roles) { role ->
-            Role(role) {
+            RoleRowItem(role) {
                 onClick(role)
             }
         }
@@ -409,7 +390,7 @@ fun CompanyIcon(company: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Role(role: JsonResume.Work, onClick: () -> Unit) {
+fun RoleRowItem(role: JsonResume.Work, onClick: () -> Unit) {
     ListItem(
         overlineContent = {
             Text(role.company!!)
@@ -444,7 +425,7 @@ fun RoleDetail(role: JsonResume.Work) {
     } else {
         null
     }
-    Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             role.company?.let { company ->
                 CompanyIcon(company, Modifier.size(48.dp))
@@ -491,19 +472,19 @@ fun RoleDetail(role: JsonResume.Work) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProjectPane(projects: List<JsonResume.Project>, onClick: (JsonResume.Project) -> Unit) {
-    LazyColumn {
+    LazyColumn(Modifier.padding(vertical = 16.dp)) {
         stickyHeader {
             Text(
                 "Some significant projects I contributed to during my career.",
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 26.dp, vertical = 16.dp)
+                    .padding(horizontal = 16.dp)
                     .background(MaterialTheme.colorScheme.background),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
         items(projects) { project ->
-            Project(project) {
+            ProjectRowItem(project) {
                 onClick(project)
             }
         }
@@ -550,7 +531,7 @@ fun ProjectIcon(project: JsonResume.Project, modifier: Modifier = Modifier, useS
 }
 
 @Composable
-fun Project(project: JsonResume.Project, onClick: () -> Unit) {
+fun ProjectRowItem(project: JsonResume.Project, onClick: () -> Unit) {
     ListItem(
         headlineContent = {
             Text(project.name!!, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -572,7 +553,7 @@ fun ProjectDetail(project: JsonResume.Project) {
     } else {
         null
     }
-    Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             ProjectIcon(project, Modifier.size(48.dp), useSpacerAsFallback = false)
             Column(verticalArrangement = Arrangement.SpaceEvenly) {
@@ -635,7 +616,7 @@ fun ProjectDetail(project: JsonResume.Project) {
 
 @Composable
 fun SkillsPane(skills: List<JsonResume.Skill>) {
-    LazyColumn {
+    LazyColumn(Modifier.padding(vertical = 16.dp)) {
         items(skills) { skill ->
             Skill(skill)
         }
