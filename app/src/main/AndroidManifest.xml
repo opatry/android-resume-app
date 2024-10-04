@@ -1,5 +1,5 @@
 <!--
-  Copyright 2023 Olivier Patry
+  Copyright 2024 Olivier Patry
 
   Permission is hereby granted, free of charge, to any person obtaining
   a copy of this software and associated documentation files (the "Software"),
@@ -36,9 +36,9 @@
         android:name=".ResumeApp"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Resume">
+        android:theme="@style/Theme.ResumeApp">
         <activity
-            android:name=".MainActivity"
+            android:name=".MainActivity2"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
