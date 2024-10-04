@@ -82,8 +82,8 @@ class MainActivity2 : AppCompatActivity() {
                     }
 
                     if (response.status.isSuccess()) {
-                        val json = Json { ignoreUnknownKeys = true }
-                        return@runBlocking json.decodeFromStream<JsonResume>(response.bodyAsChannel().toInputStream())
+//                        val json = Json { ignoreUnknownKeys = true }
+                        return@runBlocking Json.decodeFromStream<JsonResume>(response.bodyAsChannel().toInputStream())
                     } else {
                         throw ClientRequestException(response, response.bodyAsText())
                     }
