@@ -24,6 +24,7 @@ package net.opatry.resume.ui
 
 import android.webkit.URLUtil
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +35,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -95,7 +97,13 @@ sealed class Pane {
     data object Profile : Pane()
 
     @Serializable
-    data object Work : Pane()
+    data object Role : Pane()
+
+    @Serializable
+    data class RoleDetail(
+        @SerialName("role")
+        val role: JsonResume.Work
+    ) : Pane()
 
     @Serializable
     data object Projects : Pane()
@@ -161,7 +169,7 @@ fun ResumeScreen(resume: JsonResume) {
                                 ListItem(
                                     headlineContent = { Text("Work") },
                                     modifier = Modifier.clickable {
-                                        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, Pane.Work)
+                                        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, Pane.Role)
                                     },
                                     leadingContent = {
                                         Icon(Icons.Outlined.WorkOutline, null)
@@ -234,19 +242,23 @@ fun ResumeScreen(resume: JsonResume) {
                         Pane.Profile -> resume.basics?.picture?.let { ProfilePicture(it) }
                             ?: run { Text("NO PROFILE PICTURE") }
 
-                        Pane.Work -> RolePane(resume.work!!)
+                        Pane.Role -> RolePane(resume.work!!) { role ->
+                            navigator.navigateTo(ListDetailPaneScaffoldRole.Extra, Pane.RoleDetail(role))
+                        }
                         Pane.Projects -> ProjectPane(resume.projects!!) { project ->
                             navigator.navigateTo(ListDetailPaneScaffoldRole.Extra, Pane.ProjectDetail(project))
                         }
 
                         Pane.Skills -> Text("TODO SKILLS")
                         is Pane.ProjectDetail -> Text("TODO PROJECT DETAIL") // SHOULDN'T, it's an extra pane
+                        is Pane.RoleDetail -> Text("TODO ROLE DETAIL") // SHOULDN'T, it's an extra pane
                     }
                 }
             },
             extraPane = {
                 AnimatedPane {
                     when (val content = navigator.currentDestination?.content) {
+                        is Pane.RoleDetail -> RoleDetail(content.role)
                         is Pane.ProjectDetail -> ProjectDetail(content.project)
                         else -> Unit
                     }
@@ -294,22 +306,125 @@ fun SocialProfileItem(profile: JsonResume.Profile, onClick: () -> Unit) {
 }
 
 @Composable
-fun RolePane(roles: List<JsonResume.Work>) {
+fun RolePane(roles: List<JsonResume.Work>, onClick: (JsonResume.Work) -> Unit) {
+    // FIXME or group by company? (might be misleading if I worked for the same company multiple times)
     LazyColumn {
         items(roles) { role ->
-            Role(role)
+            Role(role) {
+                onClick(role)
+            }
         }
     }
 }
 
 @Composable
-fun Role(role: JsonResume.Work) {
-    Text("ROLE ${role.position}")
+fun CompanyIcon(company: String, modifier: Modifier = Modifier) {
+    when {
+        company.contains("myscript", ignoreCase = true) ->
+            // TODO
+            Image(painterResource(R.drawable.logo_myscript), null, modifier)
+
+        company.contains("microej", ignoreCase = true) ->
+            Image(painterResource(ProjectUiR.drawable.microej), null, modifier)
+
+        else -> Unit
+    }
 }
 
 @Composable
+fun Role(role: JsonResume.Work, onClick: () -> Unit) {
+    ListItem(
+        overlineContent = {
+            Text(role.company!!)
+        },
+        headlineContent = {
+            Text(role.position!!, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
+        modifier = Modifier.clickable(onClick = onClick),
+        leadingContent = {
+            role.company?.let { company ->
+                CompanyIcon(company, Modifier.size(24.dp))
+            } ?: run {
+                Spacer(Modifier.size(24.dp))
+            }
+        },
+        supportingContent = {
+            val sdf = SimpleDateFormat("MMM yyyy", Locale.getDefault())
+            val startDate = sdf.format(role.startDate!!)
+            val endDate = role.endDate?.let(sdf::format) ?: "Present"
+            Text("$startDate - $endDate")
+        }
+    )
+}
+
+@Composable
+fun RoleDetail(role: JsonResume.Work) {
+    val uriHandler = LocalUriHandler.current
+
+    val sdf = SimpleDateFormat("MMM yyyy", Locale.getDefault())
+    val era = if (role.startDate != null && role.endDate != null) {
+        "${sdf.format(role.startDate!!)} - ${sdf.format(role.endDate!!)}"
+    } else {
+        null
+    }
+    Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            role.company?.let { company ->
+                CompanyIcon(company, Modifier.size(48.dp))
+            }
+            Column(verticalArrangement = Arrangement.SpaceEvenly) {
+                Text(
+                    role.position!!,
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (era != null) {
+                    Text(era, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
+                }
+            }
+        }
+        role.summary?.let { summary ->
+            Text(summary)
+        }
+
+        if (!role.highlights.isNullOrEmpty()) {
+            Text("Highlights", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+            Column {
+                role.highlights?.forEach { highlight ->
+                    Text(" • $highlight")
+                }
+            }
+        }
+
+        role.website?.let { website ->
+            TextButton(onClick = { uriHandler.openUri(website) }, Modifier.align(Alignment.CenterHorizontally)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text("${role.company}")
+                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
 fun ProjectPane(projects: List<JsonResume.Project>, onClick: (JsonResume.Project) -> Unit) {
     LazyColumn {
+        stickyHeader {
+            Text(
+                "Some significant projects I contributed to during my career.",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 26.dp, vertical = 16.dp)
+                    .background(MaterialTheme.colorScheme.background),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
         items(projects) { project ->
             Project(project) {
                 onClick(project)
@@ -324,19 +439,20 @@ fun ProjectIcon(project: JsonResume.Project, modifier: Modifier = Modifier, useS
     when {
         name == null -> if (useSpacerAsFallback) Spacer(modifier)
         name.contains("nebo", ignoreCase = true) ->
-            Image(painterResource(ProjectUiR.drawable.nebo), null, modifier)
+            Image(painterResource(R.drawable.logo_nebo), null, modifier)
 
         name.contains("calculator", ignoreCase = true) ->
-            Image(painterResource(ProjectUiR.drawable.calculator), null, modifier)
+            Image(painterResource(R.drawable.logo_calculator2), null, modifier)
 
         name.contains("delta dore", ignoreCase = true) ->
-            // TODO
-            Image(painterResource(ProjectUiR.drawable.microej), null, modifier)
+            Image(painterResource(R.drawable.logo_delta_dore), null, modifier)
 
         name.contains("microej", ignoreCase = true) ->
             Image(painterResource(ProjectUiR.drawable.microej), null, modifier)
-        // TODO
-        name.contains("dell", ignoreCase = true) -> if (useSpacerAsFallback) Spacer(modifier)
+
+        name.contains("dell", ignoreCase = true) ->
+            Image(painterResource(R.drawable.logo_dell), null, modifier)
+
         name.contains("taskfolio", ignoreCase = true) ->
             Box(
                 modifier
