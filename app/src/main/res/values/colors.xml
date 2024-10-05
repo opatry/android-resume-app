@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Copyright 2020 Olivier Patry
+  Copyright 2024 Olivier Patry
 
   Permission is hereby granted, free of charge, to any person obtaining
   a copy of this software and associated documentation files (the "Software"),
@@ -28,6 +28,8 @@
 
     <color name="lightBackground">#FFFFFFFF</color>
     <color name="darkBackground">#FF2F2F2F</color>
+
+    <color name="surface_color">@color/lightBackground</color>
 
     <color name="black">#FF000000</color>
     <color name="primaryBlack">#DE000000</color> <!-- 87% opacity -->
