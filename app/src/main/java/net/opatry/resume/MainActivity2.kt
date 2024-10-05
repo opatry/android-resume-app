@@ -24,6 +24,7 @@ package net.opatry.resume
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
@@ -61,6 +62,8 @@ class MainActivity2 : AppCompatActivity() {
     @ExperimentalSerializationApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        enableEdgeToEdge()
 
         setContent {
             var resume by remember { mutableStateOf<JsonResume?>(null) }
