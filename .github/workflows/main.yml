@@ -30,22 +30,17 @@ jobs:
       with:
         add-job-summary-as-pr-comment: on-failure
 
-    - name: Run unit tests
-      run: |
-            set -eux
-            cd android
-            ./gradlew --no-daemon test :app:testDebugUnitTest -x :app:test -x testReleaseUnitTest -x :app:build
+    - name: ✅ Run unit tests
+      run: ./gradlew --no-daemon test :app:testDebugUnitTest -x :app:test -x testReleaseUnitTest -x :app:build
 
-    - name: Build Android app
+    - name: 🔨 Build Android app 📱
       env:
         PLAYSTORE_SECRET_PASSPHRASE: ${{ secrets.PLAYSTORE_SECRET_PASSPHRASE }}
         KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
       run: |
-            set -eux
             playstore_file=$(_ci/decrypt_keystore.sh)
-            cd android
-            ./gradlew --no-daemon assembleRelease \
+            ./gradlew --no-daemon :app:assembleRelease \
               -Pci=true \
               -Pplaystore.keystore.file="$playstore_file" \
               -Pplaystore.keystore.password="$KEYSTORE_PASSWORD" \

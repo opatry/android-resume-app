@@ -46,7 +46,7 @@ publish_apk() {
   local track="${2:-"${default_track}"}"
   check_track "${track}" "Invalid track '${YELLOW}${track}${RESET}'"
 
-  metadata_path="${origin}/../android/fastlane/metadata/android"
+  metadata_path="${origin}/../fastlane/metadata/android"
 
   app_package=$(get_app_package "${apk}")
 
@@ -98,11 +98,11 @@ else
   upload_store_assets=${3:-false}
 fi
 
-apk="${origin}/../android/app/build/outputs/apk/${build_type}/app-${build_type}.apk"
+apk="${origin}/../app/build/outputs/apk/${build_type}/app-${build_type}.apk"
 
 if [ -z "${CI:-}" ] && [ "${upload_binary}" = true ]; then
   warn "Ensure you have updated your '${BLUE}${build_type}${RESET}' build and updated '${GREEN}versionCode${RESET}'."
-  grep -H --color=auto 'versionCode' "${origin}/../android/app/build.gradle"
+  grep -H --color=auto 'versionCode' "${origin}/../app/build.gradle"
   if [ -f "${apk}" ]; then
     echo "${apk} last modification date"
     echo -e "${GREEN}$(date -r "${apk}")${RESET}\n\n"
@@ -111,7 +111,7 @@ fi
 
 [ "${upload_binary}" = false ] && [ "${upload_store_assets}" = false ] && warn "Neither binary nor assets will be published."
 
-cd "$origin/../android"
+cd "${origin}/.."
 
 bundle exec fastlane run validate_play_store_json_key
 

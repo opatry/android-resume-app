@@ -1,2 +1,0 @@
-platform-tools
-platforms;android-34
