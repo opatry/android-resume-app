@@ -39,8 +39,8 @@ android {
 
     defaultConfig {
         applicationId 'net.opatry.resume'
-        versionCode 6
-        versionName 'alpha1'
+        versionCode 9
+        versionName 'alpha3'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
