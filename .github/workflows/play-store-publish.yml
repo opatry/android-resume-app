@@ -49,7 +49,7 @@ jobs:
       run: |
             ./gradlew --no-daemon --parallel :app:assembleRelease \
               -Pci=true \
-              -Pplaystore.keystore.file="${PWD}/_ci/playstore.keystore" \
+              -Pplaystore.keystore.file="${PWD}/_ci/resume.keystore" \
               -Pplaystore.keystore.password="${KEYSTORE_PASSWORD}" \
               -Pplaystore.keystore.key_password="${KEYSTORE_KEY_PASSWORD}"
 
