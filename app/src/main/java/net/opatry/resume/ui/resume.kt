@@ -1,5 +1,5 @@
 /*
- Copyright 2024 Olivier Patry
+ Copyright 2025 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -71,6 +71,7 @@ import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -90,6 +91,7 @@ import com.composables.icons.lucide.Github
 import com.composables.icons.lucide.Linkedin
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Twitter
+import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.opatry.json.resume.model.JsonResume
@@ -128,26 +130,29 @@ sealed class Pane {
 @OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ResumeScreen(resume: JsonResume) {
-    val uriHandler = LocalUriHandler.current
     // FIXME @Serializable is not enough to serialize in a Bundle
     //  would need a way to serialize/deserialize Pane with a callback
     //  -> crashes on config change or when leaving the app
     val navigator = rememberListDetailPaneScaffoldNavigator<Pane>()
 
+    val scope = rememberCoroutineScope()
+
     BackHandler(navigator.canNavigateBack()) {
-        navigator.navigateBack()
+        scope.launch {
+            navigator.navigateBack()
+        }
     }
 
     val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior(rememberTopAppBarState())
 
     val topAppBarElevation = animateDpAsState(
-        navigator.currentDestination?.content
+        navigator.currentDestination?.contentKey
             ?.let { 4.dp }
             ?: 0.dp,
         label = "top_app_bar_elevation"
     )
     val topAppBarHeightOffset = animateFloatAsState(
-        navigator.currentDestination?.content
+        navigator.currentDestination?.contentKey
             ?.let { -242f }
             ?: 0f,
 //            ?.let { -TopAppBarDefaults.LargeAppBarExpandedHeight }
@@ -193,7 +198,12 @@ fun ResumeScreen(resume: JsonResume) {
                                 ListItem(
                                     headlineContent = { Text("Profile") },
                                     modifier = Modifier.clickable {
-                                        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, Pane.Profile)
+                                        scope.launch {
+                                            navigator.navigateTo(
+                                                ListDetailPaneScaffoldRole.Detail,
+                                                Pane.Profile
+                                            )
+                                        }
                                     },
                                     leadingContent = {
                                         Icon(Icons.Outlined.Person, null)
@@ -207,7 +217,12 @@ fun ResumeScreen(resume: JsonResume) {
                                 ListItem(
                                     headlineContent = { Text("Work") },
                                     modifier = Modifier.clickable {
-                                        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, Pane.Role)
+                                        scope.launch {
+                                            navigator.navigateTo(
+                                                ListDetailPaneScaffoldRole.Detail,
+                                                Pane.Role
+                                            )
+                                        }
                                     },
                                     leadingContent = {
                                         Icon(Icons.Outlined.WorkOutline, null)
@@ -221,7 +236,12 @@ fun ResumeScreen(resume: JsonResume) {
                                 ListItem(
                                     headlineContent = { Text("Projects") },
                                     modifier = Modifier.clickable {
-                                        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, Pane.Projects)
+                                        scope.launch {
+                                            navigator.navigateTo(
+                                                ListDetailPaneScaffoldRole.Detail,
+                                                Pane.Projects
+                                            )
+                                        }
                                     },
                                     leadingContent = {
                                         Icon(Icons.Outlined.Inventory2, null)
@@ -235,7 +255,12 @@ fun ResumeScreen(resume: JsonResume) {
                                 ListItem(
                                     headlineContent = { Text("Skills") },
                                     modifier = Modifier.clickable {
-                                        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, Pane.Skills)
+                                        scope.launch {
+                                            navigator.navigateTo(
+                                                ListDetailPaneScaffoldRole.Detail,
+                                                Pane.Skills
+                                            )
+                                        }
                                     },
                                     leadingContent = {
                                         Icon(Icons.Outlined.Engineering, null)
@@ -248,15 +273,25 @@ fun ResumeScreen(resume: JsonResume) {
             },
             detailPane = {
                 AnimatedPane {
-                    when (navigator.currentDestination?.content) {
+                    when (navigator.currentDestination?.contentKey) {
                         null -> Text("EMPTY STATE CHOOSE PANE")
                         Pane.Profile -> ProfilePane(resume.basics!!)
 
                         Pane.Role -> RolePane(resume.work!!) { role ->
-                            navigator.navigateTo(ListDetailPaneScaffoldRole.Extra, Pane.RoleDetail(role))
+                            scope.launch {
+                                navigator.navigateTo(
+                                    ListDetailPaneScaffoldRole.Extra,
+                                    Pane.RoleDetail(role)
+                                )
+                            }
                         }
                         Pane.Projects -> ProjectPane(resume.projects!!) { project ->
-                            navigator.navigateTo(ListDetailPaneScaffoldRole.Extra, Pane.ProjectDetail(project))
+                            scope.launch {
+                                navigator.navigateTo(
+                                    ListDetailPaneScaffoldRole.Extra,
+                                    Pane.ProjectDetail(project)
+                                )
+                            }
                         }
 
                         Pane.Skills -> SkillsPane(resume.skills!!)
@@ -267,7 +302,7 @@ fun ResumeScreen(resume: JsonResume) {
             },
             extraPane = {
                 AnimatedPane {
-                    when (val content = navigator.currentDestination?.content) {
+                    when (val content = navigator.currentDestination?.contentKey) {
                         is Pane.RoleDetail -> RoleDetail(content.role)
                         is Pane.ProjectDetail -> ProjectDetail(content.project)
                         else -> Unit
