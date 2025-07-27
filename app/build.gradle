@@ -1,5 +1,5 @@
 /*
- Copyright 2024 Olivier Patry
+ Copyright 2025 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -109,7 +109,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.activity.compose)
-    implementation("androidx.compose.ui:ui-text-google-fonts:1.7.3")
+    implementation("androidx.compose.ui:ui-text-google-fonts:1.8.3")
     implementation(libs.bundles.coil)
 
     implementation libs.glide.lib
@@ -118,7 +118,7 @@ dependencies {
     implementation projects.workProjectUi
     implementation projects.profileUi
 
-    implementation("com.composables:icons-lucide:1.0.0")
+    implementation("com.composables:icons-lucide:1.1.0")
 
     implementation projects.jsonResume
     implementation(libs.bundles.ktor.client)
