@@ -26,11 +26,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -48,6 +50,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.navigation3.runtime.NavEntry
 import kotlinx.coroutines.launch
 import net.opatry.resume.R
@@ -62,6 +65,10 @@ import net.opatry.resume.model.Resume
 import net.opatry.resume.presentation.navigation.Route
 import net.opatry.resume.presentation.navigation.TopLevelBackStack
 import net.opatry.resume.presentation.navigation.visibleSections
+
+/** Under a sheet without a bar: as much desk as on its sides, clear of the system bar. */
+@Composable
+private fun loneSheetBottom(): Dp = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() + 14.dp
 
 /** How far below its place the bar starts when the resume arrives. */
 private val BarRise = 24.dp
@@ -107,7 +114,7 @@ internal fun BoxScope.ResumeBar(
                 WindowInsets.navigationBars.union(WindowInsets.displayCutout)
                     .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
             )
-            .padding(start = 18.dp, top = 10.dp, end = 18.dp, bottom = 10.dp),
+            .padding(start = 18.dp, top = 16.dp, end = 18.dp, bottom = 6.dp),
         enabled = enabled,
         slipPosition = slipPosition,
     )
@@ -120,35 +127,40 @@ internal fun BoxScope.ResumeBar(
 @Composable
 internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: Dp, onBarHeight: (Dp) -> Unit) {
     val sections = remember(resume) { resume.visibleSections() }
-    val backStack = rememberSaveable(saver = TopLevelBackStack.Saver) { TopLevelBackStack(sections.first()) }
+    val backStack = rememberSaveable(saver = TopLevelBackStack.saver(resume)) { TopLevelBackStack(sections.first()) }
     val listStates = sections.associateWith { rememberLazyListState() }
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     val presence = remember { SectionPresence() }
+    // A single tab leads nowhere: without a bar, the sheet takes its room while the resume appears.
+    val hasBar = sections.size > 1
+    val sectionBottom = if (hasBar) barHeight else lerp(barHeight, loneSheetBottom(), reveal.overall())
 
     Box(Modifier.fillMaxSize()) {
         // Below the sheets, so that a detail covers it.
-        ResumeBar(
-            sections = sections,
-            selected = backStack.section,
-            onHeight = onBarHeight,
-            modifier = Modifier.graphicsLayer {
-                alpha = reveal.overall()
-                translationY = BarRise.toPx() * (1f - alpha)
-            },
-            enabled = backStack.isAtSectionRoot,
-            onSelect = { section ->
-                if (backStack.select(section)) {
-                    scope.launch { listStates.getValue(section).animateScrollToItem(0) }
-                }
-            },
-            slipPosition = { presence.position(default = sections.indexOf(backStack.section)) },
-        )
+        if (hasBar) {
+            ResumeBar(
+                sections = sections,
+                selected = backStack.section,
+                onHeight = onBarHeight,
+                modifier = Modifier.graphicsLayer {
+                    alpha = reveal.overall()
+                    translationY = BarRise.toPx() * (1f - alpha)
+                },
+                enabled = backStack.isAtSectionRoot,
+                onSelect = { section ->
+                    if (backStack.select(section)) {
+                        scope.launch { listStates.getValue(section).animateScrollToItem(0) }
+                    }
+                },
+                slipPosition = { presence.position(default = sections.indexOf(backStack.section)) },
+            )
+        }
 
         PaperNavDisplay(
             backStack = backStack.entries,
             onBack = backStack::goBack,
-            sectionPadding = sheetPadding(bottom = barHeight),
+            sectionPadding = sheetPadding(bottom = sectionBottom),
             detailPadding = sheetPadding(),
             dismissLabel = stringResource(R.string.dismiss),
             presence = presence,

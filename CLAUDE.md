@@ -46,8 +46,9 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - The tie colour depends on the build type, orange for release and teal for debug: `brand_colors.xml` (main and debug) for the icon, `BrandTint` in `Color.kt` for Compose.
 - Splash: the tie is tied from the knot down (`splash_tie.xml`, an animated vector, 700 ms) on `brand_splash`. `SplashExit.kt` keeps the splash until the tie has landed. Before Android 12 the icon is static.
 - Never edit generated files: launcher drawables, `splash_tie.xml`, `splash_landing.xml`, `splash.xml`, `brand_colors.xml`, `design/icon/`, `.idea/icon*.svg` and the store images come from `tools/brand/generate-brand-assets.mjs --png`; `LucideIcons.kt` comes from `tools/lucide/generate-lucide-icons.mjs`. Changing a tint also means updating `BrandTint`.
-- Icons come from `LucideIcons` only (stroke 1.75), titles use Familjen Grotesk, content uses Atkinson Hyperlegible Next. Fonts are bundled Latin subsets.
+- Icons come from `LucideIcons` only (stroke 1.75; what Lucide lacks is drawn in its style in `tools/lucide/custom/`), titles use Familjen Grotesk, content uses Atkinson Hyperlegible Next. Fonts are bundled Latin subsets.
 - Buttons: `PaperButton` for the main action (square, hard shadow, pushed flat while pressed), `PaperOutlinedButton` for the secondary one (square, 1.75 dp border). The folded corner is reserved for sheets. Action buttons wrap their content and are centred on the sheet.
+- An empty or error state always has an icon: `StatusMessage` requires one. A section without content gets no tab, and a resume with a single section gets no bottom bar.
 - The first load shows `ProfileSkeleton`, then `ProfileReveal` cross-fades each item in reading order; its strips must keep the layout of `ProfileSection`. Other unknown waits use `PaperclipIndicator`, never a Material progress indicator. A known progress uses `PaperProgressBar`; no screen shows one yet, it waits for the design system catalogue (#52). Prototype of the loading states and the photo placeholder: `design/loading-and-photo.html`.
 - The APK drop page is built from `design/drop-template.html`.
 
@@ -78,7 +79,7 @@ Every screen is a sheet of paper on the desk (`design-system/.../paper/`, protot
 - Serialization is kotlinx-serialization only (no Gson, no Moshi). Every wire DTO property carries an explicit `@SerialName`, even when it matches the Kotlin name: the annotation is the contract. The shared `Json` mapper uses `ignoreUnknownKeys = true`.
 - The resume is fetched at runtime, not bundled. The current source is a GitHub gist (`json_resume_github_*` in `values/strings.xml`).
 - Target source: the hosted JSON Resume at `https://jsonresume.org/@opatry.json` (HTTP 200, `application/json`, same content as the registry profile). It replaces the gist; no new code should depend on the gist. The `jsonresume.org/api` docs were not confirmed, so the endpoint is not a documented, stable API yet. Keep the URL in one place and handle failures.
-- The fetch must handle loading, error and empty states.
+- The fetch must handle loading, error and empty states. After a network failure, it runs again when `ConnectionMonitor` says the connection is back, while the app is visible.
 - A new module with tests is added to `koverProjects` in the root `build.gradle.kts`, or its coverage is not checked.
 - Build, tests and coverage checks run in CI (`.github/workflows/`); keep them green.
 - Before every commit, run `./gradlew test koverVerifyCoverage` and make sure it passes. It is the same gate as CI. Coverage floor: 95% for instructions, lines and branches (`build.gradle.kts`). Branch coverage has very little margin, so every new branch needs its test in the same change.

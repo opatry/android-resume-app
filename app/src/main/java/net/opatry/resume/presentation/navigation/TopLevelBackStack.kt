@@ -62,10 +62,25 @@ class TopLevelBackStack private constructor(initial: List<Route>) {
     }
 
     companion object {
-        val Saver: Saver<TopLevelBackStack, String> = Saver(
+        /** The [resume] may have changed since the stack was saved, so only what it still has is restored. */
+        fun saver(resume: Resume): Saver<TopLevelBackStack, String> = Saver(
             save = { Json.encodeToString<List<Route>>(it.entries.toList()) },
-            restore = { TopLevelBackStack(Json.decodeFromString<List<Route>>(it)) },
+            restore = { TopLevelBackStack(Json.decodeFromString<List<Route>>(it).availableIn(resume)) },
         )
+    }
+}
+
+private fun List<Route>.availableIn(resume: Resume): List<Route> {
+    val sections = resume.visibleSections()
+    val start = sections.first()
+    val section = filterIsInstance<Route.Section>().last()
+    if (section !in sections) return listOf(start)
+
+    return listOf(start, section).distinct() + filterIsInstance<Route.Detail>().filter { detail ->
+        when (detail) {
+            is Route.Job -> detail.index in resume.jobs.indices
+            is Route.Project -> detail.index in resume.projects.indices
+        }
     }
 }
 
