@@ -25,17 +25,8 @@ package net.opatry.resume
 import android.app.Application
 import android.os.Build
 import android.os.StrictMode
-import net.opatry.resume.profile.GravatarProfileRepository
-import net.opatry.resume.profile.IProfileRepository
-import net.opatry.resume.project.IProjectRepository
-import net.opatry.resume.project.StaticProjectRepository
-import java.io.File
 
-
-class ResumeApp : Application(), IProfileRepository.Provider, IProjectRepository.Provider {
-
-    private lateinit var profileRepository: IProfileRepository
-    private lateinit var projectRepository: IProjectRepository
+class ResumeApp : Application() {
 
     override fun onCreate() {
         if (BuildConfig.DEBUG) {
@@ -43,9 +34,6 @@ class ResumeApp : Application(), IProfileRepository.Provider, IProjectRepository
         }
 
         super.onCreate()
-
-        profileRepository = GravatarProfileRepository(File(filesDir, "profile.json"))
-        projectRepository = StaticProjectRepository
     }
 
     private fun configureStrictMode() {
@@ -76,14 +64,6 @@ class ResumeApp : Application(), IProfileRepository.Provider, IProjectRepository
         StrictMode.setVmPolicy(vmPolicyBuilder
                 .penaltyLog()
                 .build())
-    }
-
-    override fun provideProfileRepository(): IProfileRepository {
-        return profileRepository
-    }
-
-    override fun provideProjectRepository(): IProjectRepository {
-        return projectRepository
     }
 
 }
