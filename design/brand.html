@@ -3,7 +3,6 @@
 <title>My Resume brand reference</title>
 <meta name="claude:search" content="Brand reference for the My Resume Android app: the patchwork tie launcher icon in orange for release and teal for debug, adaptive icon layers, colours and Material 3 roles, Familjen Grotesk and Atkinson Hyperlegible Next, Lucide icons, store assets and usage rules. A style guide or brand guideline; click a colour to copy it.">
 <meta name="viewport" content="width=device-width">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans&family=Schibsted+Grotesk:wght@700&family=Source+Sans+3&family=Space+Grotesk:wght@700&display=swap">
 <style>
 @font-face{font-family:Familjen;font-weight:600;src:url(../app/src/main/res/font/familjen_grotesk_semi_bold.ttf)}
 @font-face{font-family:Familjen;font-weight:700;src:url(../app/src/main/res/font/familjen_grotesk_bold.ttf)}
@@ -33,7 +32,13 @@ svg.i{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .ide{display:flex;gap:28px;flex-wrap:wrap;margin-top:20px}.ide figure{padding:18px;background:#f7f8fa;color:#25113d}.ide figure+figure{background:#2b2d30;color:#fff}.ide img{width:80px}
 dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px 24px;margin:24px 0 0}dt{font-weight:600}dd{margin:0}
 .end{background:var(--suit);color:#fff}
-.alt div{border-top:1px solid #d6bcf3;padding:14px 0}.alt small,.set small{display:block;font:15px/1.4 Atkinson,sans-serif;color:var(--soft);margin-top:4px}.set{border-top:1px solid #d6bcf3;padding:14px 0}.set>div{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:17px}.set span{display:inline-flex;align-items:center;gap:8px}
+.opts{display:grid;gap:36px 28px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.opts h3{margin-top:16px}.opts p{margin-top:6px}
+.desk{background:#f7effd;padding:28px 20px;display:flex;flex-wrap:wrap;gap:16px}
+.b{min-height:52px;padding:0 22px;background:#b42902;color:#fff;font:600 17px/1.2 Atkinson,sans-serif;position:relative}.b.o{background:#fff;color:#b42902;box-shadow:inset 0 0 0 1.75px}.b:active{background:#8a1c00}.b.o:active{background:#ffdad2}
+.sq .b:not(.o){box-shadow:3px 4px 0 #35134a}.sq .b:not(.o):active{background:#b42902;box-shadow:0 0 0 #35134a;transform:translate(3px,4px)}
+.fold .b:not(.o){clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,0 100%)}.fold .b:not(.o)::after{content:"";position:absolute;top:0;right:0;border:7.5px solid;border-color:transparent transparent #ffb4a2 #ffb4a2}
+.cut .b{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}.cut .o{background:linear-gradient(135deg,#b42902 9px,#fff 9px calc(100% - 9px),#b42902 calc(100% - 9px))}
+.rnd .b{border-radius:8px}.pill .b{border-radius:99px}
 @media(max-width:640px){header{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:12px}}
 </style></head><body>
 <header><div><h1>My Resume</h1><p>The suit, reduced to its tie and pieced together from cut paper: professional, without the stiff collar.</p></div>
@@ -57,9 +62,7 @@ dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px 24p
 <div><figure><img src="../fastlane/metadata/android/en-US/images/icon.png" alt="Store icon" style="width:180px"><figcaption>Store icon, 512 × 512 px, full square. Google Play rounds the corners.</figcaption></figure></div></div>
 <div class="ide"><figure><img src="../.idea/icon.svg" alt=""><figcaption>IDE, light theme</figcaption></figure><figure><img src="../.idea/icon_dark.svg" alt=""><figcaption>IDE, dark theme</figcaption></figure></div>
 <p>The page that serves a test build to a phone is <code>design/drop-template.html</code>. It takes the teal or orange tie from the build type.</p></section>
-<section class="white" id="choices"><h2>Choices to confirm</h2><p>The first line of each group is what the app uses today. The others are the closest alternatives. Remove this section once settled.</p>
-<div class="two"><div><h3>Title font</h3><div class="alt" id="titles"></div></div><div><h3>Content font</h3><div class="alt" id="bodies"></div></div></div>
-<h3 style="margin-top:36px">Icon set and thickness</h3><div class="two" id="sets" style="margin-top:14px"></div></section>
+<section class="white" id="buttons"><h2>Buttons, to decide</h2><p>Press them: the look has to work in motion too. Each option shows the main action, then the secondary one.</p><div class="opts" id="opts"></div></section>
 <section class="end"><h2>Where things live</h2><dl><dt>Icon geometry and colours</dt><dd><code>tools/brand/generate-brand-assets.mjs</code></dd><dt>Tie colour per build</dt><dd><code>app/src/{main,debug}/res/values/brand_colors.xml</code>, generated</dd><dt>Compose theme</dt><dd><code>app/src/main/java/net/opatry/resume/ui/theme</code></dd><dt>Compose icons</dt><dd><code>LucideIcons.kt</code>, generated</dd><dt>SVG sources</dt><dd><code>design/icon</code>, generated</dd><dt>Store images</dt><dd><code>fastlane/metadata/android/en-US/images</code>, generated</dd><dt>APK drop page</dt><dd><code>design/drop-template.html</code></dd><dt>Font licences</dt><dd><code>design/fonts</code>, SIL Open Font License</dd></dl></section>
 <script>{
 const $=i=>document.getElementById(i);
@@ -72,9 +75,6 @@ const I=[["Briefcase", ["M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16", "M4 6h16a2
 const g=(p,w,s)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" stroke-width="${w}" aria-hidden="true">${p.map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 $('icons').innerHTML=I.map(([n,p])=>`<div>${g(p,1.75,36)}${n}</div>`).join('');
 $('weights').innerHTML=[1.5,1.75,2].map(w=>`<p style="${w==1.75?'font-weight:700':''}">${g(I[0][1],w,24)}${g(I[8][1],w,24)}${g(I[9][1],w,24)} ${w}</p>`).join('');
-const alt=(i,t,L)=>$(i).innerHTML=L.map(([n,f,c])=>`<div><span style='font:${f},sans-serif'>${t}</span><small>${n}. ${c}</small></div>`).join('');
-alt('titles','Senior software engineer',[['Familjen Grotesk, in use','700 28px/1.2 Familjen','Angular cuts that echo the tie.'],['Space Grotesk','700 28px/1.2 "Space Grotesk"','More technical, and seen in many developer portfolios.'],['Schibsted Grotesk','700 28px/1.2 "Schibsted Grotesk"','Calmer and more neutral.']]);
-alt('bodies','Led the Android team, set up continuous integration and shipped the first public release.',[['Atkinson Hyperlegible Next, in use','400 17px/1.5 Atkinson','Clearest letters, with a visible personality.'],['Source Sans 3','400 17px/1.5 "Source Sans 3"','Narrower, so more text per line, and more discreet.'],['PT Sans','400 17px/1.5 "PT Sans"','The previous font. Only Regular and Bold, so no SemiBold labels.']]);
-const T=[["M3 7m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z", "M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2", "M12 12l0 .01", "M3 13a20 20 0 0 0 18 0"], ["M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0", "M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"], ["M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5"]],L3=[I[0][1],I[8][1],I[9][1]],N=['Work','Profile','Skills'];
-$('sets').innerHTML=[['Lucide 1.75, in use',L3,1.75,'Same line weight as the text.'],['Lucide 1.5',L3,1.5,'Finer and more elegant, a little faint at 24 dp.'],['Lucide 2',L3,2,'Lucide’s default. Sturdier, heavier than the text.'],['Tabler 1.75',T,1.75,'Bigger set that still includes brand logos. Slightly more mechanical.']].map(([n,p,w,c])=>`<div class="set"><div>${p.map((d,i)=>`<span>${g(d,w,24)}${N[i]}</span>`).join('')}</div><small>${n}. ${c}</small></div>`).join('');
+const O=[['sq','Squared paper, suggested','A strip of cut paper with a hard shadow. Pressing pushes it flat on the desk. The secondary has a 1.75 border, like the icons.'],['fold','Folded corner','The most distinctive, but it repeats on every button and competes with the folded bottom sheet.'],['cut','Cut corner','Echoes the angles of the tie. Reads more as a tag or a game than as a resume.'],['rnd','Slightly rounded, 8 dp','Safe and familiar. Softer than anything else in the branding.'],['pill','Pill','The Material default. Says Android, not My Resume.']];
+$('opts').innerHTML=O.map(([k,n,c])=>`<div><div class="desk ${k}"><button class="b"><span>See my work</span></button><button class="b o"><span>Contact</span></button></div><h3>${n}</h3><p>${c}</p></div>`).join('');
 }</script></body></html>
