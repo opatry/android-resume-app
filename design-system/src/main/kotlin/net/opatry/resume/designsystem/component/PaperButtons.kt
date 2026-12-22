@@ -38,6 +38,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -49,6 +50,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import net.opatry.resume.designsystem.theme.ButtonTextStyle
 import net.opatry.resume.designsystem.theme.Motion
 import kotlin.math.roundToInt
 
@@ -104,7 +106,7 @@ fun PaperButton(
             shape = RectangleShape,
             elevation = null,
             interactionSource = interactionSource,
-            content = content,
+            content = { ButtonContent(content) },
         )
     }
 }
@@ -128,6 +130,11 @@ fun PaperOutlinedButton(
             width = BorderWidth,
             color = if (enabled) colorScheme.primary else colorScheme.outlineVariant,
         ),
-        content = content,
+        content = { ButtonContent(content) },
     )
+}
+
+@Composable
+private fun RowScope.ButtonContent(content: @Composable RowScope.() -> Unit) {
+    ProvideTextStyle(ButtonTextStyle) { content() }
 }
