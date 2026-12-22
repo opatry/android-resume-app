@@ -145,7 +145,7 @@ private fun DetailContent(
                 style = typography.labelLarge,
             )
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             logo()
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, Modifier.semantics { heading() }, style = typography.headlineMedium)

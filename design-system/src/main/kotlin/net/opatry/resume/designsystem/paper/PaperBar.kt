@@ -60,7 +60,7 @@ import kotlin.math.abs
 private const val SlipTilt = -1.2f
 
 /** Light lines on the coloured slip look thinner than dark ones on the desk. */
-private const val SELECTED_STROKE = 2.5f
+private const val SELECTED_STROKE = 2.25f
 private val FocusBorder = 1.75.dp
 
 data class PaperBarItem(
