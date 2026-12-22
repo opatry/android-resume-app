@@ -59,10 +59,14 @@ private const val VIEWPORT = 24f
 private const val IDLE_ALPHA = 0.2f
 private const val CYCLE_MS = 1800
 
-/** An unknown wait: a wire draws the whole paperclip over its faint outline, holds, fades out and starts again. */
+/**
+ * An unknown wait: a wire draws the whole paperclip over its faint outline, holds, fades out and starts again.
+ *
+ * @param contentDescription null when a text next to it already says what is going on
+ */
 @Composable
 fun PaperclipIndicator(
-    contentDescription: String,
+    contentDescription: String?,
     modifier: Modifier = Modifier,
     size: Dp = 56.dp,
     strokeWidth: Dp = 3.dp,
@@ -84,8 +88,13 @@ fun PaperclipIndicator(
 
     Canvas(
         modifier
-            .progressSemantics()
-            .semantics { this.contentDescription = contentDescription }
+            .then(
+                if (contentDescription == null) {
+                    Modifier
+                } else {
+                    Modifier.progressSemantics().semantics { this.contentDescription = contentDescription }
+                },
+            )
             .size(size),
     ) {
         val ratio = this.size.minDimension / VIEWPORT

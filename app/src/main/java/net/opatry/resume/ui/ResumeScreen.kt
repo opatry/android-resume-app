@@ -22,11 +22,18 @@
 
 package net.opatry.resume.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -34,6 +41,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -41,10 +49,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,9 +67,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperclipIndicator
+import net.opatry.resume.designsystem.paper.PaperPile
 import net.opatry.resume.designsystem.paper.PaperSheet
 import net.opatry.resume.designsystem.paper.SheetRole
+import net.opatry.resume.designsystem.theme.Motion
 import net.opatry.resume.model.ResumeFailure
+import net.opatry.resume.presentation.navigation.Route
 import net.opatry.resume.presentation.resume.ResumeUiState
 import net.opatry.resume.presentation.resume.ResumeViewModel
 import org.koin.androidx.compose.koinViewModel
@@ -73,29 +91,120 @@ fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
 
 @Composable
 fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
-    when (uiState) {
-        is ResumeUiState.Ready -> ResumeNavigation(uiState.resume)
+    // A resume that is already there when the screen opens, as after a rotation, does not make an entrance.
+    val reveal = remember { ProfileReveal(isDone = uiState is ResumeUiState.Ready) }
+    var barHeight by remember { mutableStateOf(82.dp) }
+    val message = uiState.takeIf { it is ResumeUiState.Error || it is ResumeUiState.Empty }
 
-        ResumeUiState.Idle, ResumeUiState.Loading -> StatusSheet {
-            PaperclipIndicator(
-                contentDescription = stringResource(R.string.resume_loading),
-                modifier = Modifier.align(Alignment.Center),
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+    LaunchedEffect(uiState is ResumeUiState.Ready, message != null) {
+        when {
+            uiState is ResumeUiState.Ready -> reveal.showResume()
+            message != null -> reveal.hideBlank()
+            else -> reveal.showBlank()
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        if (uiState is ResumeUiState.Ready) {
+            ResumeNavigation(uiState.resume, reveal, barHeight, onBarHeight = { barHeight = it })
+        } else {
+            BlankDesk(barHeight, onBarHeight = { barHeight = it })
         }
 
-        ResumeUiState.Empty -> StatusSheet {
-            StatusMessage(stringResource(R.string.resume_empty))
-        }
-
-        is ResumeUiState.Error -> StatusSheet {
-            StatusMessage(failureMessage(uiState.failure)) {
-                PaperButton(onClick = onRetry) {
-                    Text(stringResource(R.string.retry))
+        // What lies on the first sheet until the resume is there. The sheet itself never fades, only what is on it.
+        AnimatedContent(
+            targetState = message,
+            transitionSpec = {
+                fadeIn(tween(Motion.STATE_FADE_MS)) togetherWith fadeOut(tween(Motion.STATE_FADE_MS)) using null
+            },
+            contentKey = { it?.let { message -> message::class } },
+            label = "resume_state",
+        ) { shown ->
+            Box(Modifier.fillMaxSize().padding(sheetPadding(bottom = barHeight))) {
+                when (shown) {
+                    is ResumeUiState.Error -> FailureMessage(shown, onRetry)
+                    ResumeUiState.Empty -> StatusMessage(stringResource(R.string.resume_empty))
+                    else -> if (!reveal.isDone) BlankResume(uiState, reveal)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun BlankResume(uiState: ResumeUiState, reveal: ProfileReveal) {
+    val profile = (uiState as? ResumeUiState.Ready)?.resume?.profile
+    val loading = stringResource(R.string.resume_loading)
+    ProfileSkeleton(
+        reveal,
+        isPictureShown = profile?.pictureUrl != null,
+        modifier = if (uiState is ResumeUiState.Ready) {
+            Modifier
+        } else {
+            Modifier
+                .progressSemantics()
+                .semantics { contentDescription = loading }
+        },
+    )
+}
+
+/** A blank sheet on its pile, with room for the bottom bar, so that nothing moves when the resume arrives. */
+@Composable
+private fun BlankDesk(barHeight: Dp, onBarHeight: (Dp) -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        // Only there to be measured.
+        ResumeBar(
+            sections = listOf(Route.Profile),
+            selected = Route.Profile,
+            onHeight = onBarHeight,
+            modifier = Modifier
+                .graphicsLayer { alpha = 0f }
+                .clearAndSetSemantics {},
+            enabled = false,
+        )
+        PaperPile(sheetPadding(bottom = barHeight))
+        PaperSheet(
+            role = SheetRole.Section,
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(sheetPadding(bottom = barHeight)),
+        ) {
+            Box(Modifier.fillMaxSize())
+        }
+    }
+}
+
+@Composable
+private fun FailureMessage(error: ResumeUiState.Error, onRetry: () -> Unit) {
+    StatusMessage(failureMessage(error.failure)) {
+        PaperButton(onClick = onRetry, isBusy = error.isRetrying) {
+            // Both labels are laid out, so that the button keeps its width.
+            Box(contentAlignment = Alignment.Center) {
+                FadingLabel(isVisible = !error.isRetrying) { Text(stringResource(R.string.retry)) }
+                FadingLabel(isVisible = error.isRetrying) {
+                    PaperclipIndicator(contentDescription = null, size = 24.dp, strokeWidth = 1.75.dp)
+                    Text(stringResource(R.string.retrying))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FadingLabel(isVisible: Boolean, content: @Composable RowScope.() -> Unit) {
+    val visibility by animateFloatAsState(
+        targetValue = if (isVisible) 1f else 0f,
+        animationSpec = tween(Motion.STATE_FADE_MS),
+        label = "retry_label",
+    )
+    Row(
+        Modifier
+            .graphicsLayer { alpha = visibility }
+            .then(if (isVisible) Modifier else Modifier.clearAndSetSemantics {}),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
 }
 
 /** Where a sheet lies: a margin of desk around it, clear of the system bars and, for a section, of the bottom bar. */
@@ -109,19 +218,6 @@ fun sheetPadding(bottom: Dp? = null): PaddingValues {
         end = insets.calculateEndPadding(direction) + 14.dp,
         bottom = bottom ?: (insets.calculateBottomPadding() + 4.dp),
     )
-}
-
-/** The single sheet on the desk while there is no resume to show. */
-@Composable
-private fun StatusSheet(content: @Composable BoxScope.() -> Unit) {
-    PaperSheet(
-        role = SheetRole.Section,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(sheetPadding()),
-    ) {
-        Box(Modifier.fillMaxSize(), content = content)
-    }
 }
 
 @Composable
