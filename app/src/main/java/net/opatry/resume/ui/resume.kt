@@ -88,7 +88,6 @@ import net.opatry.resume.designsystem.component.PaperOutlinedButton
 import net.opatry.resume.designsystem.icon.LucideIcons
 import java.text.SimpleDateFormat
 import java.util.Locale
-import net.opatry.resume.project.ui.R as ProjectUiR
 
 @Serializable
 sealed class Pane {
@@ -408,7 +407,7 @@ fun CompanyIcon(company: String, modifier: Modifier = Modifier) {
             Image(painterResource(R.drawable.logo_myscript), null, modifier)
 
         company.contains("microej", ignoreCase = true) ->
-            Image(painterResource(ProjectUiR.drawable.microej), null, modifier)
+            Image(painterResource(R.drawable.microej), null, modifier)
 
         else -> Unit
     }
@@ -531,7 +530,7 @@ fun ProjectIcon(project: JsonResume.Project, modifier: Modifier = Modifier, useS
             Image(painterResource(R.drawable.logo_delta_dore), null, modifier)
 
         name.contains("microej", ignoreCase = true) ->
-            Image(painterResource(ProjectUiR.drawable.microej), null, modifier)
+            Image(painterResource(R.drawable.microej), null, modifier)
 
         name.contains("dell", ignoreCase = true) ->
             Image(painterResource(R.drawable.logo_dell), null, modifier)

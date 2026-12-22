@@ -23,13 +23,9 @@
 
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <style name="Theme.ResumeApp" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-
+    <style name="Theme.ResumeApp" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
-        <item name="android:windowBackground">@color/surface_color</item>
+        <item name="android:windowBackground">@android:color/white</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -47,30 +43,5 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
-    <declare-styleable name="ResumeTheme">
-        <attr name="dayNightToggleIcon" format="integer"/>
-    </declare-styleable>
-
-    <style name="Theme.Resume.Light" parent="Theme.MaterialComponents.Light.DarkActionBar">
-        <item name="android:textColorPrimary">@color/primaryBlack</item>
-        <item name="android:textColorSecondary">@color/secondaryBlack</item>
-        <item name="android:windowBackground">@color/lightBackground</item>
-        <item name="dayNightToggleIcon">@drawable/ic_moon</item>
-    </style>
-
-    <style name="Theme.Resume.Dark" parent="Theme.MaterialComponents">
-        <item name="android:textColorPrimary">@color/primaryWhite</item>
-        <item name="android:textColorSecondary">@color/secondaryWhite</item>
-        <item name="android:windowBackground">@color/darkBackground</item>
-        <item name="dayNightToggleIcon">@drawable/ic_sun</item>
-    </style>
-
-    <style name="Base.Theme.Resume.DayNight" parent="Theme.Resume.Light"/>
-
-    <style name="Theme.Resume" parent="Base.Theme.Resume.DayNight">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-    </style>
 
 </resources>
