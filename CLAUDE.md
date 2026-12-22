@@ -56,7 +56,9 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - minSdk is 26, the minimum for adaptive launcher icons. Launcher icons are adaptive XML only (`mipmap-anydpi-v26`); no bitmap launcher icons.
 - Local (non-CI) builds always have versionCode 1: only the CI-computed code is ever uploaded.
 - Serialization is kotlinx-serialization only (no Gson, no Moshi). Every wire DTO property carries an explicit `@SerialName`, even when it matches the Kotlin name: the annotation is the contract. The shared `Json` mapper uses `ignoreUnknownKeys = true`.
-- The resume is fetched at runtime from a GitHub gist (`json_resume_github_*` in `values/strings.xml`), not bundled. The fetch must handle loading, error and empty states.
+- The resume is fetched at runtime, not bundled. The current source is a GitHub gist (`json_resume_github_*` in `values/strings.xml`).
+- Target source: the hosted JSON Resume at `https://jsonresume.org/@opatry.json` (HTTP 200, `application/json`, same content as the registry profile). It replaces the gist; no new code should depend on the gist. The `jsonresume.org/api` docs were not confirmed, so the endpoint is not a documented, stable API yet. Keep the URL in one place and handle failures.
+- The fetch must handle loading, error and empty states.
 - Build and tests run in CI (`.github/workflows/`); keep them green.
 
 ## Tech stack
@@ -67,11 +69,11 @@ Current (in use now):
 - Network: Ktor client (CIO engine, `ktor-client-content-negotiation` with kotlinx.serialization JSON). Coil 3 for images.
 - Dependency injection: none yet. `MainActivity` builds its dependencies by hand.
 
-Target (tracked in issues, not yet done):
+Target (not yet done):
 - Navigation 3 (see the `navigation-3` skill).
-- Koin 4 with the Koin Compiler Plugin for DI (#50; Koin v4 migration #31). See the DI rules below.
-- Firebase Crashlytics (#2).
-- AboutLibraries for credits (#4).
+- Koin 4 with the Koin Compiler Plugin for DI, and the Koin v4 migration. See the DI rules below.
+- Firebase Crashlytics.
+- AboutLibraries for credits.
 
 ## Architecture
 
@@ -89,13 +91,13 @@ Layer chain, one direction only:
 - If a cache is added, it is the single source of truth: screens observe the cache, and the network only writes through it. Until then, the repository owns the network call directly.
 - Network: one Ktor `HttpClient` per app, injected, never created inside a composable.
 
-DI rules, for when Koin lands (#50):
+DI rules, for when Koin lands:
 - Koin 4 Compiler Plugin DSL only: plugin `io.insert-koin.compiler.plugin`, BOM `koin-bom`, `koin-core` + `koin-android`. No Hilt, no Dagger, no Koin annotations, no KSP.
 - One module per feature file in `di/`, composed into `appModule` via `includes()`. Declare modules leaf-first: top-level vals initialize in order and `includes()` captures eagerly.
 - Required collaborators must be real constructor parameters: defaulted parameters are invisible to the graph.
 - One ViewModel per screen exposing `StateFlow<UiState>`, obtained with `koinViewModel()`.
 
-Known crashes to fix under this architecture: leaving the app from an open pane section (#55), launching without network (#56), and the `runBlocking` fetch on the main thread (#57).
+Known crashes to fix under this architecture: leaving the app from an open pane section, launching without network, and the `runBlocking` fetch on the main thread.
 
 ## Rules and skills
 
