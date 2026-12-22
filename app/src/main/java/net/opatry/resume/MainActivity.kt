@@ -58,6 +58,7 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import net.opatry.json.resume.model.JsonResume
+import net.opatry.resume.diagnostics.buildAppLogger
 import net.opatry.resume.ui.ResumeScreen
 import net.opatry.resume.designsystem.theme.MyResumeTheme
 
@@ -66,6 +67,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().exitOnceTieLanded()
         super.onCreate(savedInstanceState)
+
+        // Hand-wired until a DI container lands: debug logs to Logcat, release reports to Crashlytics.
+        val appLogger = buildAppLogger()
+        appLogger.event("app_started")
 
         // The theme is light only, so the bar icons stay dark even when the system is in dark mode.
         val barStyle = SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
