@@ -1,12 +1,26 @@
+[![Build & Test](https://github.com/opatry/android-resume-app/actions/workflows/build.yml/badge.svg)](https://github.com/opatry/android-resume-app/actions/workflows/build.yml)
+
+---
+
+<div align="center">
+<img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="My Resume, Olivier Patry" width="640">
+</div>
+
 # My Resume App for Android
 
 This is a toy project used as a lab to test bleeding edge things.
 It's also used to showcase the way I work as a software engineer (Android, Kotlin, Git, Test, CI...).
 The resulting app (if any, anytime) should present my resume (experiences, skills, projects...).
 
-## CI
+## Branding
 
-  [![Main Status](https://github.com/opatry/android-resume-app/workflows/Main/badge.svg)](https://github.com/opatry/android-resume-app/actions)
+Icon, colours, type and icons are described in the [brand reference](design/brand.html) (open it in a browser from a local checkout).
+Release builds wear an orange tie, debug builds a teal one.
+
+- `node tools/brand/generate-brand-assets.mjs --png` regenerates the launcher icon, the IDE icon and the store images.
+- `node tools/lucide/generate-lucide-icons.mjs` regenerates the [Lucide](https://lucide.dev) icon set.
+
+## CI
 
   - Unit tests and App release build (`.github/workflows/build.yml`)
   - Play Store publish (`.github/workflows/play-store-publish.yml`)

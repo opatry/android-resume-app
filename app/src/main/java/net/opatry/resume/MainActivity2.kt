@@ -22,7 +22,9 @@
 
 package net.opatry.resume
 
+import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -56,14 +58,16 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import net.opatry.json.resume.model.JsonResume
 import net.opatry.resume.ui.ResumeScreen
-import net.opatry.resume.ui.theme.MyResumeTheme
+import net.opatry.resume.designsystem.theme.MyResumeTheme
 
 class MainActivity2 : AppCompatActivity() {
     @ExperimentalSerializationApi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+        // The theme is light only, so the bar icons stay dark even when the system is in dark mode.
+        val barStyle = SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
 
         setContent {
             var resume by remember { mutableStateOf<JsonResume?>(null) }
