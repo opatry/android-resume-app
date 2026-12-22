@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Physical paper directions</title>
-<meta name="claude:search" content="Three interactive phone prototypes for the My Resume Android app, each treating the interface as physical paper: a pile of sheets, a clipboard, and a desk seen from above. Drag from a phone edge to scrub predictive back, tune tilt, shadow and speed, and compare patterns and Compose feasibility. A design exploration and design language proposal in white, lilac and purple.">
+<title>The paper pile</title>
+<meta name="claude:search" content="An interactive phone prototype of the My Resume Android app as sheets of paper on a desk. Tap tabs, open a project or the contact sheet, and drag from a phone edge to scrub predictive back; sliders tune tilt, shadow and speed. Below it, a specification of what each sheet does and how it maps to Compose. A design language prototype in white, lilac and purple.">
 <meta name="viewport" content="width=device-width">
 <style>
 @font-face{font-family:Familjen;font-weight:600;src:url(../design-system/src/main/res/font/familjen_grotesk_semi_bold.ttf)}
@@ -27,16 +27,12 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 .tune label{display:flex;align-items:center;gap:10px;min-height:36px}.tune input[type=range]{width:110px;accent-color:#fff}.tune output{min-width:3em;font-variant-numeric:tabular-nums}
 .tune select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:0;border-radius:0;padding:5px 8px}
 .tune :focus-visible{outline-color:#fff}
-.dirs{display:grid;grid-template-columns:repeat(3,360px);justify-content:space-between;gap:40px 0;padding-top:36px}
-.dir{display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:18px}
-.dir>header p{margin-top:8px}
+.play{display:grid;grid-template-columns:374px minmax(0,1fr);gap:28px clamp(32px,6vw,88px);align-items:start}
+.side>*+*{margin-top:32px}
 .ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:15px}
 .ctl label{display:flex;align-items:center;gap:10px;flex:1 1 100%}.ctl input{flex:1;accent-color:var(--p);height:32px}
 .ctl button{min-height:44px;padding:0 14px;box-shadow:inset 0 0 0 1.75px var(--p);color:var(--p);font-weight:600}.ctl button:active{background:var(--pc)}
-.dir ul{margin:0;padding-left:20px;font-size:16px}.dir li{margin:6px 0}
-@media(max-width:1130px){.dirs{grid-template-columns:minmax(0,1fr);gap:56px}
- .dir{grid-row:auto;grid-template:"p h" auto "p c" auto "p n" 1fr/360px minmax(0,1fr);gap:18px 32px}.dir>header{grid-area:h}.fit{grid-area:p}.ctl{grid-area:c}.dir>ul{grid-area:n}}
-@media(max-width:700px){.dir{grid-template:"h" auto "p" auto "c" auto "n" auto/minmax(0,1fr)}.tune{position:static}.fit{justify-self:center}}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.tune{position:static}.fit{justify-self:center}}
 
 /* phone */
 .phone{width:360px;height:740px;border-radius:40px;background:var(--desk);overflow:hidden;position:relative;isolation:isolate;box-shadow:0 0 0 7px var(--suit);font-size:16px;line-height:1.45;user-select:none;-webkit-user-select:none;touch-action:pan-y}
@@ -60,10 +56,12 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 .scroll{position:absolute;inset:0;overflow:auto;padding:26px 22px 40px;scrollbar-width:none;overscroll-behavior:contain}
 .scroll::-webkit-scrollbar{display:none}
 .phone h3{font-size:32px;font-weight:700;letter-spacing:-.01em}.phone h4{font:600 20px/1.2 Familjen,sans-serif;margin:0}
-.phone p{margin:14px 0 0}.who{font-size:14px;color:var(--soft);margin-bottom:4px}.sub{color:var(--soft);font-size:15px;margin-top:4px}
-.photo{width:84px;height:96px;margin:2px 0 18px 4px;position:relative;transform:rotate(-3deg);background:#fff;padding:6px;box-shadow:3px 4px 0 var(--cast),inset 0 0 0 1px var(--line)}
+.phone p{margin:14px 0 0}.sub{color:var(--soft);font-size:15px;margin-top:4px}
+.photo{width:88px;height:100px;margin:-12px 0 20px 6px;transform:rotate(-2deg);background:#fff;padding:6px;box-shadow:2px 3px 0 var(--cast),inset 0 0 0 1px var(--line)}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
-.photo svg{position:absolute;left:12px;top:-13px;color:var(--suit)}
+/* the paperclip holds the photo to the top edge: its loop is in front of the sheet, its bend passes over the edge */
+.wire{position:absolute;left:58px;top:-12px;width:20px;height:60px;fill:none;stroke:#a673d8;stroke-width:2.25;stroke-linecap:round;pointer-events:none}
+.bend{clip-path:inset(0 0 48px)}.loop{clip-path:inset(12px 0 0)}
 .row{display:block;width:100%;padding:15px 0;border-top:1px solid var(--line);position:relative}.row:active{background:var(--pc)}
 .row span{display:block;color:var(--soft);font-size:14px}.row h4{margin:1px 0 2px}
 .lnk{display:flex;gap:14px;align-items:center;min-height:54px;width:100%;border-top:1px solid var(--line)}.lnk b{flex:1;font-weight:600}.lnk:active{background:var(--pc)}
@@ -74,43 +72,18 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 .acts{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}
 .up{display:flex;align-items:center;gap:8px;min-height:44px;margin:-14px 0 6px -2px;color:var(--p);font-weight:600}
 .phone ul{margin:8px 0 0;padding-left:20px}.phone li{margin:5px 0}
-.pin{position:absolute;left:-7px;right:-7px;top:-5px;height:50px;background:#fff;box-shadow:2px 5px 0 var(--cast);display:flex;align-items:center;justify-content:space-between;padding:0 29px;font:600 20px Familjen,sans-serif;transform:translateY(-120px) rotate(3deg);transition:transform calc(260ms*var(--slow,1)) cubic-bezier(.2,.9,.3,1.1);z-index:4}
-.pin small{font:400 14px Atkinson,sans-serif;color:var(--soft)}.pin.on{transform:rotate(calc(-.8deg*var(--tilt,1)))}
+.pin{position:absolute;left:-7px;right:-7px;top:-5px;height:50px;background:#fff;box-shadow:calc(3px*var(--lift,1)) calc(6px*var(--lift,1)) 0 var(--cast);display:flex;align-items:center;justify-content:space-between;padding:0 29px;font:600 20px Familjen,sans-serif;transform:translateY(-120px) rotate(3deg);transition:transform calc(260ms*var(--slow,1)) cubic-bezier(.2,.9,.3,1.1);z-index:4}
+.pin.on{transform:rotate(calc(-.8deg*var(--tilt,1)))}
 .slip{left:10px;right:10px;z-index:70}
 .slip .in{padding:22px 22px 0}.slip h4{font-size:24px;font-weight:700;margin-bottom:14px}
 
-/* direction one: the pile */
+/* the pile */
 .pile .sec,.pile .det{left:14px;width:332px;top:42px;height:606px}
 .pile .stage{z-index:45;pointer-events:none}.pile .paper{pointer-events:auto}
 .pile nav{position:absolute;inset:auto 0 0;height:82px;z-index:40}
 .pile nav button{position:absolute;top:8px;width:78px;height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:14px;font-weight:600;z-index:2}.pile nav .on{color:#fff}
 .mark{position:absolute;left:0;top:8px;width:78px;height:58px}.mark .face{background:var(--p)}.mark .cast{background:var(--suit)}
 .pile .slip{height:480px;bottom:-140px}
-
-/* direction two: the clipboard */
-.clip{background:var(--suit)}.clip .status{color:#fff}.clip .cast{background:#1d0730}
-.clip .sec,.clip .det{left:18px;width:324px;top:62px;transform-origin:50% 0}
-.clip .sec{height:646px}.clip .det{height:590px}
-.clip .scroll{padding-top:48px}.clip .sec .scroll{bottom:56px}
-.jaw{position:absolute;z-index:45;left:64px;top:38px;width:232px;height:52px}
-.jaw .face{background:#a673d8;display:grid;place-items:center;font:600 19px Familjen,sans-serif;color:var(--ink)}
-.tab{position:absolute;bottom:0;height:56px;display:grid;justify-items:center;align-content:center;gap:1px;font-size:14px;font-weight:600;z-index:2}.sec.on .tab{color:var(--p)}
-.clip .slip{height:470px;bottom:-120px;left:26px;right:26px}.clip .slip h4{border-bottom:1.75px solid var(--p);padding-bottom:12px;margin-bottom:0}.clip .slip .lnk:first-of-type{border:0}
-.shadeup{position:absolute;inset:0;background:var(--ink);opacity:0;pointer-events:none}
-
-/* direction three: the desk */
-.world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
-.mat{position:absolute;left:-470px;top:-690px;width:940px;height:1400px;background:#bda0df}
-.world .sec,.world .det{left:-166px;top:-306px;width:332px;height:612px}
-.world .det{visibility:hidden}.world .det.show{visibility:visible}
-.name{position:absolute;left:50%;bottom:44px;transform:translateX(-50%) rotate(-3deg);background:var(--p);color:#fff;font:600 38px/1 Familjen,sans-serif;padding:18px 30px;box-shadow:7px 9px 0 var(--suit);z-index:5;white-space:nowrap}
-.top{position:absolute;inset:46px 24px auto;z-index:12}.top h3{font-size:30px}.top .sub{margin:2px 0 0;font-size:14px;white-space:nowrap}
-.cta{position:absolute;left:24px;bottom:22px;z-index:12}
-.tray{position:absolute;inset:auto 0 0;height:88px;background:var(--suit);color:#fff;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);padding:0 10px}
-.tray button{display:grid;justify-items:center;align-content:center;gap:5px;font-size:14px;font-weight:600}
-.tray i{width:34px;height:40px;background:#fff;color:var(--ink);display:grid;place-items:center;transition:transform calc(200ms*var(--slow,1)),background calc(200ms*var(--slow,1))}
-.tray .on i{background:var(--p);color:#fff;transform:translateY(-5px) scale(1.12)!important}
-.desk .slip{height:334px;bottom:28px;left:20px;right:20px}
 
 /* page: rules and parts */
 .lilac{background:var(--desk)}.lilac .g{margin-top:32px}
@@ -119,51 +92,52 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 .spec .paper .face{padding:14px;font-size:15px;line-height:1.35}
 .wrap{overflow-x:auto;margin-top:24px}
 table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:16px;line-height:1.45}th,td{text-align:left;vertical-align:top;padding:12px 20px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}thead th:first-child{width:130px}thead th{border:0;font:600 20px Familjen,sans-serif}
-.end{background:var(--suit);color:#fff}.end li{margin:10px 0;max-width:70ch}.end ol{padding-left:24px;margin:20px 0 0}
+.end{background:var(--suit);color:#fff}.end li{margin:10px 0;max-width:70ch}.end ul{padding-left:24px;margin:20px 0 0}
 @media(max-width:700px){thead{display:none}tr{display:block;padding:12px 0;border-top:1px solid var(--line)}th,td{display:block;border:0;padding:3px 0}td::before{content:attr(data-l) ". ";font-weight:600;color:var(--soft)}tbody th{font:600 20px Familjen,sans-serif}}
 @media(prefers-reduced-motion:reduce){.b,.pin,.tray i{transition:none}}
 </style></head><body>
 
-<div class="band" style="padding-bottom:28px"><h1>Physical paper for My Resume</h1>
-<p>Three ways to turn the app into sheets of paper. All three use the current brand, content and buttons. Tap around, then drag inwards from the left or right edge of a phone: that is predictive back, and it follows your finger.</p></div>
+<div class="band" style="padding-bottom:28px"><h1>The paper pile</h1>
+<p>One sheet at rest on the desk. The pile only shows while something moves. Drag inwards from the left or right edge of the phone to go back.</p></div>
 
 <div class="tune">
-<label>Tilt <input id="tilt" type="range" min="0" max="2" step=".1" value="1"><output id="tilt-o">1.0×</output></label>
-<label>Shadow <input id="lift" type="range" min="0" max="2" step=".1" value="1"><output id="lift-o">1.0×</output></label>
+<label>Tilt <input id="tilt" type="range" min="0" max="2" step=".1" value=".6"><output id="tilt-o">0.6×</output></label>
+<label>Shadow <input id="lift" type="range" min="0" max="2" step=".1" value=".5"><output id="lift-o">0.5×</output></label>
 <label>Speed <select id="slow"><option value="1">Normal</option><option value="3">3× slower</option><option value="8">8× slower</option></select></label>
+<label>At rest <select id="edges"><option value="">One sheet</option><option value="1">Two blank edges behind</option></select></label>
 <label>Tie colour <select id="tint"><option value="orange">Orange, release</option><option value="teal">Teal, debug</option></select></label>
 </div>
 
-<div class="band dirs" style="padding-top:36px">
-<section class="dir" id="pile"><header><h2>The pile</h2><p>Four sheets stacked carelessly on the desk. You read the top one.</p></header><div class="fit"></div><div class="ctl"></div>
-<ul><li><b>Section change:</b> the sheet is pulled from under the pile and laid on top.</li><li><b>Detail:</b> a new sheet is tossed on the pile.</li><li><b>Back:</b> the sheet slips, tips and falls off the desk. Its corner peels as it goes.</li><li><b>Bottom bar:</b> one coloured slip moves from label to label.</li><li><b>Top bar:</b> a printed letterhead. Scroll and a narrow strip lands over the sheet.</li><li><b>Bottom sheet:</b> thrown in at 9°, settles at 1.4°.</li></ul></section>
-<section class="dir" id="clip"><header><h2>The clipboard</h2><p>Pages held at the top by a clip. You leaf through them.</p></header><div class="fit"></div><div class="ctl"></div>
-<ul><li><b>Section change:</b> pages flip up over the clip, or come back down.</li><li><b>Detail:</b> a page comes down over the list.</li><li><b>Back:</b> you lift the page by its lower edge.</li><li><b>Bottom bar:</b> there is none. Index tabs are cut into the pages.</li><li><b>Top bar:</b> the clip. It holds the name and never moves.</li><li><b>Bottom sheet:</b> an index card, straight, slid out from the bottom.</li></ul></section>
-<section class="dir" id="desk"><header><h2>The desk</h2><p>Sheets stay where they lie. You lean in and out.</p></header><div class="fit"></div><div class="ctl"></div>
-<ul><li><b>Main screen:</b> the whole desk, seen from above.</li><li><b>Section change:</b> your gaze travels from sheet to sheet, and the desk turns so that the text is level.</li><li><b>Detail:</b> the next sheet along, at another angle.</li><li><b>Back:</b> you step back.</li><li><b>Bottom bar:</b> a small map of the desk, shown once you are close.</li><li><b>Bottom sheet:</b> a card slid in from the side, all its edges visible.</li></ul></section>
-</div>
+<div class="band" style="padding-top:36px"><div class="play" id="pile"><div class="fit"></div><div class="side">
+<div class="ctl"></div>
+<div><h2>Put away or thrown away</h2><p>How a sheet leaves tells you what it is. A section is slid aside, because it is still on your desk. A detail falls off, because you are done with it. The bottom sheet drops the way it came.</p></div>
+<div><h3>Bottom bar</h3><p>One coloured slip slides from label to label. It follows the back gesture as well.</p></div>
+<div><h3>Top bar</h3><p>The title is printed on the sheet. Scroll and a narrow strip with the same title lands across the top. Try it on Skills.</p></div>
+</div></div></div>
 
-<section class="band lilac"><h2>Rules the three share</h2><div class="g">
-<div><div class="spec" id="s-light"></div><h3>One light, from the top left</h3><p>Shadows are hard and fall down and right, even when the sheet turns. Height is the only variable: 2 dp tucked in the pile, 5 dp on top, 30 dp in the air.</p></div>
-<div><div class="spec" id="s-level"></div><h3>What you read is level</h3><p>Tilt belongs to sheets that wait, arrive or leave. Each has a fixed angle from its position, so the pile looks the same every time. Small sheets may rest at up to 2°.</p></div>
-<div><div class="spec" id="s-fold"></div><h3>A folded corner means it can go</h3><p>Details and bottom sheets have one, and tapping it sends them away. Section sheets have none. On a bottom sheet it replaces the drag handle.</p></div>
-<div><div class="spec" id="s-solid"></div><h3>Paper never fades or stretches</h3><p>A sheet enters and leaves by moving. It is opaque, square-cornered and keeps its size. With animations off, it is simply there or gone.</p></div>
-<div><div class="spec" id="s-load"></div><h3>Loading and errors are sheets too</h3><p>Blank sheets while the resume loads. An error is printed on the top one, with the way out.</p></div>
-<div><div class="spec" id="s-parts"></div><h3>Small parts are cut strips</h3><p>The existing buttons stay as they are. Skills become flat labels, and the snackbar is a dark strip with the same hard shadow.</p></div>
+<section class="band lilac"><h2>Paper rules</h2><div class="g">
+<div><div class="spec" id="s-light"></div><h3>One light, from the top left</h3><p>Shadows are hard and always fall down and right, even when the sheet turns. Only their length changes, with the height of the sheet.</p></div>
+<div><div class="spec" id="s-level"></div><h3>Level at rest</h3><p>Section and detail sheets tilt only while they move. The bottom sheet is the exception and rests slightly askew.</p></div>
+<div><div class="spec" id="s-fold"></div><h3>A folded corner means “dismiss me”</h3><p>Sheets laid over the one you were reading have it: details and the bottom sheet. Tapping it sends them away. Sections never have it. Its size is fixed.</p></div>
 </div></section>
 
-<section class="band"><h2>Building it in Compose</h2><p>The navigation points are checked against the sources of Navigation 3 1.2.2, the version the app uses. Risks and effort are my estimate.</p>
-<div class="wrap"><table><thead><tr><th></th><th>The pile</th><th>The clipboard</th><th>The desk</th></tr></thead><tbody>
-<tr><th>Section change</th><td data-l="The pile">Needs its own layout: the sheet changes depth halfway, and <code>AnimatedContent</code> keeps one depth per transition.</td><td data-l="The clipboard"><code>rotationX</code> and <code>cameraDistance</code> on a layer.</td><td data-l="The desk">One transform on the whole desk, with all sections composed at once.</td></tr>
-<tr><th>Predictive back</th><td data-l="The pile"><code>NavDisplay</code> seeks its transition with the gesture. Rotation is not part of <code>ContentTransform</code>, so each sheet animates it from <code>LocalNavAnimatedContentScope</code>.</td><td data-l="The clipboard">Same mechanism as the pile.</td><td data-l="The desk">Outside <code>NavDisplay</code>, or in a custom scene, with its own gesture handling.</td></tr>
-<tr><th>Wide windows</th><td data-l="The pile">List and detail become two sheets side by side.</td><td data-l="The clipboard">Two clipboards, less natural.</td><td data-l="The desk">Shows more desk. The list-detail layout has to be redone.</td></tr>
-<tr><th>Main risk</th><td data-l="The pile">Too much movement on every tab change.</td><td data-l="The clipboard">Tabs squeeze long labels at large font sizes.</td><td data-l="The desk">Motion discomfort, and one more step to reach content.</td></tr>
-<tr><th>Effort</th><td data-l="The pile">Medium</td><td data-l="The clipboard">Medium</td><td data-l="The desk">High</td></tr>
-</tbody></table></div>
-<p>For all three: the tilted, hard-shadowed sheet with its fold is one modifier in <code>:design-system</code>. The bottom sheet needs its own back handling, because Navigation 3 does not animate overlay scenes. Back from a tab to Profile uses a plain <code>BackHandler</code> today, so it cannot follow the finger until that is replaced.</p></section>
+<section class="band"><h2>Sheet by sheet</h2>
+<div class="wrap"><table><thead><tr><th></th><th>Section</th><th>Detail</th><th>Bottom sheet</th></tr></thead><tbody>
+<tr><th>Arrives</th><td data-l="Section">Slides in from the side of its tab</td><td data-l="Detail">Tossed from the bottom right</td><td data-l="Bottom sheet">Thrown up from below</td></tr>
+<tr><th>Leaves</th><td data-l="Section">Slides aside, towards the swipe</td><td data-l="Detail">Slips, tips and falls</td><td data-l="Bottom sheet">Drops, or is dragged down</td></tr>
+<tr><th>Resting angle</th><td data-l="Section">0°</td><td data-l="Detail">0°</td><td data-l="Bottom sheet" id="t-ang"></td></tr>
+<tr><th>Largest angle</th><td data-l="Section" id="t-a1"></td><td data-l="Detail" id="t-a2"></td><td data-l="Bottom sheet" id="t-a3"></td></tr>
+<tr><th>Shadow at rest</th><td data-l="Section" id="t-h1"></td><td data-l="Detail" id="t-h2"></td><td data-l="Bottom sheet" id="t-h3"></td></tr>
+<tr><th>Folded corner</th><td data-l="Section">No</td><td data-l="Detail">Yes</td><td data-l="Bottom sheet">Yes</td></tr>
+</tbody></table></div><p>Angles and shadows follow the sliders.</p></section>
 
-<section class="band end"><h2>My pick: the pile</h2><p>It is the closest to a stack of resumes on a desk, its back gesture is the most memorable, and it keeps the navigation people already know. To settle before Compose:</p>
-<ol><li>Which direction, or which mix? The clipboard’s index tabs would also work on the pile.</li><li>How much tilt and shadow? Set the sliders above and tell me the values.</li><li>Is the contact sheet a feature you want? The app has no bottom sheet today. It would replace the web links on Profile.</li></ol></section>
+<section class="band end"><h2>In Compose</h2><ul>
+<li><b>At rest, one screen is composed.</b> <code>NavDisplay</code> adds the second one for the time of a transition or a back gesture, then removes it. The blank edges, if you want them, are two drawn rectangles.</li>
+<li><b>Order of the sheets.</b> <code>NavDisplay</code> puts a new screen above and reveals the previous one below. Unlike the first version, sections need no custom layout. Each sheet animates its own rotation from <code>LocalNavAnimatedContentScope</code>.</li>
+<li><b>Back stack.</b> Profile stays under the other tabs: Profile, Skills. The <code>BackHandler</code> goes, and back from any tab follows the finger. The bar outside <code>NavDisplay</code> reads the same gesture state.</li>
+<li><b>Bottom bar.</b> The Material bar draws one indicator per item, so the sliding slip needs our own bar, placed through <code>NavigationSuiteScaffoldLayout</code>.</li>
+<li><b>Bottom sheet.</b> It handles its own back gesture, because Navigation 3 does not animate overlay scenes.</li>
+<li><b>Still to draw:</b> wide windows, where list and detail sit side by side, and the loading and error states.</li></ul></section>
 
 <script>{
 const IC={"Briefcase":["M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16","M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"],"ExternalLink":["M15 3h6v6","M10 14 21 3","M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"],"Github":["M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4","M9 18c-4.51 2-5-2-7-2"],"Globe":["M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z","M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20","M2 12h20"],"Linkedin":["M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z","M2 9h4a0 0 0 0 1 0 0v12a0 0 0 0 1 0 0h-4a0 0 0 0 1 0 0v-12a0 0 0 0 1 0 0z","M2 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"],"Package":["M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z","M12 22V12","M3.29 7 12 12 20.71 7","m7.5 4.27 9 5.15"],"User":["M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2","M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"],"Wrench":["M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"]};
@@ -184,16 +158,15 @@ const PROJ=[['MyScript Nebo','January 2015 to September 2024','Lectures got you 
 ['Taskfolio','September 2024 to October 2024','A lightweight task manager that integrates with Google Tasks.',['Jetpack Compose, Material Design, MVVM, Room, REST, OAuth2']]];
 const SKILL=[['Management',['Problem solving','Collaborative leadership','Coaching','Mentoring','Stakeholder Engagement']],['Project Management',['Agile','Scrum','Jira']],['Application Development',['Android','API Design','Application Design','CI','Test Automation','Code Review']],['Programming',['Kotlin','Jetpack Compose','Reactive Programming','Java','C++','Ruby','Web']]];
 const LINKS=[['Website','Globe'],['LinkedIn','Linkedin'],['Github','Github'],['Mastodon','Globe']];
-const CLIPS='<svg width="18" height="40" viewBox="0 0 18 40" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M13 12v17a4 4 0 0 1-8 0V8a6 6 0 0 1 12 0v22"/></svg>';
-const section=(i,who)=>(who&&i?'<div class="who">Olivier Patry</div>':'')+[
-()=>`<div class="photo"><img src="${TIE}" alt="">${CLIPS}</div><h3>Olivier Patry</h3><div class="sub">Engineering Manager & Senior software engineer</div><p>Engineering Manager with 15 years of experience, including 9 years leading mobile development teams. Proven track record in delivering high-quality software, and fostering team growth.</p><div class="acts"><button class="b" data-a="sheet">Get in touch</button></div>`,
+const WIRE='<path d="M18 18V46a8 8 0 0 1-16 0V9a6 6 0 0 1 12 0V40"/>';const section=i=>[
+()=>`<div class="photo"><img src="${TIE}" alt=""></div><svg class="wire loop" viewBox="0 0 20 60" aria-hidden="true">${WIRE}</svg><h3>Olivier Patry</h3><div class="sub">Engineering Manager & Senior software engineer</div><p>Engineering Manager with 15 years of experience, including 9 years leading mobile development teams. Proven track record in delivering high-quality software, and fostering team growth.</p><div class="acts"><button class="b" data-a="sheet">Get in touch</button></div>`,
 ()=>`<h3>Work</h3><p style="margin-bottom:18px"></p>`+JOBS.map((j,k)=>`<button class="row" data-a="job" data-k="${k}"><span>${j[0]}</span><h4>${j[1]}</h4><span>${j[2]}</span></button>`).join(''),
 ()=>`<h3>Projects</h3><p style="margin-bottom:18px">Some significant projects I contributed to during my career.</p>`+PROJ.map((j,k)=>`<button class="row" data-a="proj" data-k="${k}"><h4>${j[0]}</h4><span>${j[1]}</span></button>`).join(''),
 ()=>`<h3 style="margin-bottom:22px">Skills</h3>`+SKILL.map(s=>`<h4>${s[0]}</h4><div class="tags">${s[1].map(t=>`<span>${t}</span>`).join('')}</div>`).join('')][i]();
 const detail=(t,k)=>{const j=t=='job',d=j?JOBS[k]:PROJ[k];return `<button class="up" data-a="back">${ic('Back',20)}${j?'Work':'Projects'}</button><h3 style="font-size:28px">${j?d[1]:d[0]}</h3><div class="sub">${j?d[0]+', '+d[2]:d[1]}</div><p>${j?d[3]:d[2]}</p>${j?'':`<h4 style="margin-top:22px">Highlights</h4><ul>${d[3].map(h=>`<li>${h}</li>`).join('')}</ul>`}<div class="acts"><button class="b${j?' o':''}">${j?d[0]:'Learn more'}${ic('ExternalLink',20)}</button></div>`};
 
 /* motion helpers: every transition is a pure function of a progress from 0 to 1, so a gesture can seek it */
-const T={tilt:1,lift:1,slow:1},still=matchMedia('(prefers-reduced-motion:reduce)');
+const T={tilt:.6,lift:.5,slow:1,edges:false},still=matchMedia('(prefers-reduced-motion:reduce)');
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(p,a,b)=>cl((p-a)/(b-a)),mixn=(a,b,p)=>a+(b-a)*p;
 const lin=t=>t,out=t=>1-(1-t)**3,io=t=>t<.5?4*t**3:1-((2-2*t)**3)/2,settle=t=>1+2.1*(t-1)**3+1.1*(t-1)**2;
 const Z={x:0,y:0,r:0,s:1,h:5,rx:0,f:0};
@@ -206,7 +179,7 @@ const pose=(e,o)=>{o=e._o={...Z,...o};
  e.style.setProperty('--f',Math.max(0,o.f)+'px')};
 const paper=(cls,html,fold,label)=>{const e=document.createElement('div');e.className='paper '+cls;
  e.innerHTML=`<div class="cast"></div><div class="face">${html}</div>`+(fold?`<button class="fold" data-a="back" aria-label="${label}"><i></i></button>`:'');e._c=e.firstChild;e._f=e.children[1];return e};
-const F=36;
+const F=34;
 
 class Proto{
  constructor(id){
@@ -220,10 +193,10 @@ class Proto{
   this.scrub(host.querySelector('.ctl input'));this.gestures();
  }
  act(a,k){this.finish();
-  if(a=='tab'){if(this.sheet)return;if(k==this.tab&&this.focus!==-1){if(this.det)this.go(this.back(1));return}this.go(this.toTab(k,k>this.tab?1:-1))}
+  if(a=='tab'){if(this.sheet)return;if(k==this.tab){if(this.det)this.go(this.back(1));return}this.go(this.toTab(k,k>this.tab?1:-1))}
   else if(a=='back')this.go(this.back(1));
   else if(a=='sheet'){if(!this.sheet)this.go(this.openSheet())}
-  else if(a=='job'||a=='proj'){if(this.sheet||this.det)return;const t=a=='job'?1:2;if(this.tab!=t||this.focus===-1){this.go(this.toTab(t,1));this.finish()}this.go(this.openDet(a,k))}}
+  else if(a=='job'||a=='proj'){if(this.sheet||this.det)return;const t=a=='job'?1:2;if(this.tab!=t){this.go(this.toTab(t,1));this.finish()}this.go(this.openDet(a,k))}}
  finish(){if(!this.cur)return;const{tr,raf,to}=this.cur;cancelAnimationFrame(raf);this.cur=null;tr.apply(to);to?tr.done():this.rest()}
  go(tr,from=0,to=1){if(!tr)return;const c=this.cur={tr,to},t0=performance.now(),d=still.matches?0:tr.dur*T.slow*(to?1-from*.5:from),e=to?tr.ease:out;
   const step=()=>{const t=d?cl((performance.now()-t0)/d):1;tr.apply(mixn(from,to,e(t)));if(t<1)c.raf=requestAnimationFrame(step);else{this.cur=null;to?tr.done():this.rest()}};step()}
@@ -252,92 +225,50 @@ class Proto{
  closeSheet(dir){const s=this.sheet,S=this.S;return{dur:300,ease:lin,apply:p=>{pose(s,mix(S.at(),S.to(dir),p**1.7));this.scrimTo(1-p)},done:()=>{s.remove();this.sheet=null;this.rest()}}}
  rest(){if(this.sheet)pose(this.sheet,this.S.at());this.scrimTo(this.sheet?1:0);this.lay()}
  inertAll(top){[...this.secs,this.det].forEach(e=>{if(e)e.querySelector('.scroll').inert=e!==top||!!this.sheet})}
- mkDet(t,k){const d=paper('det',`<div class="scroll">${detail(t,k)}</div><div class="shadeup"></div>`,1,'Back to the list');this.det=d;return d}
+ mkDet(t,k){const d=paper('det',`<div class="dim"></div><div class="scroll">${detail(t,k)}</div>`,1,'Back to the list');this.det=d;return d}
 }
 
 class Pile extends Proto{
- init(){this.S={dur:460,from:()=>({x:40,y:430,r:9*T.tilt,h:30,f:F}),at:()=>({r:-1.4*T.tilt,h:9,f:F}),to:d=>({x:d*70,y:470,r:d*12*T.tilt,h:30,f:F+50})};
-  this.order=[0,1,2,3];this.secs=SEC.map((s,i)=>{const e=paper('sec',`<div class="dim"></div><div class="scroll">${section(i,1)}</div>`);
-   const pin=document.createElement('div');pin.className='pin';pin.innerHTML=`${s[0]}<small>Olivier Patry</small>`;const cr=document.createElement('div');cr.style.cssText='position:absolute;inset:0;pointer-events:none';cr.append(pin);e.append(cr);
-   e.querySelector('.scroll').addEventListener('scroll',v=>pin.classList.toggle('on',v.target.scrollTop>(i?46:150)),{passive:true});this.stage.append(e);return e});
+ init(){this.S={dur:460,from:()=>({x:40,y:430,r:9*T.tilt,h:30,f:F}),at:()=>({r:-1.4*T.tilt,h:9,f:F}),to:d=>({x:d*70,y:470,r:d*12*T.tilt,h:30,f:F})};
+  this.blank=[paper('sec',''),paper('sec','')];this.blank.forEach(e=>{e._f.style.background='var(--under)';this.stage.append(e)});
+  this.secs=SEC.map((s,i)=>{const e=paper('sec',`<div class="dim"></div><div class="scroll">${section(i)}</div>`);
+   const over=document.createElement('div');over.style.cssText='position:absolute;inset:0;pointer-events:none';over.innerHTML=(i?'':`<svg class="wire bend" viewBox="0 0 20 60" aria-hidden="true">${WIRE}</svg>`)+`<div class="pin">${i?s[0]:'Olivier Patry'}</div>`;
+   /* the bend sits behind the face, so it slips under the sheet when the photo scrolls away */
+   const bend=over.querySelector('.bend'),pin=over.querySelector('.pin');if(bend)e.insertBefore(bend,e._f);e.append(over);
+   e.querySelector('.scroll').addEventListener('scroll',v=>{const y=v.target.scrollTop;pin.classList.toggle('on',y>(i?46:150));if(bend)bend.style.transform=`translateY(${Math.min(y,14)}px)`},{passive:true});this.stage.append(e);return e});
   const n=document.createElement('nav');n.setAttribute('aria-label','Sections');this.mark=paper('mark','');n.append(this.mark);
   this.nb=SEC.map((s,i)=>{const b=document.createElement('button');b.dataset.a='tab';b.dataset.k=i;b.style.left=14+i*84.6+'px';b.innerHTML=ic(s[1])+s[0];n.append(b);return b});this.stage.after(n)}
+ nav(a,b,p){const x=14+mixn(a,b,p)*84.6,u=Math.sin(Math.PI*cl(p))*(a!=b);pose(this.mark,{x,r:(-2+u*6*Math.sign(b-a))*T.tilt,h:5+u*7,y:-u*4});const on=p>.5?b:a;this.nb.forEach((n,i)=>{n.classList.toggle('on',i==on);i==on?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current')})}
+ /* like NavDisplay: only the current screen exists at rest, a second one during a transition */
+ only(top,under){for(const e of[...this.secs,this.det])if(e){e.style.display=e===top||e===under?'':'none';e.style.zIndex=e===top?20:10}}
  dim(e,v){e.querySelector('.dim').style.opacity=cl(v)}
- under(i){const q=[[-3,2,-2],[4,-2,2.3],[-2,3,-2.9],[3,4,1.6]][i];return{x:q[0]*T.tilt,y:q[1]*T.tilt,r:q[2]*T.tilt,h:3}}
- nav(a,b,p){const x=14+mixn(a,b,p)*84.6,u=Math.sin(Math.PI*cl(p))*(a!=b);pose(this.mark,{x,r:(-2+u*7*Math.sign(b-a))*T.tilt,h:4+u*8,y:-u*5});const on=p>.5?b:a;this.nb.forEach((n,i)=>{n.classList.toggle('on',i==on);i==on?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current')})}
- lay(){this.order.forEach((i,d)=>{const e=this.secs[i];e.style.zIndex=10-d;this.dim(e,d||this.det?1:0);pose(e,d||this.det?this.under(i):{})});
-  if(this.det){this.det.style.zIndex=20;pose(this.det,{f:F})}this.nav(this.tab,this.tab,1);this.inertAll(this.det||this.secs[this.tab])}
- toTab(i,side){const old=this.tab,A=this.secs[i],O=this.secs[old],a=A._o,b=O._o,d=this.det,off={x:side*352,y:-12,r:side*8*T.tilt,h:12};
-  return{dur:560,ease:lin,apply:p=>{const f=p<.42;A.style.zIndex=f?10-this.order.indexOf(i):15;pose(A,f?mix(a,off,io(p/.42)):mix(off,{},settle((p-.42)/.58)));
-   const u=io(seg(p,.4,.9));pose(O,mix(b,this.under(old),u));this.dim(A,1-p/.42);this.dim(O,d?1:u);if(d)pose(d,this.fall(p,side));this.nav(old,i,io(p))},
-   done:()=>{d?.remove();this.det=null;this.tab=i;this.order=[i,...this.order.filter(k=>k!=i)];this.rest()}}}
- fall(p,s){return{x:s*(50*p+170*p*p),y:900*p**2.5,r:s*(5*p+25*p*p)*T.tilt,h:5+30*out(seg(p,0,.5)),f:F+90*p}}
- openDet(t,k){const d=this.mkDet(t,k),s=this.secs[this.tab],i=this.tab;d.style.zIndex=20;this.stage.append(d);const a={x:110,y:680,r:15*T.tilt,h:36,f:F+40};
-  return{dur:480,ease:settle,apply:p=>{pose(d,mix(a,{f:F},p));pose(s,mix({},this.under(i),cl(p)));this.dim(s,p)},done:()=>this.rest()}}
- backNav(dir){const d=this.det;if(d){const s=this.secs[this.tab],i=this.tab;return{dur:460,ease:lin,apply:p=>{pose(d,this.fall(p,dir));pose(s,mix(this.under(i),{},io(p)));this.dim(s,1-io(p))},done:()=>{d.remove();this.det=null;this.rest()}}}
-  return this.tab?this.toTab(0,dir):null}
+ lay(){const top=this.det||this.secs[this.tab];this.only(top);this.dim(top,0);pose(top,{f:this.det?F:0});
+  this.blank.forEach((e,i)=>{e.style.display=T.edges?'':'none';e.style.zIndex=1;pose(e,{r:[-2,2.4][i]*T.tilt,x:[-2,3][i],h:3})});this.nav(this.tab,this.tab,1);this.inertAll(top)}
+ /* how each kind of sheet leaves, as a function of progress; arriving sections play it backwards */
+ slide(p,s){return{x:s*392*p,y:-8*p,r:s*6*p*T.tilt,h:5+16*out(cl(p*3))}}
+ fall(p,s){return{x:s*(50*p+170*p*p),y:900*p**2.5,r:s*(5*p+25*p*p)*T.tilt,h:5+30*out(seg(p,0,.5)),f:F}}
+ nudge(e,p,s){pose(e,{r:s*1.4*Math.sin(Math.PI*cl(p))*T.tilt,f:e===this.det?F:0})}
+ reveal(under,to,s){const top=this.det||this.secs[this.tab],isDet=!!this.det,old=this.tab;return{dur:isDet?460:400,ease:isDet?lin:io,
+  apply:p=>{this.only(top,under);pose(top,isDet?this.fall(p,s):this.slide(p,s));this.nudge(under,p,s);this.dim(under,1-p);this.nav(old,to,p)},done:()=>{this.det?.remove();this.det=null;this.tab=to;this.rest()}}}
+ toTab(i,s){if(i==0)return this.reveal(this.secs[0],0,1);const A=this.secs[i],O=this.det||this.secs[this.tab],old=this.tab;
+  return{dur:440,ease:out,apply:p=>{this.only(A,O);this.dim(A,0);pose(A,this.slide(1-p,s));this.nudge(O,p,-s);this.dim(O,p);this.nav(old,i,p)},done:()=>{this.det?.remove();this.det=null;this.tab=i;this.rest()}}}
+ openDet(t,k){const s=this.secs[this.tab],d=this.mkDet(t,k);this.stage.append(d);const a={x:110,y:680,r:15*T.tilt,h:36,f:F};
+  return{dur:480,ease:settle,apply:p=>{this.only(d,s);pose(d,mix(a,{f:F},p));this.nudge(s,p,-1);this.dim(s,p)},done:()=>this.rest()}}
+ backNav(s){return this.det?this.reveal(this.secs[this.tab],this.tab,s):this.tab?this.reveal(this.secs[0],0,s):null}
 }
-
-class Clip extends Proto{
- init(){this.S={dur:360,from:()=>({y:400,h:12,f:F}),at:()=>({h:8,f:F}),to:()=>({y:420,h:12,f:F})};this.order=[0,1,2,3];
-  this.secs=SEC.map((s,i)=>{const x=2+i*81,e=paper('sec',`<div class="dim"></div><div class="scroll">${section(i)}</div><div class="shadeup"></div><button class="tab" data-a="tab" data-k="${i}" style="left:${x}px;width:77px">${ic(s[1])}${s[0]}</button>`);
-   e.style.setProperty('--clip',`polygon(0 0,100% 0,100% 590px,${x+77}px 590px,${x+72}px 100%,${x+5}px 100%,${x}px 590px,0 590px)`);this.stage.append(e);return e});
-  const j=paper('jaw','<span>Olivier Patry</span>');j.style.setProperty('--clip','polygon(4% 0,97% 6%,100% 92%,0 100%)');this.stage.after(j);pose(j,{h:5})}
- shade(e,v){e.querySelector('.shadeup').style.opacity=v}dim(e,v){e.querySelector('.dim').style.opacity=v}
- lay(){this.order.forEach((i,d)=>{const e=this.secs[i];e.style.zIndex=10-d;this.shade(e,0);this.dim(e,d?1:0);pose(e,d?{r:[.5,-.6,.7,-.4][i]*T.tilt,h:3}:{});e.classList.toggle('on',!d);d?e.querySelector('.tab').removeAttribute('aria-current'):e.querySelector('.tab').setAttribute('aria-current','page')});
-  if(this.det){this.det.style.zIndex=20;pose(this.det,{f:F});this.shade(this.det,0)}this.inertAll(this.det||this.secs[this.tab])}
- flip(e,p,s,f=0){pose(e,{rx:90*p,r:s*3*Math.sin(Math.PI*p)*T.tilt,h:5+26*p,f});this.shade(e,.3*p)}
- toTab(i,side){const old=this.tab,A=this.secs[i],O=this.secs[old],a=A._o,d=this.det,fwd=i>old,back={h:3};
-  return{dur:540,ease:lin,apply:p=>{if(d)this.flip(d,io(seg(p,0,.6)),side,F);
-   if(fwd){const q=io(seg(p,0,.74));A.style.zIndex=11;O.style.zIndex=p<.74?18:1;pose(A,mix(a,{},q));this.dim(A,1-q);
-    if(p<.74)this.flip(O,q,side);else{this.shade(O,0);this.dim(O,1);pose(O,mix({y:-60,h:3},back,out((p-.74)/.26)))}}
-   else{const c=p<.2;A.style.zIndex=c?1:18;if(c)pose(A,mix(a,{y:-60,h:3},p/.2));else{this.dim(A,0);this.flip(A,1-out((p-.2)/.8),side)}this.dim(O,seg(p,.6,1))}
-   A.classList.toggle('on',p>.5);O.classList.toggle('on',p<=.5)},
-   done:()=>{d?.remove();this.det=null;this.tab=i;this.order=[i,...this.order.filter(k=>k!=i)];this.rest()}}}
- openDet(t,k){const d=this.mkDet(t,k);d.style.zIndex=20;this.stage.append(d);return{dur:420,ease:out,apply:p=>this.flip(d,1-p,1,F),done:()=>this.rest()}}
- backNav(dir){const d=this.det;if(d)return{dur:360,ease:lin,apply:p=>this.flip(d,p,dir,F),done:()=>{d.remove();this.det=null;this.rest()}};return this.tab?this.toTab(0,dir):null}
-}
-
-class Desk extends Proto{
- init(){this.S={dur:480,from:()=>({x:330,y:-60,r:26*T.tilt,h:34,f:F}),at:()=>({r:2*T.tilt,h:9,f:F}),to:d=>({x:d*390,y:40,r:d*24*T.tilt,h:30,f:F})};
-  this.focus=-1;const w=this.w=document.createElement('div');w.className='world';w.innerHTML='<div class="mat"></div>';this.stage.append(w);
-  this.secs=SEC.map((s,i)=>{const e=paper('sec',`<div class="scroll">${section(i)}</div>`);const l=document.createElement('button');l.className='name';l.textContent=s[0];l.dataset.a='tab';l.dataset.k=i;e.append(l);e._l=l;e.addEventListener('click',v=>{if(this.focus<0&&!this.cur&&!v.target.closest('.name'))this.act('tab',i)});e.style.zIndex=[2,1,3,4][i];w.append(e);return e});
-  const t=this.top=document.createElement('div');t.className='top';t.innerHTML='<h3>Olivier Patry</h3><div class="sub">Engineering Manager & Senior software engineer</div>';
-  const c=this.cta=document.createElement('button');c.className='b cta';c.dataset.a='sheet';c.textContent='Get in touch';
-  const n=this.tray=document.createElement('nav');n.className='tray';n.setAttribute('aria-label','Sections');n.innerHTML=SEC.map((s,i)=>`<button data-a="tab" data-k="${i}"><i style="transform:rotate(${[-7,5,4,-8][i]}deg)">${ic(s[1],22)}</i>${s[0]}</button>`).join('');this.stage.after(t,c,n)}
- at(i){const q=[[-186,-272,-5],[190,-236,4],[-176,322,3.5],[196,352,-6]][i];return{x:q[0],y:q[1],r:q[2]*T.tilt}}
- dpos(){const a=this.at(this.tab),t=a.r*Math.PI/180,x=366,y=36;return{x:a.x+x*Math.cos(t)-y*Math.sin(t),y:a.y+x*Math.sin(t)+y*Math.cos(t),r:a.r+8*T.tilt}}
- cam(){return this.focus<0?{x:4,y:-26,r:0,z:.4}:{...(this.det?this.dpos():this.at(this.tab)),z:1}}
- look(c){this.w.style.transform=`translate(180px,346px) scale(${c.z}) rotate(${-c.r}deg) translate(${-c.x}px,${-c.y}px)`;
-  const far=1-seg(c.z,.44,.62),near=seg(c.z,.6,.95),h=Math.min(12,5/c.z);
-  this.secs.forEach((e,i)=>{pose(e,{...this.at(i),h});e._l.style.transform=`translate(-50%,${(1-far)*760}px) rotate(${-3-(1-far)*20}deg)`;e._l.style.visibility=far?'visible':'hidden'});
-  if(this.det)pose(this.det,{...this.dpos(),h,f:F});
-  this.top.style.transform=`translateY(${-(1-far)*150}px)`;this.cta.style.translate=`0 ${(1-far)*110}px`;this.cta.style.visibility=far?'visible':'hidden';this.tray.style.transform=`translateY(${(1-near)*100}%)`;this.tray.style.visibility=near?'visible':'hidden'}
- mark(i){[...this.tray.children].forEach((b,k)=>{b.classList.toggle('on',k==i);k==i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
- lay(){if(this.det){this.det.style.zIndex=9;this.det.classList.add('show')}this.look(this.cam());this.mark(this.tab);this.inertAll(this.focus<0?null:this.det||this.secs[this.tab])}
- move(a,b,dip,dur,done){return{dur,ease:io,apply:p=>{const z=Math.exp(mixn(Math.log(a.z),Math.log(b.z),p))*(1-dip*Math.sin(Math.PI*p));this.look({x:mixn(a.x,b.x,p),y:mixn(a.y,b.y,p),r:mixn(a.r,b.r,p),z})},done}}
- toTab(i){const far=this.focus<0,a=this.cam(),b={...this.at(i),z:1},old=this.tab,tr=this.move(a,b,far?0:.26,far?620:680,()=>{this.det?.remove();this.det=null;this.focus=0;this.tab=i;this.rest()});
-  /* the detail stays attached to the section it came from while the view travels */
-  const ap=tr.apply;tr.apply=p=>{ap(p);this.mark(far||p>.5?i:old)};return tr}
- openDet(t,k){const a=this.cam(),d=this.mkDet(t,k);d.classList.add('show');d.style.zIndex=9;this.w.append(d);return this.move(a,this.cam(),.1,560,()=>this.rest())}
- backNav(){if(this.focus<0)return null;const a=this.cam();if(this.det){const b={...this.at(this.tab),z:1};return this.move(a,b,.1,480,()=>{this.det.remove();this.det=null;this.rest()})}
-  return this.move(a,{x:4,y:-26,r:0,z:.4},0,520,()=>{this.focus=-1;this.rest()})}
-}
-const all=[new Pile('pile'),new Clip('clip'),new Desk('desk')];
+const all=[new Pile('pile')];
 
 /* specimens */
 const spec=(id,items)=>{const b=document.getElementById(id);items.forEach(([w,h,o,html,fold])=>{const e=paper('',html||'');if(fold){const i=document.createElement('div');i.className='fold';i.innerHTML='<i></i>';e.append(i)}e.style.width=w+'px';e.style.height=h+'px';b.append(e);e._s=o;pose(e,{...o,r:(o.r||0)*T.tilt})});return b};
-const specs=['s-light','s-level','s-fold','s-solid','s-load','s-parts'];
-spec('s-light',[[78,104,{x:4,y:40,h:2},'Tucked'],[78,104,{x:104,y:40,h:5},'On top'],[78,104,{x:200,y:22,h:28,r:9},'In the air']]);
-spec('s-level',[[118,156,{x:26,y:16,h:3,r:-7}],[118,156,{x:30,y:14,h:3,r:6}],[118,156,{x:28,y:14,h:5},'The top sheet, straight']]);
-spec('s-fold',[[118,156,{x:8,y:14,h:5},'Section'],[118,156,{x:158,y:14,h:5,f:36},'Detail',1]]);
-spec('s-solid',[[118,156,{x:8,y:14,h:5},'Stays'],[118,156,{x:158,y:4,h:18,r:12,f:60},'Leaves',1]]);
-spec('s-load',[[118,156,{x:12,y:14,h:3,r:-4}],[118,156,{x:8,y:14,h:5}],[134,164,{x:154,y:10,h:5},'<b>No connection.</b> Check your network and try again.<br><span class="b" style="min-height:40px;margin-top:12px">Retry</span>']]);
-{const b=document.getElementById('s-parts');b.innerHTML='<div style="display:flex;gap:14px;flex-wrap:wrap"><button class="b">Main action</button><button class="b o">Secondary</button></div><div class="tags" style="margin:20px 0"><span>Kotlin</span><span>Jetpack Compose</span><span>Coaching</span></div><div style="background:var(--suit);color:#fff;padding:12px 16px;box-shadow:2px 5px 0 var(--cast);max-width:300px;transform:rotate(-1deg);font-size:15px">Showing the last saved resume</div>'}
+const specs=['s-light','s-level','s-fold'];
+spec('s-light',[[78,104,{x:4,y:40,h:5},'At rest'],[78,104,{x:104,y:32,h:16,r:3},'Sliding'],[78,104,{x:208,y:20,h:32,r:12},'Falling']]);
+spec('s-level',[[118,156,{x:8,y:14,h:5},'At rest'],[118,156,{x:158,y:14,h:16,r:6},'Moving']]);
+spec('s-fold',[[118,156,{x:8,y:14,h:5},'Section'],[118,156,{x:158,y:14,h:5,f:F},'Detail',1]]);
 
 /* tuning */
-const $=i=>document.getElementById(i),root=document.documentElement,redo=()=>{for(const a of all){a.finish();a.rest()}for(const s of specs)$(s).querySelectorAll('.paper').forEach(e=>pose(e,{...e._s,r:(e._s.r||0)*T.tilt}))};
-for(const k of['tilt','lift'])$(k).addEventListener('input',e=>{T[k]=+e.target.value;$(k+'-o').textContent=T[k].toFixed(1)+'×';if(k=='tilt')root.style.setProperty('--tilt',T.tilt);redo()});
+const $=i=>document.getElementById(i),root=document.documentElement,redo=()=>{const d=v=>(v*T.tilt).toFixed(1).replace('.0','')+'°',w=v=>(v*T.lift).toFixed(1).replace('.0','')+' dp';for(const[k,v]of Object.entries({ang:d(1.4),a1:d(6),a2:d(30),a3:d(12),h1:w(5),h2:w(5),h3:w(9)}))$('t-'+k).textContent=v;for(const a of all){a.finish();a.rest()}for(const s of specs)$(s).querySelectorAll('.paper').forEach(e=>pose(e,{...e._s,r:(e._s.r||0)*T.tilt}))};
+for(const k of['tilt','lift'])$(k).addEventListener('input',e=>{T[k]=+e.target.value;$(k+'-o').textContent=T[k].toFixed(1)+'×';root.style.setProperty('--'+k,T[k]);redo()});
+root.style.setProperty('--tilt',T.tilt);root.style.setProperty('--lift',T.lift);$('edges').addEventListener('change',e=>{T.edges=!!e.target.value;redo()});redo();
 $('slow').addEventListener('change',e=>{T.slow=+e.target.value;root.style.setProperty('--slow',T.slow)});
 $('tint').addEventListener('change',e=>{root.dataset.tint=e.target.value;document.querySelectorAll('.photo img').forEach(i=>i.src=e.target.value=='teal'?i.src.replace(/icon\.svg$/,'icon-debug.svg'):i.src.replace(/icon-debug\.svg$/,'icon.svg'))});
 /* a phone never gets wider than its column */
