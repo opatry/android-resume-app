@@ -85,4 +85,65 @@ class ResumeMapperTest {
     }
 
     private fun decode(json: String): JsonResume = JsonResumeJson.decodeFromString(json)
+
+
+    @Test
+    fun `given a document with optional fields left out, when mapping the resume, then the missing values stay empty and nothing fails`() {
+        // Given
+        val wire = decode(
+            """{"basics":{"name":"Ada"},"work":[{"company":"Analytical Engine Co"}],""" +
+                """"projects":[{"name":"Note G"}],"skills":[{"name":"Maths"}]}""",
+        )
+
+        // When
+        val resume = wire.toResume()
+
+        // Then
+        assertEquals("Ada", resume.profile?.name)
+        assertEquals(emptyList<ProfileLink>(), resume.profile?.links)
+        val job = resume.jobs.single()
+        assertEquals(emptyList<String>(), job.highlights)
+        assertNull(job.period.start)
+        assertNull(job.period.end)
+        val project = resume.projects.single()
+        assertEquals(emptyList<String>(), project.highlights)
+        assertNull(project.period.start)
+        assertEquals(emptyList<String>(), resume.skills.single().keywords)
+    }
+
+    @Test
+    fun `given a profile link with an address but no network name, when mapping the resume, then that link is left out`() {
+        // Given
+        val wire = decode("""{"basics":{"profiles":[{"url":"https://gh.test/ada"},{"network":"GitHub","url":"https://gh.test/ada"}]}}""")
+
+        // When
+        val links = wire.toResume().profile?.links
+
+        // Then
+        assertEquals(listOf(ProfileLink("GitHub", "https://gh.test/ada")), links)
+    }
+
+    @Test
+    fun `given a job and a project with their details, when mapping the resume, then the details reach the screen`() {
+        // Given
+        val wire = decode(
+            """{"work":[{"company":"Analytical Engine Co","position":"Engineer","website":"https://ae.test",""" +
+                """"highlights":["Wrote the first program"]}],""" +
+                """"projects":[{"name":"Note G","description":"Notes","url":"https://note.test",""" +
+                """"highlights":["Shipped offline"]}]}""",
+        )
+
+        // When
+        val resume = wire.toResume()
+
+        // Then
+        val job = resume.jobs.single()
+        assertEquals("Engineer", job.position)
+        assertEquals("https://ae.test", job.websiteUrl)
+        assertEquals(listOf("Wrote the first program"), job.highlights)
+        val project = resume.projects.single()
+        assertEquals("Notes", project.description)
+        assertEquals("https://note.test", project.url)
+        assertEquals(listOf("Shipped offline"), project.highlights)
+    }
 }
