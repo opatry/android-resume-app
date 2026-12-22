@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "368749315717",
+    "project_id": "my-resume-50453",
+    "storage_bucket": "my-resume-50453.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:368749315717:android:7ddc94d7af37642054cbec",
+        "android_client_info": {
+          "package_name": "net.opatry.resume"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCI6Bi19yVzkY0y0Vu6nt4jNcf0QM-_0rY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
