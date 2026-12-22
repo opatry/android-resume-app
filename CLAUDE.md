@@ -10,6 +10,7 @@ This repository is self-contained: it never assumes any other checkout exists on
 - `:app` — the application: `MainActivity` (Compose), `ResumeApp`, the resume screen, Play Store identity (`net.opatry.resume`).
 - `:design-system` — Compose theme, fonts, Lucide icons and shared components (`net.opatry.resume.designsystem`). Every Compose UI module depends on it.
 - `:json-resume` — JSON Resume wire model and Ktor loader (pure JVM, package `net.opatry.json.resume`). DTOs live here and never reach the UI.
+- `:diagnostics` — `AppLogger` interface (screens, breadcrumb events, caught errors), pure JVM (package `net.opatry.resume.diagnostics`). The implementations live in `:app`: release sends to Crashlytics, debug to Logcat.
 
 The legacy View/XML modules (`:profile`, `:profile-ui`, `:work-project`, `:work-project-ui`, `:kravatar`, `:utils`) were removed. Do not reintroduce XML layouts.
 
