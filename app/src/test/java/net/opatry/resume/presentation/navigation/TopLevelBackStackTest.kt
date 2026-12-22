@@ -23,6 +23,11 @@
 package net.opatry.resume.presentation.navigation
 
 import androidx.compose.runtime.saveable.SaverScope
+import net.opatry.resume.model.Job
+import net.opatry.resume.model.Period
+import net.opatry.resume.model.Profile
+import net.opatry.resume.model.Project
+import net.opatry.resume.model.Resume
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -133,10 +138,78 @@ class TopLevelBackStackTest {
         backStack.open(Route.Project(4))
 
         // When
-        val saved = with(TopLevelBackStack.Saver) { SaverScope { true }.save(backStack) }
-        val restored = TopLevelBackStack.Saver.restore(requireNotNull(saved))
+        val restored = restoreWith(resume(jobs = 2, projects = 5))
 
         // Then
-        assertEquals(listOf(Route.Profile, Route.Projects, Route.Project(4)), restored?.entries)
+        assertEquals(listOf(Route.Profile, Route.Projects, Route.Project(4)), restored)
     }
+
+    @Test
+    fun `given a project was open, when the app is restored with a resume without projects, then the start tab is shown`() {
+        // Given
+        backStack.select(Route.Projects)
+        backStack.open(Route.Project(0))
+
+        // When
+        val restored = restoreWith(resume(jobs = 2, projects = 0))
+
+        // Then
+        assertEquals(listOf(Route.Profile), restored)
+    }
+
+    @Test
+    fun `given the last project was open, when the app is restored with fewer projects, then the list of projects is shown`() {
+        // Given
+        backStack.select(Route.Projects)
+        backStack.open(Route.Project(4))
+
+        // When
+        val restored = restoreWith(resume(jobs = 2, projects = 4))
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.Projects), restored)
+    }
+
+    @Test
+    fun `given the last job was open, when the app is restored with fewer jobs, then the list of jobs is shown`() {
+        // Given
+        backStack.select(Route.Work)
+        backStack.open(Route.Job(2))
+
+        // When
+        val restored = restoreWith(resume(jobs = 2, projects = 5))
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.Work), restored)
+    }
+
+    @Test
+    fun `given a job was open, when the app is restored with a resume without a profile, then work is the start tab`() {
+        // Given
+        backStack.select(Route.Work)
+        backStack.open(Route.Job(1))
+
+        // When
+        val restored = restoreWith(resume(jobs = 2, projects = 5).copy(profile = null))
+
+        // Then
+        assertEquals(listOf(Route.Work, Route.Job(1)), restored)
+    }
+
+    private fun restoreWith(resume: Resume): List<Route>? {
+        val saver = TopLevelBackStack.saver(resume)
+        val saved = with(saver) { SaverScope { true }.save(backStack) }
+        return saver.restore(requireNotNull(saved))?.entries
+    }
+
+    private fun resume(jobs: Int, projects: Int) = Resume(
+        profile = Profile(name = "Ada", label = null, summary = null, pictureUrl = null, websiteUrl = null, links = emptyList()),
+        jobs = List(jobs) {
+            Job(company = null, position = null, Period(null, null), summary = null, highlights = emptyList(), websiteUrl = null)
+        },
+        projects = List(projects) {
+            Project(name = null, description = null, highlights = emptyList(), Period(null, null), url = null)
+        },
+        skills = emptyList(),
+    )
 }

@@ -41,6 +41,8 @@ val koverExcludedClasses = listOf(
     "net.opatry.resume.SplashExitKt",
     // android.util.Log wrapper of AppLogger: needs an Android runtime; the logger contract is tested through fakes
     "net.opatry.resume.diagnostics.LogcatAppLogger*",
+    // ConnectivityManager wrapper: needs an Android runtime; when to retry is decided in ResumeViewModel, tested with a fake
+    "net.opatry.resume.data.AndroidConnectionMonitor*",
 )
 
 kover {

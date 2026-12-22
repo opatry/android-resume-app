@@ -41,9 +41,11 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -63,10 +66,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperclipIndicator
+import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.PaperPile
 import net.opatry.resume.designsystem.paper.PaperSheet
 import net.opatry.resume.designsystem.paper.SheetRole
@@ -86,6 +93,12 @@ fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
         viewModel.loadResume()
     }
 
+    val isLoaded = uiState is ResumeUiState.Ready
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(viewModel, lifecycle, isLoaded) {
+        if (!isLoaded) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.retryWhenBackOnline() }
+    }
+
     ResumeContent(uiState = uiState, onRetry = viewModel::loadResume)
 }
 
@@ -93,7 +106,7 @@ fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
 fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
     // A resume that is already there when the screen opens, as after a rotation, does not make an entrance.
     val reveal = remember { ProfileReveal(isDone = uiState is ResumeUiState.Ready) }
-    var barHeight by remember { mutableStateOf(82.dp) }
+    var barHeight by remember { mutableStateOf(84.dp) }
     val message = uiState.takeIf { it is ResumeUiState.Error || it is ResumeUiState.Empty }
 
     LaunchedEffect(uiState is ResumeUiState.Ready, message != null) {
@@ -123,7 +136,7 @@ fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
             Box(Modifier.fillMaxSize().padding(sheetPadding(bottom = barHeight))) {
                 when (shown) {
                     is ResumeUiState.Error -> FailureMessage(shown, onRetry)
-                    ResumeUiState.Empty -> StatusMessage(stringResource(R.string.resume_empty))
+                    ResumeUiState.Empty -> StatusMessage(LucideIcons.FileX, stringResource(R.string.resume_empty))
                     else -> if (!reveal.isDone) BlankResume(uiState, reveal)
                 }
             }
@@ -176,7 +189,7 @@ private fun BlankDesk(barHeight: Dp, onBarHeight: (Dp) -> Unit) {
 
 @Composable
 private fun FailureMessage(error: ResumeUiState.Error, onRetry: () -> Unit) {
-    StatusMessage(failureMessage(error.failure)) {
+    StatusMessage(error.failure.icon, failureMessage(error.failure)) {
         PaperButton(onClick = onRetry, isBusy = error.isRetrying) {
             // Both labels are laid out, so that the button keeps its width.
             Box(contentAlignment = Alignment.Center) {
@@ -228,8 +241,17 @@ private fun failureMessage(failure: ResumeFailure): String = when (failure) {
     ResumeFailure.Unexpected -> stringResource(R.string.error_unexpected)
 }
 
+private val ResumeFailure.icon: ImageVector
+    get() = when (this) {
+        ResumeFailure.Network -> LucideIcons.GlobeOff
+        is ResumeFailure.Server -> LucideIcons.ServerCrash
+        ResumeFailure.Unreadable -> LucideIcons.FileWarning
+        ResumeFailure.Unexpected -> LucideIcons.Bug
+    }
+
+/** What a sheet says when it has no content to show. The [icon] is required: no such state goes without one. */
 @Composable
-private fun StatusMessage(message: String, action: @Composable () -> Unit = {}) {
+private fun StatusMessage(icon: ImageVector, message: String, action: @Composable () -> Unit = {}) {
     Column(
         Modifier
             .fillMaxSize()
@@ -238,6 +260,8 @@ private fun StatusMessage(message: String, action: @Composable () -> Unit = {}) 
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // The message says it all to a screen reader.
+        Icon(icon, contentDescription = null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         action()
     }

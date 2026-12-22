@@ -26,8 +26,12 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import net.opatry.resume.data.ConnectionMonitor
 import net.opatry.resume.data.ResumeRepository
 import net.opatry.resume.model.ResumeFailure
 import net.opatry.resume.testing.MainDispatcherRule
@@ -44,6 +48,9 @@ class ResumeViewModelTest {
 
     @get:Rule
     val mainDispatcher = MainDispatcherRule()
+
+    private val isOnline = MutableStateFlow(true)
+    private val connection = ConnectionMonitor { isOnline }
 
     @Test
     fun `given the resume is not loaded yet, when the screen asks for it, then it shows loading until the resume arrives`() = runTest(mainDispatcher.dispatcher) {
@@ -65,6 +72,7 @@ class ResumeViewModelTest {
         // Given
         val viewModel = ResumeViewModel(
             ResumeRepository(clientWith { throw UnknownHostException("gist.githubusercontent.com") }, RecordingAppLogger()),
+            connection,
         )
 
         // When
@@ -87,6 +95,7 @@ class ResumeViewModelTest {
                 },
                 RecordingAppLogger(),
             ),
+            connection,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -138,6 +147,7 @@ class ResumeViewModelTest {
                 },
                 RecordingAppLogger(),
             ),
+            connection,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -182,6 +192,7 @@ class ResumeViewModelTest {
                 },
                 RecordingAppLogger(),
             ),
+            connection,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -196,6 +207,120 @@ class ResumeViewModelTest {
         assertEquals(ResumeUiState.Error(ResumeFailure.Network), viewModel.uiState.value)
     }
 
+    @Test
+    fun `given the resume failed to load offline, when the connection comes back, then the resume is shown without a tap`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        isOnline.value = false
+        val viewModel = viewModelFollowingTheConnection()
+        backgroundScope.launch { viewModel.retryWhenBackOnline() }
+        viewModel.loadResume()
+        assertEquals(ResumeUiState.Error(ResumeFailure.Network), awaitOutcome(viewModel))
+
+        // When
+        isOnline.value = true
+
+        // Then
+        val ready = viewModel.uiState.first { it is ResumeUiState.Ready } as ResumeUiState.Ready
+        assertEquals("Ada Lovelace", ready.resume.profile?.name)
+    }
+
+    @Test
+    fun `given the app was left on the network error, when it is opened again with a connection, then the resume is shown`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        isOnline.value = false
+        val viewModel = viewModelFollowingTheConnection()
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+        isOnline.value = true
+
+        // When
+        backgroundScope.launch { viewModel.retryWhenBackOnline() }
+
+        // Then
+        val ready = viewModel.uiState.first { it is ResumeUiState.Ready } as ResumeUiState.Ready
+        assertEquals("Ada Lovelace", ready.resume.profile?.name)
+    }
+
+    @Test
+    fun `given a load is still failing, when the connection comes back meanwhile, then the resume is loaded after it fails`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        isOnline.value = false
+        val firstAnswer = CompletableDeferred<Unit>()
+        var requests = 0
+        val viewModel = ResumeViewModel(
+            ResumeRepository(
+                clientWith {
+                    if (++requests == 1) {
+                        firstAnswer.await()
+                        throw UnknownHostException("gist.githubusercontent.com")
+                    }
+                    respond(RESUME_JSON, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
+                },
+                RecordingAppLogger(),
+            ),
+            connection,
+        )
+        backgroundScope.launch { viewModel.retryWhenBackOnline() }
+        viewModel.loadResume()
+        mainDispatcher.dispatcher.scheduler.runCurrent()
+
+        // When
+        isOnline.value = true
+        mainDispatcher.dispatcher.scheduler.runCurrent()
+        firstAnswer.complete(Unit)
+
+        // Then
+        val ready = viewModel.uiState.first { it is ResumeUiState.Ready } as ResumeUiState.Ready
+        assertEquals("Ada Lovelace", ready.resume.profile?.name)
+    }
+
+    @Test
+    fun `given the source is down, when the connection drops and comes back, then the server error stays`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering("down", HttpStatusCode.ServiceUnavailable)
+        backgroundScope.launch { viewModel.retryWhenBackOnline() }
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+
+        // When
+        isOnline.value = false
+        mainDispatcher.dispatcher.scheduler.runCurrent()
+        isOnline.value = true
+        mainDispatcher.dispatcher.scheduler.runCurrent()
+
+        // Then: a new load would show as retrying at once
+        assertEquals(ResumeUiState.Error(ResumeFailure.Server(503), isRetrying = false), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `given the connection never dropped, when the source cannot be reached, then it is not asked in a loop`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = ResumeViewModel(
+            ResumeRepository(clientWith { throw UnknownHostException("gist.githubusercontent.com") }, RecordingAppLogger()),
+            connection,
+        )
+        backgroundScope.launch { viewModel.retryWhenBackOnline() }
+
+        // When
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+        mainDispatcher.dispatcher.scheduler.runCurrent()
+
+        // Then: a new load would show as retrying at once
+        assertEquals(ResumeUiState.Error(ResumeFailure.Network, isRetrying = false), viewModel.uiState.value)
+    }
+
+    private fun viewModelFollowingTheConnection() = ResumeViewModel(
+        ResumeRepository(
+            clientWith {
+                if (!isOnline.value) throw UnknownHostException("gist.githubusercontent.com")
+                respond(RESUME_JSON, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
+            },
+            RecordingAppLogger(),
+        ),
+        connection,
+    )
+
     /** Ktor answers on its own dispatcher, so the test waits for the load to end instead of advancing a clock. */
     private suspend fun awaitOutcome(viewModel: ResumeViewModel): ResumeUiState = viewModel.uiState.first {
         it !is ResumeUiState.Loading && !(it is ResumeUiState.Error && it.isRetrying)
@@ -204,5 +329,5 @@ class ResumeViewModelTest {
     private fun viewModelAnswering(
         body: String,
         status: HttpStatusCode = HttpStatusCode.OK,
-    ) = ResumeViewModel(ResumeRepository(clientAnswering(body, status), RecordingAppLogger()))
+    ) = ResumeViewModel(ResumeRepository(clientAnswering(body, status), RecordingAppLogger()), connection)
 }
