@@ -66,9 +66,9 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 
 Current (in use now):
 - Kotlin 2.4, Jetpack Compose (BOM) with Material 3, `activity-compose`, `core-splashscreen`. No XML views.
-- Navigation: the adaptive `ListDetailPaneScaffold` navigator in `ui/resume.kt`.
+- Navigation: Navigation 3 (`NavDisplay` + `ListDetailSceneStrategy`), keys in `presentation/navigation/Route.kt`.
 - Network: Ktor client (CIO engine, `ktor-client-content-negotiation` with kotlinx.serialization JSON). Coil 3 for images.
-- Dependency injection: none yet. `MainActivity` builds its dependencies by hand.
+- Dependency injection: Koin 4 with the Compiler Plugin (`di/`).
 
 Target (not yet done):
 - Navigation 3 (see the `navigation-3` skill).
@@ -98,7 +98,7 @@ DI rules, for when Koin lands:
 - Required collaborators must be real constructor parameters: defaulted parameters are invisible to the graph.
 - One ViewModel per screen exposing `StateFlow<UiState>`, obtained with `koinViewModel()`.
 
-Known crashes to fix under this architecture: leaving the app from an open pane section, launching without network, and the `runBlocking` fetch on the main thread.
+Fixed under this architecture (were crashes): leaving the app from an open pane section (#55, keys survive process death), launching without network (#56, typed error with retry), and the `runBlocking` fetch on the main thread (#57, suspend call in `viewModelScope`).
 
 ## Rules and skills
 

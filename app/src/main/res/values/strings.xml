@@ -23,7 +23,22 @@
 <resources>
     <string name="app_name">My Resume</string>
 
-    <string name="json_resume_github_user">opatry</string>
-    <string name="json_resume_github_gist_id">0ae5c49d91a60f9351044fb8ae852095</string>
-    <string name="json_resume_github_resume_file">resume.json</string>
+    <string name="section_profile">Profile</string>
+    <string name="section_work">Work</string>
+    <string name="section_projects">Projects</string>
+    <string name="section_skills">Skills</string>
+    <string name="choose_section">Choose a section</string>
+    <string name="profile_web_links">Web links</string>
+    <string name="profile_website">Website</string>
+    <string name="highlights">Highlights</string>
+    <string name="present">Present</string>
+    <string name="untitled">Untitled</string>
+    <string name="learn_more">Learn more</string>
+    <string name="projects_intro">Some significant projects I contributed to during my career.</string>
+    <string name="resume_empty">The resume is empty.</string>
+    <string name="error_network">No connection. Check your network and try again.</string>
+    <string name="error_server">The resume source answered with an error (HTTP %1$d).</string>
+    <string name="error_unreadable">The resume could not be read.</string>
+    <string name="error_unexpected">Something went wrong while loading the resume.</string>
+    <string name="retry">Retry</string>
 </resources>
