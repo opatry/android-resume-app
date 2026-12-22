@@ -34,6 +34,13 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - Public functions launch coroutines in `viewModelScope`. Internal and private helpers do not start coroutines.
 - Persistent state goes in `StateFlow`. One-shot events (snackbar, navigation) go in `SharedFlow`, never in state.
 
+## Data and errors
+
+- Repositories expose `suspend` functions or `Flow`s; they never touch UI types.
+- Failures become a typed error the ViewModel turns into `UiState.Error` with a retry action. Do not swallow exceptions silently.
+- Network calls run off the main thread and have timeouts. Never catch `Throwable` or `Error`; rethrow `CancellationException`.
+- Empty results are a distinct state (`Empty`), not an empty `Ready`.
+
 ## Compose UI
 
 - Each screen has two composables: a stateful entry point (ViewModel obtained with `viewModel()`, `collectAsStateWithLifecycle()`) and a stateless one taking `(uiState, callbacks…)`. Previews and UI tests use the stateless one.
