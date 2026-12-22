@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
+import net.opatry.resume.designsystem.component.PaperclipIndicator
 import net.opatry.resume.designsystem.paper.PaperSheet
 import net.opatry.resume.designsystem.paper.SheetRole
 import net.opatry.resume.model.ResumeFailure
@@ -77,7 +77,11 @@ fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
         is ResumeUiState.Ready -> ResumeNavigation(uiState.resume)
 
         ResumeUiState.Idle, ResumeUiState.Loading -> StatusSheet {
-            CircularProgressIndicator(Modifier.align(Alignment.Center))
+            PaperclipIndicator(
+                contentDescription = stringResource(R.string.resume_loading),
+                modifier = Modifier.align(Alignment.Center),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
 
         ResumeUiState.Empty -> StatusSheet {
