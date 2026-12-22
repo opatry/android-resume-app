@@ -40,3 +40,6 @@ jobs:
           -Pplaystore.keystore.file="${PWD}/_ci/resume.keystore" \
           -Pplaystore.keystore.password="${KEYSTORE_PASSWORD}" \
           -Pplaystore.keystore.key_password="${KEYSTORE_KEY_PASSWORD}"
+
+  coverage:
+    uses: ./.github/workflows/coverage.yml

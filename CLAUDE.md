@@ -19,6 +19,7 @@ The legacy View/XML modules (`:profile`, `:profile-ui`, `:work-project`, `:work-
 ```sh
 ./gradlew :app:assembleDebug                     # debug APK
 ./gradlew :app:testDebugUnitTest                 # JVM unit tests (all modules: ./gradlew test)
+./gradlew koverXmlReportCoverage koverLogCoverage koverVerifyCoverage   # coverage report + floors
 ./gradlew :app:bundleRelease                     # release AAB (signed with the dev key off CI)
 ```
 
@@ -60,7 +61,9 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - The resume is fetched at runtime, not bundled. The current source is a GitHub gist (`json_resume_github_*` in `values/strings.xml`).
 - Target source: the hosted JSON Resume at `https://jsonresume.org/@opatry.json` (HTTP 200, `application/json`, same content as the registry profile). It replaces the gist; no new code should depend on the gist. The `jsonresume.org/api` docs were not confirmed, so the endpoint is not a documented, stable API yet. Keep the URL in one place and handle failures.
 - The fetch must handle loading, error and empty states.
-- Build and tests run in CI (`.github/workflows/`); keep them green.
+- A new module with tests is added to `koverProjects` in the root `build.gradle.kts`, or its coverage is not checked.
+- Build, tests and coverage checks run in CI (`.github/workflows/`); keep them green.
+- Before every commit, run `./gradlew test koverVerifyCoverage` and make sure it passes. It is the same gate as CI. Coverage floor: 95% for instructions, lines and branches (`build.gradle.kts`). Branch coverage has very little margin, so every new branch needs its test in the same change.
 
 ## Tech stack
 
@@ -114,6 +117,8 @@ Fixed under this architecture (were crashes): leaving the app from an open pane 
 - Fixture lock: a committed snapshot of the live resume JSON is decoded by a test; its name says so (prefix `fixture lock - …`).
 - Coroutine tests use `kotlinx-coroutines-test` (`runTest`), never `runBlocking`.
 - Every behavior change ships its test in the same change; a bug fix starts with a test that fails without the fix.
+- Test names are backtick sentences in Given/When/Then form (`` given A, when B, then C should D ``), with `// Given`, `// When`, `// Then` comments in the body.
+- Coverage floors are enforced by Kover. An exclusion in `build.gradle.kts` is acceptable only when the code needs an Android runtime, its decisions live in a tested function outside the excluded class, the exclusion line has a comment naming the reason, and the user agreed to it before it is added. Do not exclude code only to pass the floor.
 
 ## Working with the agent (worktree flow)
 
