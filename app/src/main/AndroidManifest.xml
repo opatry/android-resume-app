@@ -39,7 +39,8 @@
         android:theme="@style/Theme.ResumeApp">
         <activity
             android:name=".MainActivity2"
-            android:exported="true">
+            android:exported="true"
+            android:theme="@style/Theme.ResumeApp.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
