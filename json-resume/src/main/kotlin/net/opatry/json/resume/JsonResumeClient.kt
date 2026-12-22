@@ -23,48 +23,36 @@
 package net.opatry.json.resume
 
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.plugins.ClientRequestException
-import io.ktor.client.plugins.CurlUserAgent
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
-import io.ktor.http.contentType
 import io.ktor.http.isSuccess
-import io.ktor.utils.io.jvm.javaio.toInputStream
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.decodeFromStream
 import net.opatry.json.resume.model.JsonResume
 
+/** Shared mapper: the wire format may grow fields this app does not know yet. */
+val JsonResumeJson = Json { ignoreUnknownKeys = true }
 
-@OptIn(ExperimentalSerializationApi::class)
-fun main() {
-    val httpClient = HttpClient(CIO) {
-        CurlUserAgent()
-    }
+/** A JSON Resume source answered with a non-success status. */
+class JsonResumeHttpException(val statusCode: Int) : Exception("JSON Resume source answered HTTP ")
 
-    val githubUser = "opatry"
-    val resumeGistId = "0ae5c49d91a60f9351044fb8ae852095"
-    val resumeFile = "resume.json"
-    val gistUrl = "https://gist.githubusercontent.com/${githubUser}/${resumeGistId}/raw/${resumeFile}"
+class JsonResumeClient(private val httpClient: HttpClient) {
 
-    val resume = runBlocking {
-        val response = httpClient.get(gistUrl) {
-            // Gist return text/plain content type, can't guess mime type from requested file
-            contentType(ContentType.Text.Plain)
+    /**
+     * Fetches and decodes the resume at [url].
+     *
+     * Transport failures surface as Ktor's [java.io.IOException] subclasses, a non-success answer as
+     * [JsonResumeHttpException], and an unreadable body as a serialization or parse exception.
+     */
+    suspend fun fetch(url: String): JsonResume {
+        val response = httpClient.get(url) {
             accept(ContentType.Application.Json)
         }
-
-        if (response.status.isSuccess()) {
-            val json = Json { ignoreUnknownKeys = true }
-            return@runBlocking json.decodeFromStream<JsonResume>(response.bodyAsChannel().toInputStream())
-        } else {
-            throw ClientRequestException(response, response.bodyAsText())
+        if (!response.status.isSuccess()) {
+            throw JsonResumeHttpException(response.status.value)
         }
+        // The gist answers text/plain, so the body is decoded whatever its declared content type.
+        return JsonResumeJson.decodeFromString<JsonResume>(response.bodyAsText())
     }
-    println(resume)
 }
