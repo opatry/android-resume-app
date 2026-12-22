@@ -95,7 +95,7 @@ DI rules, for when Koin lands (#50):
 - Required collaborators must be real constructor parameters: defaulted parameters are invisible to the graph.
 - One ViewModel per screen exposing `StateFlow<UiState>`, obtained with `koinViewModel()`.
 
-Known crashes to fix under this architecture (issue #49): leaving the app from an open pane section, and launching without network.
+Known crashes to fix under this architecture: leaving the app from an open pane section (#55), launching without network (#56), and the `runBlocking` fetch on the main thread (#57).
 
 ## Rules and skills
 
