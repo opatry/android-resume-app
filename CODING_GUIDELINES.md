@@ -71,8 +71,13 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 
 - Tests use hand-written fakes and seams (lambdas such as `now = { }`); no mocking library.
 - Behavior-first: test what the app does through the seam it uses (ViewModel, repository, mapper). One behavior, one test; nominal and error cases are separate behaviors.
-- Names are backtick behavior sentences, third person, with no `test` or `should` prefix. Name for the behavior, not the technique: `` `the feed still opens from cache when the network fails` `` rather than `` `testViewModelFetchError` ``.
+- Names are backtick sentences in Given/When/Then form: ``given A, when B, then C should D``. Use `// Given`, `// When`, `// Then` comments in the body. Name for the behavior, not the technique: ``given the network fails, when the feed opens, then it still shows the cached articles`` rather than ``testViewModelFetchError``.
 - Assertions are falsifiable by a production bug alone. Expected values are independent literals, never recomputed from the code under test.
 - "Nothing happens" needs a trip wire (a fake that throws past its limit), not a counter read at one instant.
 - Coroutine tests use `runTest` (`kotlinx-coroutines-test`), never `runBlocking`.
 - Compose UI tests are encouraged and run locally; CI does not need an emulator.
+- Coverage floors are enforced by Kover (`./gradlew koverVerifyCoverage`, 95% for instructions, lines and branches). A new branch (null-safe call, elvis, `if`) needs its test in the same change. An exclusion in `build.gradle.kts` is acceptable only when all of these hold:
+  - the code needs an Android runtime (framework components, Compose UI, generated code);
+  - its decisions live in a tested function outside the excluded class;
+  - the exclusion line has a comment naming the reason;
+  - the user agreed to it before it is added: say so in the change description, and do not exclude code only to pass the floor.
