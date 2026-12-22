@@ -1,0 +1,142 @@
+/*
+ Copyright 2024 Olivier Patry
+
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the Software
+ is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+package net.opatry.resume.presentation.navigation
+
+import androidx.compose.runtime.saveable.SaverScope
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TopLevelBackStackTest {
+
+    private val backStack = TopLevelBackStack(start = Route.Profile)
+
+    @Test
+    fun `given the start tab, when another tab is picked, then the start tab stays below it`() {
+        // When
+        backStack.select(Route.Skills)
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.Skills), backStack.entries)
+        assertEquals(Route.Skills, backStack.section)
+    }
+
+    @Test
+    fun `given a job is open, when the projects tab is picked, then work and its job are gone`() {
+        // Given
+        backStack.select(Route.Work)
+        backStack.open(Route.Job(1))
+
+        // When
+        val reselected = backStack.select(Route.Projects)
+
+        // Then
+        assertFalse(reselected)
+        assertEquals(listOf(Route.Profile, Route.Projects), backStack.entries)
+    }
+
+    @Test
+    fun `given a job is open, when the work tab is picked, then the list of jobs comes back`() {
+        // Given
+        backStack.select(Route.Work)
+        backStack.open(Route.Job(1))
+
+        // When
+        val reselected = backStack.select(Route.Work)
+
+        // Then
+        assertFalse(reselected)
+        assertEquals(listOf(Route.Profile, Route.Work), backStack.entries)
+    }
+
+    @Test
+    fun `given the skills tab, when the start tab is picked, then only the start tab is left`() {
+        // Given
+        backStack.select(Route.Skills)
+
+        // When
+        backStack.select(Route.Profile)
+
+        // Then
+        assertEquals(listOf<Route>(Route.Profile), backStack.entries)
+    }
+
+    @Test
+    fun `given the skills tab, when it is picked again, then it is reported as already on screen`() {
+        // Given
+        backStack.select(Route.Skills)
+
+        // When
+        val reselected = backStack.select(Route.Skills)
+
+        // Then
+        assertTrue(reselected)
+        assertEquals(listOf(Route.Profile, Route.Skills), backStack.entries)
+    }
+
+    @Test
+    fun `given a job is open, when another job is opened, then the first job makes way for the second`() {
+        // Given
+        backStack.select(Route.Work)
+        backStack.open(Route.Job(1))
+
+        // When
+        backStack.open(Route.Job(2))
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.Work, Route.Job(2)), backStack.entries)
+        assertFalse(backStack.isAtSectionRoot)
+    }
+
+    @Test
+    fun `given a job is open, when going back step by step, then work, the start tab and nothing more are left`() {
+        // Given
+        backStack.select(Route.Work)
+        backStack.open(Route.Job(1))
+
+        // When
+        val visited = List(3) {
+            backStack.goBack()
+            backStack.entries.last()
+        }
+
+        // Then
+        assertEquals(listOf(Route.Work, Route.Profile, Route.Profile), visited)
+        assertTrue(backStack.isAtSectionRoot)
+    }
+
+    @Test
+    fun `given a project is open, when the app is restored after process death, then the same project is open`() {
+        // Given
+        backStack.select(Route.Projects)
+        backStack.open(Route.Project(4))
+
+        // When
+        val saved = with(TopLevelBackStack.Saver) { SaverScope { true }.save(backStack) }
+        val restored = TopLevelBackStack.Saver.restore(requireNotNull(saved))
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.Projects, Route.Project(4)), restored?.entries)
+    }
+}

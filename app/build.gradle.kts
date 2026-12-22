@@ -86,14 +86,13 @@ dependencies {
     implementation(libs.bundles.kotlinx.coroutines)
     implementation(libs.kotlinx.serialization.json)
 
+    implementation(libs.androidx.browser)
     implementation(libs.androidx.core.splashscreen)
 
     implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.compose.m3.adaptive.navigation3)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.m3.adaptive.navigation.suite)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

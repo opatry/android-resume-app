@@ -27,8 +27,9 @@
     <string name="section_work">Work</string>
     <string name="section_projects">Projects</string>
     <string name="section_skills">Skills</string>
-    <string name="choose_section">Choose a section</string>
-    <string name="profile_web_links">Web links</string>
+    <string name="back">Back to</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="get_in_touch">Get in touch</string>
     <string name="profile_website">Website</string>
     <string name="highlights">Highlights</string>
     <string name="present">Present</string>

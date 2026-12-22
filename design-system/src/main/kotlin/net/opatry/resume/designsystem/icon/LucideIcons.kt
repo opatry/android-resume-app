@@ -13,6 +13,15 @@ import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
 object LucideIcons {
+    val ArrowLeft: ImageVector by lazy {
+        lucideIcon(
+            name = "ArrowLeft",
+            autoMirror = true,
+            "m12 19-7-7 7-7",
+            "M19 12H5",
+        )
+    }
+
     val Briefcase: ImageVector by lazy {
         lucideIcon(
             name = "Briefcase",

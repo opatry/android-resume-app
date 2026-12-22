@@ -98,13 +98,13 @@ table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:16px;line
 </style></head><body>
 
 <div class="band" style="padding-bottom:28px"><h1>The paper pile</h1>
-<p>One sheet at rest on the desk. The pile only shows while something moves. Drag inwards from the left or right edge of the phone to go back.</p></div>
+<p>At rest, one screen lies on two blank sheets. The rest of the pile only shows while something moves. Drag inwards from the left or right edge of the phone to go back.</p></div>
 
 <div class="tune">
 <label>Tilt <input id="tilt" type="range" min="0" max="2" step=".1" value=".6"><output id="tilt-o">0.6×</output></label>
 <label>Shadow <input id="lift" type="range" min="0" max="2" step=".1" value=".5"><output id="lift-o">0.5×</output></label>
 <label>Speed <select id="slow"><option value="1">Normal</option><option value="3">3× slower</option><option value="8">8× slower</option></select></label>
-<label>At rest <select id="edges"><option value="">One sheet</option><option value="1">Two blank edges behind</option></select></label>
+<label>At rest <select id="edges"><option value="">One sheet</option><option value="1" selected>Two blank edges behind</option></select></label>
 <label>Tie colour <select id="tint"><option value="orange">Orange, release</option><option value="teal">Teal, debug</option></select></label>
 </div>
 
@@ -133,7 +133,7 @@ table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:16px;line
 </tbody></table></div><p>Angles and shadows follow the sliders.</p></section>
 
 <section class="band end"><h2>In Compose</h2><ul>
-<li><b>At rest, one screen is composed.</b> <code>NavDisplay</code> adds the second one for the time of a transition or a back gesture, then removes it. The blank edges, if you want them, are two drawn rectangles.</li>
+<li><b>At rest, one screen is composed.</b> <code>NavDisplay</code> adds the second one for the time of a transition or a back gesture, then removes it. The two blank edges are drawn rectangles.</li>
 <li><b>Order of the sheets.</b> <code>NavDisplay</code> puts a new screen above and reveals the previous one below. Unlike the first version, sections need no custom layout. Each sheet animates its own rotation from <code>LocalNavAnimatedContentScope</code>.</li>
 <li><b>Back stack.</b> As in book-reading-android, a <code>TopLevelBackStack</code> keeps three things: the base (Profile), the current tab, and the depth above it. The <code>BackHandler</code> goes, and back from any tab follows the finger.</li>
 <li><b>Behind the folded corner.</b> The top right corner of a section is always blank paper. While a detail is at rest, one blank rectangle in the same place and tint stands for the section. The real one takes over as soon as something moves.</li>
@@ -167,7 +167,7 @@ const WIRE='<path d="M18 18V46a8 8 0 0 1-16 0V9a6 6 0 0 1 12 0V40"/>';const sect
 const detail=(t,k)=>{const j=t=='job',d=j?JOBS[k]:PROJ[k];return `<button class="up" data-a="back">${ic('Back',20)}${j?'Work':'Projects'}</button><h3 style="font-size:28px">${j?d[1]:d[0]}</h3><div class="sub">${j?d[0]+', '+d[2]:d[1]}</div><p>${j?d[3]:d[2]}</p>${j?'':`<h4 style="margin-top:22px">Highlights</h4><ul>${d[3].map(h=>`<li>${h}</li>`).join('')}</ul>`}<div class="acts"><button class="b${j?' o':''}">${j?d[0]:'Learn more'}${ic('ExternalLink',20)}</button></div>`};
 
 /* motion helpers: every transition is a pure function of a progress from 0 to 1, so a gesture can seek it */
-const T={tilt:.6,lift:.5,slow:1,edges:false},still=matchMedia('(prefers-reduced-motion:reduce)');
+const T={tilt:.6,lift:.5,slow:1,edges:true},still=matchMedia('(prefers-reduced-motion:reduce)');
 const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(p,a,b)=>cl((p-a)/(b-a)),mixn=(a,b,p)=>a+(b-a)*p;
 const lin=t=>t,out=t=>1-(1-t)**3,io=t=>t<.5?4*t**3:1-((2-2*t)**3)/2,settle=t=>1+2.1*(t-1)**3+1.1*(t-1)**2;
 const Z={x:0,y:0,r:0,s:1,h:5,rx:0,f:0};

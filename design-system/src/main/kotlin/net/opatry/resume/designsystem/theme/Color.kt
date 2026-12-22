@@ -29,6 +29,9 @@ import androidx.compose.ui.graphics.Color
 /** The desk a sheet of paper lies on. */
 val Desk = Color(0xFFC9B0E6)
 
+/** The hard shadow a sheet casts on the desk or on another sheet. */
+val PaperShadow = Color(0xFFA98ACB)
+
 private val Paper = Color(0xFFFFFFFF)
 private val Ink = Color(0xFF25113D)
 

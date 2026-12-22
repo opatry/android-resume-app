@@ -1,5 +1,5 @@
 /*
- Copyright 2024 Olivier Patry
+ Copyright 2026 Olivier Patry
 
  Permission is hereby granted, free of charge, to any person obtaining
  a copy of this software and associated documentation files (the "Software"),
@@ -20,29 +20,26 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.resume.presentation.navigation
+package net.opatry.resume.designsystem.paper
 
-import androidx.navigation3.runtime.NavKey
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.PolymorphicSerializer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class RouteSerializationTest {
-
-    private val json = Json { serializersModule = routesSerializersModule }
-    private val stackSerializer = ListSerializer(PolymorphicSerializer(NavKey::class))
+class SectionPresenceTest {
 
     @Test
-    fun `given a project is open, when the back stack is saved and restored, then the same stack comes back`() {
-        // Given
-        val stack: List<NavKey> = listOf(Route.Projects, Route.Project(4))
+    fun `given a section at rest, when placing the slip, then it should lie on its tab`() {
+        assertEquals(2f, weightedPosition(listOf(2 to 1f), default = 0), 0.001f)
+    }
 
-        // When
-        val restored = json.decodeFromString(stackSerializer, json.encodeToString(stackSerializer, stack))
+    @Test
+    fun `given a back gesture halfway between two sections, when placing the slip, then it should be halfway too`() {
+        assertEquals(1.5f, weightedPosition(listOf(0 to 0.5f, 3 to 0.5f), default = 3), 0.001f)
+    }
 
-        // Then
-        assertEquals(stack, restored)
+    @Test
+    fun `given a detail tossed over its section, when the section fades from view, then the slip should not move`() {
+        assertEquals(1f, weightedPosition(listOf(1 to 0.2f), default = 1), 0.001f)
+        assertEquals(1f, weightedPosition(emptyList(), default = 1), 0.001f)
     }
 }
