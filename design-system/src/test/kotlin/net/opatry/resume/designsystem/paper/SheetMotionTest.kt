@@ -63,6 +63,15 @@ class SheetMotionTest {
     }
 
     @Test
+    fun `given a detail, when it lands, then it should go just past its place`() {
+        // When
+        val highest = (0..100).minOf { SheetMotion.arrive(SheetRole.Detail, progress = it / 100f, side = 1).y }
+
+        // Then
+        assertTrue("$highest", highest < -0.005f && highest > -0.02f)
+    }
+
+    @Test
     fun `given a detail, when it leaves, then it should fall out through the bottom`() {
         // When
         val pose = SheetMotion.leave(SheetRole.Detail, progress = 1f, side = 1)

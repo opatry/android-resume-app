@@ -139,5 +139,5 @@ object SheetMotion {
     private fun easeOut(progress: Float) = 1f - (1f - progress).pow(3)
 
     /** Goes slightly past the resting place, then comes back to it. */
-    private fun settle(progress: Float) = 1f + 2.1f * (progress - 1f).pow(3) + 1.1f * (progress - 1f).pow(2)
+    private fun settle(progress: Float) = 1f + 1.6f * (progress - 1f).pow(3) + 0.6f * (progress - 1f).pow(2)
 }
