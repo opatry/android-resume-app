@@ -77,6 +77,7 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
         Column(
             Modifier
                 .fillMaxSize()
+                .padding(bottom = PrintMargin)
                 .clipToBounds()
                 .wrapContentHeight(Alignment.Top, unbounded = true)
                 .padding(horizontal = SheetMargin),
@@ -93,7 +94,17 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
                 ) {
                     PhotoPrint { PhotoPlaceholder(Modifier.fillMaxSize()) }
                 }
-                TextStrip(reveal, 1, ProfileItem.Name, Grey.Strong, 0.96f, 24.dp, typography.headlineLarge.lineHeight)
+                TextStrip(
+                    reveal,
+                    index = 1,
+                    ProfileItem.Name,
+                    Grey.Strong,
+                    widthFraction = 0.8f,
+                    height = 24.dp,
+                    lineHeight = typography.headlineLarge.lineHeight,
+                    modifier = Modifier.weight(1f),
+                    alignment = Alignment.Center,
+                )
             }
             Column(Modifier.padding(top = 18.dp)) {
                 JobTitleLines.forEachIndexed { line, width ->
@@ -116,7 +127,7 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
                 grey = Grey.Light,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(top = 12.dp, end = 3.dp)
+                    .padding(top = 4.dp, end = 3.dp)
                     .width(ButtonWidth)
                     .height(52.dp),
             )
@@ -138,9 +149,11 @@ private fun TextStrip(
     widthFraction: Float,
     height: Dp,
     lineHeight: TextUnit,
+    modifier: Modifier = Modifier,
+    alignment: Alignment = Alignment.CenterStart,
 ) {
     val density = LocalDensity.current
-    Box(Modifier.height(with(density) { lineHeight.toDp() }), contentAlignment = Alignment.CenterStart) {
+    Box(modifier.height(with(density) { lineHeight.toDp() }), contentAlignment = alignment) {
         Strip(reveal, index, item, grey, Modifier.fillMaxWidth(widthFraction).height(height * density.fontScale))
     }
 }
