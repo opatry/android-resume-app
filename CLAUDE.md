@@ -40,6 +40,13 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - Device-free check of a debug build: the `apksim` skill (`.claude/skills/apksim/`).
 - Keep captures out of the repository.
 
+## Branding
+
+- Brand reference: `design/brand.html`. The app is light only.
+- The tie colour depends on the build type, orange for release and teal for debug: `brand_colors.xml` (main and debug) for the icon, `BrandTint` in `Color.kt` for Compose.
+- Never edit generated files: launcher drawables, `brand_colors.xml`, `design/icon/`, `.idea/icon*.svg` and the store images come from `tools/brand/generate-brand-assets.mjs --png`; `LucideIcons.kt` comes from `tools/lucide/generate-lucide-icons.mjs`. Changing a tint also means updating `BrandTint`.
+- Icons come from `LucideIcons` only (stroke 1.75), titles use Familjen Grotesk, content uses Atkinson Hyperlegible Next. Fonts are bundled Latin subsets.
+
 ## Facts that bite
 
 - Dependency versions live in `gradle/libs.versions.toml`. Prefer a BOM when the library publishes one (Compose, Ktor, kotlinx-coroutines) and let it set the version.

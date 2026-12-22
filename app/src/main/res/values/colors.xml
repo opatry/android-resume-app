@@ -22,9 +22,9 @@
   -->
 
 <resources>
-    <color name="colorPrimary">#a572ae</color>
-    <color name="colorPrimaryDark">#75457e</color>
-    <color name="colorAccent">#3b69b3</color>
+    <color name="colorPrimary">@color/brand_tint</color>
+    <color name="colorPrimaryDark">@color/brand_suit</color>
+    <color name="colorAccent">@color/brand_tint</color>
 
     <color name="lightBackground">#FFFFFFFF</color>
     <color name="darkBackground">#FF2F2F2F</color>
