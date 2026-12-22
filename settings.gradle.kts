@@ -19,6 +19,7 @@ dependencyResolutionManagement {
 rootProject.name = "Resume-App"
 
 include(":app")
+include(":design-system")
 include(":profile")
 include(":profile-ui")
 include(":json-resume")

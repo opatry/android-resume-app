@@ -1,0 +1,134 @@
+/*
+ Copyright 2026 Olivier Patry
+
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the Software
+ is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+package net.opatry.resume.designsystem.component
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.ripple.RippleAlpha
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RippleConfiguration
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
+
+private val MinHeight = 52.dp
+private val ShadowX = 3.dp
+private val ShadowY = 4.dp
+
+/** Same thickness as the Lucide icons. */
+private val BorderWidth = 1.75.dp
+
+private const val PRESS_DURATION_MS = 90
+
+/** The movement already shows the press: the ripple is kept for focus and hover only. */
+@OptIn(ExperimentalMaterial3Api::class)
+private val PaperRipple = RippleConfiguration(
+    rippleAlpha = RippleAlpha(
+        draggedAlpha = 0f,
+        focusedAlpha = 0.2f,
+        hoveredAlpha = 0.08f,
+        pressedAlpha = 0f,
+    ),
+)
+
+/** Main action: a strip of paper above its hard shadow, pushed flat onto it while pressed. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PaperButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val press by animateFloatAsState(
+        targetValue = if (isPressed) 1f else 0f,
+        animationSpec = tween(PRESS_DURATION_MS),
+        label = "paper_button_press",
+    )
+    val shadowColor = MaterialTheme.colorScheme.inverseSurface
+
+    CompositionLocalProvider(LocalRippleConfiguration provides PaperRipple) {
+        Button(
+            onClick = onClick,
+            modifier = modifier
+                .padding(end = ShadowX, bottom = ShadowY)
+                .drawBehind {
+                    if (enabled) {
+                        drawRect(shadowColor, topLeft = Offset(ShadowX.toPx(), ShadowY.toPx()), size = size)
+                    }
+                }
+                .offset { IntOffset((ShadowX.toPx() * press).roundToInt(), (ShadowY.toPx() * press).roundToInt()) }
+                .heightIn(min = MinHeight),
+            enabled = enabled,
+            shape = RectangleShape,
+            elevation = null,
+            interactionSource = interactionSource,
+            content = content,
+        )
+    }
+}
+
+/** Secondary action: a flat sheet with an inked border. */
+@Composable
+fun PaperOutlinedButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = MinHeight),
+        enabled = enabled,
+        shape = RectangleShape,
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = colorScheme.primary),
+        border = BorderStroke(
+            width = BorderWidth,
+            color = if (enabled) colorScheme.primary else colorScheme.outlineVariant,
+        ),
+        content = content,
+    )
+}
