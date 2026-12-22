@@ -68,6 +68,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -127,7 +128,7 @@ internal fun ProfileSection(
                         Modifier
                             .graphicsLayer { alpha = reveal.item(ProfileItem.Button) }
                             .fillMaxWidth()
-                            .padding(horizontal = SheetMargin, vertical = 12.dp),
+                            .padding(start = SheetMargin, top = 4.dp, end = SheetMargin, bottom = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         PaperButton(onClick = { isContactOpen = true }) {
@@ -183,7 +184,7 @@ private fun PhotoAndName(pictureUrl: String, name: String, reveal: ProfileReveal
     }
 
     BoxWithConstraints {
-        val photo = @Composable { 
+        val photo = @Composable {
             ProfilePhoto(
                 pictureUrl,
                 Modifier
@@ -199,7 +200,7 @@ private fun PhotoAndName(pictureUrl: String, name: String, reveal: ProfileReveal
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 photo()
-                ProfileName(name, reveal)
+                ProfileName(name, reveal, Modifier.weight(1f), TextAlign.Center)
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(PhotoGap)) {
@@ -211,12 +212,18 @@ private fun PhotoAndName(pictureUrl: String, name: String, reveal: ProfileReveal
 }
 
 @Composable
-private fun ProfileName(name: String, reveal: ProfileReveal) {
+private fun ProfileName(
+    name: String,
+    reveal: ProfileReveal,
+    modifier: Modifier = Modifier,
+    textAlign: TextAlign = TextAlign.Start,
+) {
     Text(
         name,
-        Modifier
+        modifier
             .graphicsLayer { alpha = reveal.item(ProfileItem.Name) }
             .semantics { heading() },
+        textAlign = textAlign,
         style = MaterialTheme.typography.headlineLarge,
     )
 }

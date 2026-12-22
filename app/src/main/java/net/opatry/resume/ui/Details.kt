@@ -119,8 +119,9 @@ private fun DetailContent(
     Column(
         Modifier
             .fillMaxSize()
+            .padding(bottom = PrintMargin)
             .verticalScroll(rememberScrollState())
-            .padding(start = SheetMargin, top = 10.dp, end = SheetMargin, bottom = 32.dp),
+            .padding(start = SheetMargin, top = 10.dp, end = SheetMargin, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(
