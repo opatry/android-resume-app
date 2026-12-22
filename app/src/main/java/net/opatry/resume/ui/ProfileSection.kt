@@ -25,8 +25,11 @@ package net.opatry.resume.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -39,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,17 +50,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import net.opatry.resume.R
@@ -66,8 +75,16 @@ import net.opatry.resume.designsystem.paper.ModalPaperSheet
 import net.opatry.resume.designsystem.theme.PaperShadow
 import net.opatry.resume.model.Profile
 
-private val ClipStart = 58.dp
-private val ClipBend = 12.dp
+private val PhotoGap = 16.dp
+
+/** Where the paperclip crosses the top edge of the sheet: the middle of the photo. It leans right, clear of the face. */
+private val ClipCrossing = 78.dp
+private const val CLIP_ANGLE = -38f
+
+/** How far the paperclip reaches around its crossing point: sideways, above the edge and below it. */
+private val ClipReach = 48.dp
+private val ClipBend = 13.dp
+private val ClipLoop = 48.dp
 
 @Composable
 fun ProfileSection(profile: Profile, listState: LazyListState, onOpenLink: (String) -> Unit) {
@@ -116,27 +133,70 @@ fun ProfileSection(profile: Profile, listState: LazyListState, onOpenLink: (Stri
 @Composable
 private fun ProfileHeader(profile: Profile, name: String) {
     Box {
-        val top = if (profile.pictureUrl == null) 26.dp else 12.dp
+        val pictureUrl = profile.pictureUrl
+        val top = if (pictureUrl == null) 26.dp else 12.dp
         Column(Modifier.padding(start = SheetMargin, top = top, end = SheetMargin)) {
-            profile.pictureUrl?.let { ProfilePhoto(it, Modifier.padding(start = 6.dp, bottom = 20.dp)) }
-            Text(name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
+            if (pictureUrl == null) {
+                ProfileName(name)
+            } else {
+                PhotoAndName(pictureUrl, name)
+            }
             profile.label?.let { label ->
                 Text(
                     label,
+                    Modifier.padding(top = if (pictureUrl == null) 4.dp else 18.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleLarge,
                 )
             }
         }
-        if (profile.pictureUrl != null) {
+        if (pictureUrl != null) {
             // The part of the paperclip in front of the sheet: it scrolls with the photo.
             val ink = MaterialTheme.colorScheme.onSurface
-            Canvas(Modifier.offset(x = ClipStart).size(20.dp, 48.dp)) {
-                clipRect { drawPath(clipLoop(), ink, style = clipStroke()) }
+            Canvas(Modifier.offset(x = ClipCrossing - ClipReach).size(ClipReach * 2, ClipLoop)) {
+                clipRect { drawClip(clipLoop(), ink, edge = 0f) }
             }
         }
     }
 }
+
+/** The name stands beside the photo, or below it when its longest word does not fit there, as with a large font. */
+@Composable
+private fun PhotoAndName(pictureUrl: String, name: String) {
+    val style = MaterialTheme.typography.headlineLarge
+    val textMeasurer = rememberTextMeasurer()
+    val longestWord = remember(name, style, textMeasurer) {
+        textMeasurer.measure(name, style).multiParagraph.intrinsics.minIntrinsicWidth
+    }
+
+    BoxWithConstraints {
+        val photo = @Composable { ProfilePhoto(pictureUrl, Modifier.padding(start = 6.dp)) }
+        val besidePhoto = maxWidth - 6.dp - PhotoSize.width - PhotoGap
+        if (longestWord <= with(LocalDensity.current) { besidePhoto.toPx() }) {
+            // Not aligned to the top: the top right corner of the sheet has to stay blank.
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(PhotoGap),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                photo()
+                ProfileName(name)
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(PhotoGap)) {
+                photo()
+                ProfileName(name)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileName(name: String) {
+    Text(name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
+}
+
+private val PhotoBorder = 6.dp
+private val PhotoSize = DpSize(76.dp + PhotoBorder * 2, 88.dp + PhotoBorder * 2)
 
 /** A print with a white border, held to the top edge of the sheet by a paperclip. */
 @Composable
@@ -147,8 +207,8 @@ private fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
             .drawBehind { drawRect(PaperShadow, topLeft = Offset(1.5.dp.toPx(), 2.5.dp.toPx())) }
             .background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            .padding(6.dp)
-            .size(76.dp, 88.dp)
+            .size(PhotoSize)
+            .padding(PhotoBorder)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.BottomCenter,
     ) {
@@ -169,7 +229,7 @@ private fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun ClipBend(listState: LazyListState, isVisible: () -> Boolean = { true }) {
     val ink = MaterialTheme.colorScheme.onSurface
-    Canvas(Modifier.offset(x = ClipStart, y = -ClipBend).size(20.dp, ClipBend)) {
+    Canvas(Modifier.offset(x = ClipCrossing - ClipReach, y = -ClipBend).size(ClipReach * 2, ClipBend)) {
         if (!isVisible()) return@Canvas
         val hidden = size.height + 2.dp.toPx()
         val scrolled = when (listState.firstVisibleItemIndex) {
@@ -177,29 +237,36 @@ internal fun ClipBend(listState: LazyListState, isVisible: () -> Boolean = { tru
             else -> hidden
         }
         clipRect(top = -2.dp.toPx()) {
-            translate(top = scrolled) { drawPath(clipBend(), ink, style = clipStroke()) }
+            translate(top = scrolled) { drawClip(clipBend(), ink, edge = size.height) }
         }
     }
 }
 
-private fun DrawScope.clipStroke() = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-
-/** In front of the sheet: from the free end, around the bottom, and up to the edge. */
-private fun DrawScope.clipLoop() = Path().apply {
-    fun at(value: Float) = value.dp.toPx()
-    moveTo(at(18f), at(8f))
-    lineTo(at(18f), at(35f))
-    cubicTo(at(18f), at(45.6f), at(2f), at(45.6f), at(2f), at(35f))
-    lineTo(at(2f), at(-2f))
+/** Both parts lean around the same point of the [edge], so that they meet there. The caller cuts them at the edge. */
+private fun DrawScope.drawClip(path: Path, ink: Color, edge: Float) {
+    translate(left = center.x, top = edge) {
+        rotate(CLIP_ANGLE, pivot = Offset.Zero) {
+            drawPath(path, ink, style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round))
+        }
+    }
 }
 
-/** Above the edge, where both legs show. */
+/** In front of the sheet: from the free end, around the bottom, and up past the edge. Drawn from the crossing point. */
+private fun DrawScope.clipLoop() = Path().apply {
+    fun at(value: Float) = value.dp.toPx()
+    moveTo(at(10f), at(14f))
+    lineTo(at(10f), at(32f))
+    cubicTo(at(10f), at(42.6f), at(-6f), at(42.6f), at(-6f), at(32f))
+    lineTo(at(-6f), at(-6f))
+}
+
+/** Above the edge, where both legs show. Drawn from the crossing point. */
 private fun DrawScope.clipBend() = Path().apply {
     fun at(value: Float) = value.dp.toPx()
-    moveTo(at(2f), at(14f))
-    lineTo(at(2f), at(8f))
-    cubicTo(at(2f), at(0f), at(14f), at(0f), at(14f), at(8f))
-    lineTo(at(14f), at(14f))
+    moveTo(at(-6f), at(6f))
+    lineTo(at(-6f), at(-5f))
+    cubicTo(at(-6f), at(-13f), at(6f), at(-13f), at(6f), at(-5f))
+    lineTo(at(6f), at(10f))
 }
 
 @Composable
