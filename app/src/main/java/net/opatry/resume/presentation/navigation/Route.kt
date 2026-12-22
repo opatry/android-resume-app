@@ -29,15 +29,11 @@ import kotlinx.serialization.modules.polymorphic
 import kotlinx.serialization.modules.subclass
 
 /**
- * Keys of the resume back stack. The stack is Home (the section list), then at most one section, then at most
- * one detail. Keys hold only primitives, so the stack survives process death.
+ * Keys of the resume back stack. The stack is one section (a bottom-bar tab), then at most one detail of that
+ * section. Keys hold only primitives, so the stack survives process death.
  */
 @Serializable
 sealed interface Route : NavKey {
-    /** The section list. */
-    @Serializable
-    data object Home : Route
-
     @Serializable
     data object Profile : Route
 
@@ -62,7 +58,6 @@ sealed interface Route : NavKey {
 /** Lets the saved back stack be read back: NavKey is an open interface, so its subclasses are listed here. */
 val routesSerializersModule: SerializersModule = SerializersModule {
     polymorphic(NavKey::class) {
-        subclass(Route.Home.serializer())
         subclass(Route.Profile.serializer())
         subclass(Route.Work.serializer())
         subclass(Route.Projects.serializer())

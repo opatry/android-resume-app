@@ -28,62 +28,74 @@ import org.junit.Test
 class RouteStackTest {
 
     @Test
-    fun `given only the section list is open, when a section is chosen, then the section opens on top of the list`() {
+    fun `given the work tab is open, when the projects tab is picked, then only projects is open`() {
         // Given
-        val stack = listOf<Route>(Route.Home)
+        val stack = listOf(Route.Work, Route.Job(1))
 
         // When
-        val next = stack.openSection(Route.Work)
+        val next = stack.openTab(Route.Projects)
 
         // Then
-        assertEquals(listOf(Route.Home, Route.Work), next)
+        assertEquals(listOf(Route.Projects), next)
     }
 
     @Test
-    fun `given a job is open, when another section is chosen, then the job is closed with the previous section`() {
+    fun `given a job is open, when another job is opened, then the first job makes way for the second`() {
         // Given
-        val stack = listOf(Route.Home, Route.Work, Route.Job(1))
-
-        // When
-        val next = stack.openSection(Route.Projects)
-
-        // Then
-        assertEquals(listOf(Route.Home, Route.Projects), next)
-    }
-
-    @Test
-    fun `given a project is open, when a job is opened, then the project makes way for the job`() {
-        // Given
-        val stack = listOf(Route.Home, Route.Projects, Route.Project(0))
+        val stack = listOf(Route.Work, Route.Job(1))
 
         // When
         val next = stack.openDetail(Route.Job(2))
 
         // Then
-        assertEquals(listOf(Route.Home, Route.Projects, Route.Job(2)), next)
+        assertEquals(listOf(Route.Work, Route.Job(2)), next)
     }
 
     @Test
-    fun `given a job is open, when going back, then the work section stays open`() {
+    fun `given a project is open, when a job is opened, then the project makes way for the job`() {
         // Given
-        val stack = listOf(Route.Home, Route.Work, Route.Job(1))
+        val stack = listOf(Route.Projects, Route.Project(0))
 
         // When
-        val next = stack.back()
+        val next = stack.openDetail(Route.Job(2))
 
         // Then
-        assertEquals(listOf(Route.Home, Route.Work), next)
+        assertEquals(listOf(Route.Projects, Route.Job(2)), next)
     }
 
     @Test
-    fun `given only the section list is open, when going back, then the stack stays as it is`() {
+    fun `given a job is open, when going back, then the work tab stays open`() {
         // Given
-        val stack = listOf<Route>(Route.Home)
+        val stack = listOf(Route.Work, Route.Job(1))
 
         // When
-        val next = stack.back()
+        val next = stack.back(start = Route.Profile)
 
         // Then
-        assertEquals(listOf<Route>(Route.Home), next)
+        assertEquals(listOf(Route.Work), next)
+    }
+
+    @Test
+    fun `given the skills tab is open, when going back, then the start tab opens first`() {
+        // Given
+        val stack = listOf<Route>(Route.Skills)
+
+        // When
+        val next = stack.back(start = Route.Profile)
+
+        // Then
+        assertEquals(listOf<Route>(Route.Profile), next)
+    }
+
+    @Test
+    fun `given the start tab is open, when going back, then the stack stays as it is`() {
+        // Given
+        val stack = listOf<Route>(Route.Profile)
+
+        // When
+        val next = stack.back(start = Route.Profile)
+
+        // Then
+        assertEquals(listOf<Route>(Route.Profile), next)
     }
 }

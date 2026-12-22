@@ -23,9 +23,10 @@
 package net.opatry.resume.ui
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -44,12 +45,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
+import net.opatry.resume.model.Profile
 import net.opatry.resume.model.ResumeFailure
 import net.opatry.resume.presentation.resume.ResumeUiState
 import net.opatry.resume.presentation.resume.ResumeViewModel
@@ -67,51 +69,28 @@ fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
     ResumeContent(uiState = uiState, onRetry = viewModel::loadResume)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
-    val profile = (uiState as? ResumeUiState.Ready)?.resume?.profile
+    when (uiState) {
+        is ResumeUiState.Ready -> ResumeNavigation(uiState.resume)
 
-    Scaffold(
-        topBar = {
-            LargeTopAppBar(
-                title = {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(profile?.name ?: stringResource(R.string.app_name))
-                        profile?.label?.let { label ->
-                            Text(label, style = MaterialTheme.typography.titleSmall)
-                        }
-                    }
-                },
-                navigationIcon = {
-                    profile?.pictureUrl?.let { picture ->
-                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                            ProfilePicture(picture)
-                        }
-                    }
-                },
-            )
-        },
-    ) { innerPadding ->
-        val contentModifier = Modifier.padding(innerPadding)
-        when (uiState) {
-            ResumeUiState.Idle, ResumeUiState.Loading -> Box(
-                contentModifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
+        ResumeUiState.Idle, ResumeUiState.Loading -> ResumeFrame(profile = null) { innerPadding ->
+            Box(Modifier.padding(innerPadding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
+        }
 
-            is ResumeUiState.Ready -> ResumeNavigation(uiState.resume, contentModifier)
-
-            ResumeUiState.Empty -> StatusMessage(
+        ResumeUiState.Empty -> ResumeFrame(profile = null) { innerPadding ->
+            StatusMessage(
                 message = stringResource(R.string.resume_empty),
-                modifier = contentModifier,
+                modifier = Modifier.padding(innerPadding),
             )
+        }
 
-            is ResumeUiState.Error -> StatusMessage(
+        is ResumeUiState.Error -> ResumeFrame(profile = null) { innerPadding ->
+            StatusMessage(
                 message = failureMessage(uiState.failure),
-                modifier = contentModifier,
+                modifier = Modifier.padding(innerPadding),
                 action = {
                     PaperButton(onClick = onRetry) {
                         Text(stringResource(R.string.retry))
@@ -120,6 +99,36 @@ fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
             )
         }
     }
+}
+
+/** The header shared by every state: the profile once it is loaded, the app name before. */
+@Composable
+fun ResumeFrame(profile: Profile?, content: @Composable (PaddingValues) -> Unit) {
+    Scaffold(topBar = { ResumeTopBar(profile) }) { innerPadding ->
+        content(innerPadding)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ResumeTopBar(profile: Profile?) {
+    LargeTopAppBar(
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(profile?.name ?: stringResource(R.string.app_name))
+                profile?.label?.let { label ->
+                    Text(label, style = MaterialTheme.typography.titleSmall)
+                }
+            }
+        },
+        navigationIcon = {
+            profile?.pictureUrl?.let { picture ->
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                    ProfilePicture(picture)
+                }
+            }
+        },
+    )
 }
 
 @Composable

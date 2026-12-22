@@ -64,52 +64,7 @@ import net.opatry.resume.model.Job
 import net.opatry.resume.model.Profile
 import net.opatry.resume.model.ProfileLink
 import net.opatry.resume.model.Project
-import net.opatry.resume.model.Resume
 import net.opatry.resume.model.SkillGroup
-import net.opatry.resume.presentation.navigation.Route
-
-/** The section list, shown beside or before the sections. Only sections the resume has are listed. */
-@Composable
-fun SectionList(resume: Resume, onSection: (Route) -> Unit) {
-    LazyColumn {
-        resume.profile?.let {
-            item {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.section_profile)) },
-                    modifier = Modifier.clickable { onSection(Route.Profile) },
-                    leadingContent = { Icon(LucideIcons.User, null) },
-                )
-            }
-        }
-        if (resume.jobs.isNotEmpty()) {
-            item {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.section_work)) },
-                    modifier = Modifier.clickable { onSection(Route.Work) },
-                    leadingContent = { Icon(LucideIcons.Briefcase, null) },
-                )
-            }
-        }
-        if (resume.projects.isNotEmpty()) {
-            item {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.section_projects)) },
-                    modifier = Modifier.clickable { onSection(Route.Projects) },
-                    leadingContent = { Icon(LucideIcons.Package, null) },
-                )
-            }
-        }
-        if (resume.skills.isNotEmpty()) {
-            item {
-                ListItem(
-                    headlineContent = { Text(stringResource(R.string.section_skills)) },
-                    modifier = Modifier.clickable { onSection(Route.Skills) },
-                    leadingContent = { Icon(LucideIcons.Wrench, null) },
-                )
-            }
-        }
-    }
-}
 
 @Composable
 fun ProfileSection(profile: Profile, onOpenLink: (String) -> Unit) {
