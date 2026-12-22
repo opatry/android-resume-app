@@ -20,4 +20,5 @@ rootProject.name = "Resume-App"
 
 include(":app")
 include(":design-system")
+include(":diagnostics")
 include(":json-resume")
