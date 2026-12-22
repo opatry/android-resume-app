@@ -39,6 +39,7 @@ local.properties
 # Local captures, scratch files and Node tooling.
 /captures
 /tmp/
+projectFilesBackup/
 node_modules/
 tools/lucide/.cache/
 .externalNativeBuild
