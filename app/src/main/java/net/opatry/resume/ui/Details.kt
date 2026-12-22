@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -184,8 +183,8 @@ private fun Highlight(highlight: String, onOpenLink: (String) -> Unit) {
 
 @Composable
 private fun LinkLabel(label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(label)
-        Icon(LucideIcons.ExternalLink, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
+        Icon(LucideIcons.ExternalLink, contentDescription = null)
     }
 }
