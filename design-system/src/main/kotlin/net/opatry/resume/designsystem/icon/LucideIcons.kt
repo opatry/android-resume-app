@@ -2,7 +2,7 @@
 // Source: lucide-static 0.577.0, https://lucide.dev, ISC License (tools/lucide/LICENSE.txt).
 @file:Suppress("MaxLineLength")
 
-package net.opatry.resume.ui.icon
+package net.opatry.resume.designsystem.icon
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor

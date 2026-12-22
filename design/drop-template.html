@@ -37,7 +37,10 @@ header{display:flex;gap:16px;align-items:center}
 header svg{width:72px;height:72px;flex:none;border-radius:32%}
 .sub{color:var(--soft);font-size:15px;line-height:1.35;margin-top:6px}
 .get{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:12px 16px;margin-top:24px;
-  background:var(--primary);color:#fff;font:600 19px/1.2 var(--title);text-align:center;text-decoration:none}
+  background:var(--primary);color:#fff;font:600 19px/1.2 var(--title);text-align:center;text-decoration:none;
+  box-shadow:3px 4px 0 #35134a;transition:transform 90ms,box-shadow 90ms}
+.get:active{transform:translate(3px,4px);box-shadow:0 0 0 #35134a}
+@media(prefers-reduced-motion:reduce){.get{transition:none}}
 .get svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:20px 0 0;background:var(--card);padding:16px;font-size:15px}
 .meta dt{color:var(--soft)}

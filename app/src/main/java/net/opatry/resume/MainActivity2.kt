@@ -58,7 +58,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import net.opatry.json.resume.model.JsonResume
 import net.opatry.resume.ui.ResumeScreen
-import net.opatry.resume.ui.theme.MyResumeTheme
+import net.opatry.resume.designsystem.theme.MyResumeTheme
 
 class MainActivity2 : AppCompatActivity() {
     @ExperimentalSerializationApi

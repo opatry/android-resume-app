@@ -153,7 +153,7 @@ const drop = "design/drop-template.html";
 const dropIcon = icon({ tie: "var(--tie)", tie_light: "var(--tie-light)" }).trim().replace("<svg ", '<svg aria-hidden="true" ');
 put(drop, readFileSync(join(root, drop), "utf8").replace(/(<!-- icon:.*?-->).*?(<!-- \/icon -->)/s, (_, start, end) => start + dropIcon + end));
 
-const FONTS = "../../app/src/main/res/font";
+const FONTS = "../../design-system/src/main/res/font";
 put("design/icon/feature-graphic.html", `<!DOCTYPE html>
 <html lang="en">
 <meta charset="utf-8">

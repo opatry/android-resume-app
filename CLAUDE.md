@@ -8,6 +8,7 @@ This repository is self-contained: it never assumes any other checkout exists on
 ## Modules
 
 - `:app` — the application: main activity, navigation, Play Store identity (`net.opatry.resume`).
+- `:design-system` — Compose theme, fonts, Lucide icons and shared components (`net.opatry.resume.designsystem`). Every Compose UI module depends on it.
 - `:profile` — profile data.
 - `:work-project` — work projects data.
 - `:profile-ui` and `:work-project-ui` are View/XML based and will be removed: the app goes Compose-first and drops XML layouts. Do not add to them.
@@ -46,6 +47,8 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - The tie colour depends on the build type, orange for release and teal for debug: `brand_colors.xml` (main and debug) for the icon, `BrandTint` in `Color.kt` for Compose.
 - Never edit generated files: launcher drawables, `brand_colors.xml`, `design/icon/`, `.idea/icon*.svg` and the store images come from `tools/brand/generate-brand-assets.mjs --png`; `LucideIcons.kt` comes from `tools/lucide/generate-lucide-icons.mjs`. Changing a tint also means updating `BrandTint`.
 - Icons come from `LucideIcons` only (stroke 1.75), titles use Familjen Grotesk, content uses Atkinson Hyperlegible Next. Fonts are bundled Latin subsets.
+- Buttons: `PaperButton` for the main action (square, hard shadow, pushed flat while pressed), `PaperOutlinedButton` for the secondary one (square, 1.75 dp border). The folded corner is reserved for sheets.
+- The APK drop page is built from `design/drop-template.html`.
 
 ## Facts that bite
 
