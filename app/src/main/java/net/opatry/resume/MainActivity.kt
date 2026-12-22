@@ -22,86 +22,96 @@
 
 package net.opatry.resume
 
+import android.graphics.Color
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
-import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LiveData
-import androidx.preference.PreferenceManager
-import com.bumptech.glide.Glide
-import net.opatry.resume.databinding.MainActivityBinding
-import net.opatry.resume.profile.ProfileViewModel
-import net.opatry.resume.project.ui.ProjectsAdapter
-import net.opatry.resume.project.ui.ProjectsViewModel
-import net.opatry.resume.util.openUrl
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.CurlUserAgent
+import io.ktor.client.request.accept
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsChannel
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import io.ktor.utils.io.jvm.javaio.toInputStream
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromStream
+import net.opatry.json.resume.model.JsonResume
+import net.opatry.resume.ui.ResumeScreen
+import net.opatry.resume.designsystem.theme.MyResumeTheme
 
-fun <T> LiveData<T>.observeWithState(lifecycleOwner: LifecycleOwner, atLeast: Lifecycle.State = Lifecycle.State.INITIALIZED, block: (value: T) -> Unit) {
-    observe(lifecycleOwner) {
-        if (lifecycleOwner.lifecycle.currentState.isAtLeast(atLeast)) {
-            block(it)
-        }
-    }
-}
-
-class MainActivity : AppCompatActivity() {
-
-    private val prefs by lazy {
-        AppsPrefsRepository(PreferenceManager.getDefaultSharedPreferences(application))
-    }
-
-    private val profileViewModel by viewModels<ProfileViewModel> { ProfileViewModel.Factory }
-
-    private val projectsViewModel by viewModels<ProjectsViewModel> { ProjectsViewModel.Factory }
-
-    // FIXME should be in a dedicated fragment
-    private val projectsAdapter = ProjectsAdapter()
-
-    private lateinit var viewBinding: MainActivityBinding
-
+class MainActivity : ComponentActivity() {
+    @ExperimentalSerializationApi
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen().exitOnceTieLanded()
         super.onCreate(savedInstanceState)
 
-        viewBinding = MainActivityBinding.inflate(layoutInflater)
-        setContentView(viewBinding.root)
+        // The theme is light only, so the bar icons stay dark even when the system is in dark mode.
+        val barStyle = SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
 
-        prefs.nightMode.observeWithState(this, Lifecycle.State.RESUMED) {
-            recreate()
+        setContent {
+            var resume by remember { mutableStateOf<JsonResume?>(null) }
+            val httpClient = HttpClient(CIO) {
+                CurlUserAgent()
+            }
+
+            LaunchedEffect(Unit) {
+                val githubUser = getString(R.string.json_resume_github_user)
+                val resumeGistId = getString(R.string.json_resume_github_gist_id)
+                val resumeFile = getString(R.string.json_resume_github_resume_file)
+                val gistUrl = "https://gist.githubusercontent.com/${githubUser}/${resumeGistId}/raw/${resumeFile}"
+
+                resume = runBlocking {
+                    val response = httpClient.get(gistUrl) {
+                        // Gist return text/plain content type, can't guess mime type from requested file
+                        contentType(ContentType.Text.Plain)
+                        accept(ContentType.Application.Json)
+                    }
+
+                    if (response.status.isSuccess()) {
+//                        val json = Json { ignoreUnknownKeys = true }
+                        return@runBlocking Json.decodeFromStream<JsonResume>(response.bodyAsChannel().toInputStream())
+                    } else {
+                        throw ClientRequestException(response, response.bodyAsText())
+                    }
+                }
+            }
+
+            MyResumeTheme {
+                Surface {
+                    Crossfade(resume, label = "resume_loading") { state ->
+                        when (state) {
+                            null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                CircularProgressIndicator()
+                            }
+
+                            else -> ResumeScreen(state)
+                        }
+                    }
+                }
+            }
         }
-
-        profileViewModel.profile.observe(this) { profile ->
-            viewBinding.mainName.text = profile.displayName
-            Glide.with(this)
-                .load(profile.imageUrl)
-                .placeholder(R.mipmap.ic_launcher)
-                .circleCrop()
-                .into(viewBinding.mainAvatar)
-        }
-
-        viewBinding.projectsList.adapter = projectsAdapter
-        projectsViewModel.projects.observe(this) { projects ->
-            projectsAdapter.submitList(projects)
-        }
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
-        menuInflater.inflate(R.menu.main_menu, menu)
-        return super.onCreateOptionsMenu(menu)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
-        R.id.main_menu_daynight -> {
-            prefs.toggleNightMode()
-            true
-        }
-
-        R.id.main_menu_privacy_policy -> {
-            openUrl(R.string.privacy_policy_url)
-            true
-        }
-
-        else -> super.onOptionsItemSelected(item)
     }
 }
