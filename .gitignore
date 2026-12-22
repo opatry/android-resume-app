@@ -33,3 +33,7 @@ _ci/*.keystore
 _ci/secret/api-*.json
 bundletool-*.jar
 _ci/api-9064832520773894557-417132-bdc7875bde18.json
+
+# Agent worktrees and local settings
+.claude/worktrees/
+.claude/settings.local.json
