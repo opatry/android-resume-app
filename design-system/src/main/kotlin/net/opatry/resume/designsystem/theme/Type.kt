@@ -20,14 +20,14 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.resume.ui.theme
+package net.opatry.resume.designsystem.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import net.opatry.resume.R
+import net.opatry.resume.designsystem.R
 
 private val titleFontFamily = FontFamily(
     Font(R.font.familjen_grotesk_semi_bold, FontWeight.SemiBold),

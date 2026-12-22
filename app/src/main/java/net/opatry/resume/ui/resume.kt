@@ -54,7 +54,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.AnimatedPane
@@ -84,7 +83,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.opatry.json.resume.model.JsonResume
 import net.opatry.resume.R
-import net.opatry.resume.ui.icon.LucideIcons
+import net.opatry.resume.designsystem.component.PaperButton
+import net.opatry.resume.designsystem.component.PaperOutlinedButton
+import net.opatry.resume.designsystem.icon.LucideIcons
 import java.text.SimpleDateFormat
 import java.util.Locale
 import net.opatry.resume.project.ui.R as ProjectUiR
@@ -480,7 +481,7 @@ fun RoleDetail(role: JsonResume.Work) {
         }
 
         role.website?.let { website ->
-            TextButton(onClick = { uriHandler.openUri(website) }, Modifier.align(Alignment.CenterHorizontally)) {
+            PaperOutlinedButton(onClick = { uriHandler.openUri(website) }, Modifier.align(Alignment.CenterHorizontally)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -625,7 +626,7 @@ fun ProjectDetail(project: JsonResume.Project) {
         }
 
         project.url?.let { projectUrl ->
-            TextButton(onClick = { uriHandler.openUri(projectUrl) }, Modifier.align(Alignment.CenterHorizontally)) {
+            PaperButton(onClick = { uriHandler.openUri(projectUrl) }, Modifier.align(Alignment.CenterHorizontally)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)

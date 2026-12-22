@@ -20,11 +20,11 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.resume.ui.theme
+package net.opatry.resume.designsystem.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import net.opatry.resume.BuildConfig
+import net.opatry.resume.designsystem.BuildConfig
 
 /** Light only: the interface is a sheet of paper on a desk. */
 @Composable

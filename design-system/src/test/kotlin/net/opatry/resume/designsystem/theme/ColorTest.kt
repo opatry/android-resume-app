@@ -20,7 +20,7 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.resume.ui.theme
+package net.opatry.resume.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance

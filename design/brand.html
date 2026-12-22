@@ -4,11 +4,11 @@
 <meta name="claude:search" content="Brand reference for the My Resume Android app: the patchwork tie launcher icon in orange for release and teal for debug, adaptive icon layers, colours and Material 3 roles, Familjen Grotesk and Atkinson Hyperlegible Next, Lucide icons, store assets and usage rules. A style guide or brand guideline; click a colour to copy it.">
 <meta name="viewport" content="width=device-width">
 <style>
-@font-face{font-family:Familjen;font-weight:600;src:url(../app/src/main/res/font/familjen_grotesk_semi_bold.ttf)}
-@font-face{font-family:Familjen;font-weight:700;src:url(../app/src/main/res/font/familjen_grotesk_bold.ttf)}
-@font-face{font-family:Atkinson;font-weight:400;src:url(../app/src/main/res/font/atkinson_hyperlegible_next_regular.ttf)}
-@font-face{font-family:Atkinson;font-weight:600;src:url(../app/src/main/res/font/atkinson_hyperlegible_next_semi_bold.ttf)}
-@font-face{font-family:Atkinson;font-weight:700;src:url(../app/src/main/res/font/atkinson_hyperlegible_next_bold.ttf)}
+@font-face{font-family:Familjen;font-weight:600;src:url(../design-system/src/main/res/font/familjen_grotesk_semi_bold.ttf)}
+@font-face{font-family:Familjen;font-weight:700;src:url(../design-system/src/main/res/font/familjen_grotesk_bold.ttf)}
+@font-face{font-family:Atkinson;font-weight:400;src:url(../design-system/src/main/res/font/atkinson_hyperlegible_next_regular.ttf)}
+@font-face{font-family:Atkinson;font-weight:600;src:url(../design-system/src/main/res/font/atkinson_hyperlegible_next_semi_bold.ttf)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../design-system/src/main/res/font/atkinson_hyperlegible_next_bold.ttf)}
 :root{color-scheme:light;--ink:#25113d;--soft:#523d6b;--desk:#c9b0e6;--suit:#35134a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--desk);color:var(--ink);font:17px/1.55 Atkinson,system-ui,sans-serif;overflow-x:clip}
@@ -34,11 +34,8 @@ dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px 24p
 .end{background:var(--suit);color:#fff}
 .opts{display:grid;gap:36px 28px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.opts h3{margin-top:16px}.opts p{margin-top:6px}
 .desk{background:#f7effd;padding:28px 20px;display:flex;flex-wrap:wrap;gap:16px}
-.b{min-height:52px;padding:0 22px;background:#b42902;color:#fff;font:600 17px/1.2 Atkinson,sans-serif;position:relative}.b.o{background:#fff;color:#b42902;box-shadow:inset 0 0 0 1.75px}.b:active{background:#8a1c00}.b.o:active{background:#ffdad2}
-.sq .b:not(.o){box-shadow:3px 4px 0 #35134a}.sq .b:not(.o):active{background:#b42902;box-shadow:0 0 0 #35134a;transform:translate(3px,4px)}
-.fold .b:not(.o){clip-path:polygon(0 0,calc(100% - 15px) 0,100% 15px,100% 100%,0 100%)}.fold .b:not(.o)::after{content:"";position:absolute;top:0;right:0;border:7.5px solid;border-color:transparent transparent #ffb4a2 #ffb4a2}
-.cut .b{clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}.cut .o{background:linear-gradient(135deg,#b42902 9px,#fff 9px calc(100% - 9px),#b42902 calc(100% - 9px))}
-.rnd .b{border-radius:8px}.pill .b{border-radius:99px}
+.b{min-height:52px;padding:0 22px;background:var(--t,#b42902);color:#fff;font:600 17px/1.2 Atkinson,sans-serif;position:relative}.b.o{background:none;color:var(--t,#b42902);box-shadow:inset 0 0 0 1.75px}.b.o:active{background:var(--p,#ffdad2)}.teal{--t:#006a61;--p:#84f6e6}
+.sq .b:not(.o){box-shadow:3px 4px 0 #35134a;transition:transform 90ms,box-shadow 90ms}.sq .b:not(.o):active{box-shadow:0 0 0 #35134a;transform:translate(3px,4px)}
 @media(max-width:640px){header{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:12px}}
 </style></head><body>
 <header><div><h1>My Resume</h1><p>The suit, reduced to its tie and pieced together from cut paper: professional, without the stiff collar.</p></div>
@@ -62,8 +59,11 @@ dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px 24p
 <div><figure><img src="../fastlane/metadata/android/en-US/images/icon.png" alt="Store icon" style="width:180px"><figcaption>Store icon, 512 × 512 px, full square. Google Play rounds the corners.</figcaption></figure></div></div>
 <div class="ide"><figure><img src="../.idea/icon.svg" alt=""><figcaption>IDE, light theme</figcaption></figure><figure><img src="../.idea/icon_dark.svg" alt=""><figcaption>IDE, dark theme</figcaption></figure></div>
 <p>The page that serves a test build to a phone is <code>design/drop-template.html</code>. It takes the teal or orange tie from the build type.</p></section>
-<section class="white" id="buttons"><h2>Buttons, to decide</h2><p>Press them: the look has to work in motion too. Each option shows the main action, then the secondary one.</p><div class="opts" id="opts"></div></section>
-<section class="end"><h2>Where things live</h2><dl><dt>Icon geometry and colours</dt><dd><code>tools/brand/generate-brand-assets.mjs</code></dd><dt>Tie colour per build</dt><dd><code>app/src/{main,debug}/res/values/brand_colors.xml</code>, generated</dd><dt>Compose theme</dt><dd><code>app/src/main/java/net/opatry/resume/ui/theme</code></dd><dt>Compose icons</dt><dd><code>LucideIcons.kt</code>, generated</dd><dt>SVG sources</dt><dd><code>design/icon</code>, generated</dd><dt>Store images</dt><dd><code>fastlane/metadata/android/en-US/images</code>, generated</dd><dt>APK drop page</dt><dd><code>design/drop-template.html</code></dd><dt>Font licences</dt><dd><code>design/fonts</code>, SIL Open Font License</dd></dl></section>
+<section class="white" id="buttons"><h2>Buttons</h2><p>A button is a strip of cut paper, with square corners and a hard shadow. The folded corner is kept for sheets.</p><div class="opts">
+<div><div class="desk sq"><button class="b">Learn more</button></div><h3>Main action</h3><p><code>PaperButton</code>. Filled with the tint, above a 3 × 4 dp suit purple shadow. Pressing pushes it flat onto the shadow.</p></div>
+<div><div class="desk sq"><button class="b o">Contact</button></div><h3>Secondary action</h3><p><code>PaperOutlinedButton</code>. Transparent, no shadow, with a 1.75 dp border in the tint, as thick as the icons.</p></div>
+<div><div class="desk sq teal"><button class="b">Learn more</button><button class="b o">Contact</button></div><h3>Debug build</h3><p>Same shapes, teal tint.</p></div></div></section>
+<section class="end"><h2>Where things live</h2><dl><dt>Compose module</dt><dd><code>:design-system</code></dd><dt>Icon geometry and colours</dt><dd><code>tools/brand/generate-brand-assets.mjs</code></dd><dt>Tie colour per build</dt><dd><code>app/src/{main,debug}/res/values/brand_colors.xml</code>, generated</dd><dt>Compose theme</dt><dd><code>design-system/src/main/kotlin/net/opatry/resume/designsystem/theme</code></dd><dt>Compose icons</dt><dd><code>LucideIcons.kt</code>, generated</dd><dt>SVG sources</dt><dd><code>design/icon</code>, generated</dd><dt>Store images</dt><dd><code>fastlane/metadata/android/en-US/images</code>, generated</dd><dt>APK drop page</dt><dd><code>design/drop-template.html</code></dd><dt>Font licences</dt><dd><code>design/fonts</code>, SIL Open Font License</dd></dl></section>
 <script>{
 const $=i=>document.getElementById(i);
 const B=[['Orange tie','#F0532D'],['Teal tie','#0B9A8D'],['Violet','#A673D8'],['Desk','#C9B0E6'],['Paper','#FFFFFF'],['Suit','#35134A',1],['Ground light','#52216F',1],['Ground dark','#100219',1]];
@@ -75,6 +75,4 @@ const I=[["Briefcase", ["M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16", "M4 6h16a2
 const g=(p,w,s)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" stroke-width="${w}" aria-hidden="true">${p.map(d=>`<path d="${d}"/>`).join('')}</svg>`;
 $('icons').innerHTML=I.map(([n,p])=>`<div>${g(p,1.75,36)}${n}</div>`).join('');
 $('weights').innerHTML=[1.5,1.75,2].map(w=>`<p style="${w==1.75?'font-weight:700':''}">${g(I[0][1],w,24)}${g(I[8][1],w,24)}${g(I[9][1],w,24)} ${w}</p>`).join('');
-const O=[['sq','Squared paper, suggested','A strip of cut paper with a hard shadow. Pressing pushes it flat on the desk. The secondary has a 1.75 border, like the icons.'],['fold','Folded corner','The most distinctive, but it repeats on every button and competes with the folded bottom sheet.'],['cut','Cut corner','Echoes the angles of the tie. Reads more as a tag or a game than as a resume.'],['rnd','Slightly rounded, 8 dp','Safe and familiar. Softer than anything else in the branding.'],['pill','Pill','The Material default. Says Android, not My Resume.']];
-$('opts').innerHTML=O.map(([k,n,c])=>`<div><div class="desk ${k}"><button class="b"><span>See my work</span></button><button class="b o"><span>Contact</span></button></div><h3>${n}</h3><p>${c}</p></div>`).join('');
 }</script></body></html>

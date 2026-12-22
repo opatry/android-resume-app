@@ -101,9 +101,9 @@ dependencies {
     implementation(libs.glide.lib)
     ksp(libs.glide.ksp)
 
+    implementation(projects.designSystem)
     implementation(projects.workProjectUi)
     implementation(projects.profileUi)
-
 
     implementation(projects.jsonResume)
     implementation(platform(libs.ktor.bom))
