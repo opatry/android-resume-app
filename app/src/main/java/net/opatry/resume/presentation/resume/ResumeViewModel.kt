@@ -41,10 +41,13 @@ class ResumeViewModel(
 
     /** Loads the resume when nothing is loaded yet or the last attempt failed. Calls in any other state do nothing. */
     fun loadResume() {
-        val current = _uiState.value
-        if (current !is ResumeUiState.Idle && current !is ResumeUiState.Error) return
+        val pending = when (val current = _uiState.value) {
+            ResumeUiState.Idle -> ResumeUiState.Loading
+            is ResumeUiState.Error -> if (current.isRetrying) return else current.copy(isRetrying = true)
+            ResumeUiState.Loading, ResumeUiState.Empty, is ResumeUiState.Ready -> return
+        }
 
-        _uiState.update { ResumeUiState.Loading }
+        _uiState.update { pending }
         viewModelScope.launch {
             val next = when (val load = repository.loadResume()) {
                 is ResumeLoad.Loaded -> if (load.resume.isEmpty) {

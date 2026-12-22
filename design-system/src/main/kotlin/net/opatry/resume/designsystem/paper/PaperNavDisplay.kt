@@ -78,6 +78,14 @@ private val PileEdges = listOf(
     SheetPose(x = 0.009f, rotation = 1.44f, height = 1.5.dp),
 )
 
+/** The blank edges of the pile, for a screen that is not in a [PaperNavDisplay] yet and must not jump when it is. */
+@Composable
+fun PaperPile(sheetPadding: PaddingValues, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize()) {
+        PileEdges.forEach { BlankSheet(Modifier.fillMaxSize().padding(sheetPadding), pose = it) }
+    }
+}
+
 /** How much another sheet covers the current one, from 0 to 1. Read it while drawing or placing. */
 val LocalSheetCover = compositionLocalOf<() -> Float> { { 0f } }
 
@@ -201,7 +209,7 @@ fun <T : Any> PaperNavDisplay(
     }
 
     Box(modifier) {
-        PileEdges.forEach { BlankSheet(Modifier.fillMaxSize().padding(sectionPadding), pose = it) }
+        PaperPile(sectionPadding)
         Box(Modifier.fillMaxSize().padding(sectionPadding), content = pile)
         NavDisplay(
             backStack = backStack,

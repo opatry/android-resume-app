@@ -48,6 +48,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.designsystem.theme.ButtonTextStyle
@@ -72,19 +74,23 @@ private val PaperRipple = RippleConfiguration(
     ),
 )
 
-/** Main action: a strip of paper above its hard shadow, pushed flat onto it while pressed. */
+/**
+ * Main action: a strip of paper above its hard shadow, pushed flat onto it while pressed.
+ * While [isBusy] it stays pushed down and ignores taps, in full colour: it is working, not disabled.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PaperButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    isBusy: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val press by animateFloatAsState(
-        targetValue = if (isPressed) 1f else 0f,
+        targetValue = if (isPressed || isBusy) 1f else 0f,
         animationSpec = tween(Motion.PRESS_MS),
         label = "paper_button_press",
     )
@@ -92,8 +98,9 @@ fun PaperButton(
 
     CompositionLocalProvider(LocalRippleConfiguration provides PaperRipple) {
         Button(
-            onClick = onClick,
+            onClick = { if (!isBusy) onClick() },
             modifier = modifier
+                .semantics { if (isBusy) disabled() }
                 .padding(end = ShadowX, bottom = ShadowY)
                 .drawBehind {
                     if (enabled) {

@@ -149,9 +149,57 @@ class ResumeViewModelTest {
         assertEquals("Ada Lovelace", (viewModel.uiState.value as ResumeUiState.Ready).resume.profile?.name)
     }
 
-    /** Ktor answers on its own dispatcher, so the test waits for the load to leave Loading instead of advancing a clock. */
-    private suspend fun awaitOutcome(viewModel: ResumeViewModel): ResumeUiState =
-        viewModel.uiState.first { it !is ResumeUiState.Loading }
+    @Test
+    fun `given the last load failed, when the user retries, then the error stays on screen and says it is retrying`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering("down", HttpStatusCode.ServiceUnavailable)
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+
+        // When
+        viewModel.loadResume()
+
+        // Then
+        assertEquals(ResumeUiState.Error(ResumeFailure.Server(503), isRetrying = true), viewModel.uiState.value)
+
+        awaitOutcome(viewModel)
+        assertEquals(ResumeUiState.Error(ResumeFailure.Server(503), isRetrying = false), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `given a retry is running, when the user taps retry again, then the source is not asked a third time`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        var requests = 0
+        val viewModel = ResumeViewModel(
+            ResumeRepository(
+                clientWith {
+                    // Trip wire: a third request answers a resume, which would replace the error.
+                    if (++requests > 2) {
+                        respond(RESUME_JSON, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
+                    } else {
+                        throw UnknownHostException("gist.githubusercontent.com")
+                    }
+                },
+                RecordingAppLogger(),
+            ),
+        )
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+        viewModel.loadResume()
+
+        // When
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+        mainDispatcher.dispatcher.scheduler.advanceUntilIdle()
+
+        // Then
+        assertEquals(ResumeUiState.Error(ResumeFailure.Network), viewModel.uiState.value)
+    }
+
+    /** Ktor answers on its own dispatcher, so the test waits for the load to end instead of advancing a clock. */
+    private suspend fun awaitOutcome(viewModel: ResumeViewModel): ResumeUiState = viewModel.uiState.first {
+        it !is ResumeUiState.Loading && !(it is ResumeUiState.Error && it.isRetrying)
+    }
 
     private fun viewModelAnswering(
         body: String,

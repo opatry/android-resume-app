@@ -28,6 +28,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,6 +60,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -80,7 +82,7 @@ import net.opatry.resume.designsystem.theme.Motion
 import net.opatry.resume.designsystem.theme.PaperShadow
 import net.opatry.resume.model.Profile
 
-private val PhotoGap = 16.dp
+internal val PhotoGap = 16.dp
 
 /** Where the paperclip crosses the top edge of the sheet: the middle of the photo. It leans right, clear of the face. */
 private val ClipCrossing = 78.dp
@@ -92,7 +94,12 @@ private val ClipBend = 13.dp
 private val ClipLoop = 48.dp
 
 @Composable
-fun ProfileSection(profile: Profile, listState: LazyListState, onOpenLink: (String) -> Unit) {
+internal fun ProfileSection(
+    profile: Profile,
+    listState: LazyListState,
+    reveal: ProfileReveal,
+    onOpenLink: (String) -> Unit,
+) {
     var isContactOpen by rememberSaveable { mutableStateOf(false) }
     val hasContacts = profile.websiteUrl != null || profile.links.isNotEmpty()
     val name = profile.name ?: stringResource(R.string.app_name)
@@ -101,13 +108,15 @@ fun ProfileSection(profile: Profile, listState: LazyListState, onOpenLink: (Stri
         SectionContent(
             title = name,
             listState = listState,
-            header = { ProfileHeader(profile, name) },
+            header = { ProfileHeader(profile, name, reveal) },
         ) {
             profile.summary?.let { summary ->
                 item {
                     Text(
                         summary,
-                        Modifier.padding(horizontal = SheetMargin, vertical = 12.dp),
+                        Modifier
+                            .graphicsLayer { alpha = reveal.item(ProfileItem.Description) }
+                            .padding(horizontal = SheetMargin, vertical = 12.dp),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                 }
@@ -116,6 +125,7 @@ fun ProfileSection(profile: Profile, listState: LazyListState, onOpenLink: (Stri
                 item {
                     Box(
                         Modifier
+                            .graphicsLayer { alpha = reveal.item(ProfileItem.Button) }
                             .fillMaxWidth()
                             .padding(horizontal = SheetMargin, vertical = 12.dp),
                         contentAlignment = Alignment.Center,
@@ -127,7 +137,7 @@ fun ProfileSection(profile: Profile, listState: LazyListState, onOpenLink: (Stri
                 }
             }
         }
-        if (profile.pictureUrl != null) ClipBend(listState)
+        if (profile.pictureUrl != null) ClipBend(listState, Modifier.fadeWithOverhang(reveal::picture))
     }
 
     if (isContactOpen) {
@@ -136,38 +146,36 @@ fun ProfileSection(profile: Profile, listState: LazyListState, onOpenLink: (Stri
 }
 
 @Composable
-private fun ProfileHeader(profile: Profile, name: String) {
+private fun ProfileHeader(profile: Profile, name: String, reveal: ProfileReveal) {
     Box {
         val pictureUrl = profile.pictureUrl
         val top = if (pictureUrl == null) 26.dp else 12.dp
         Column(Modifier.padding(start = SheetMargin, top = top, end = SheetMargin)) {
             if (pictureUrl == null) {
-                ProfileName(name)
+                ProfileName(name, reveal)
             } else {
-                PhotoAndName(pictureUrl, name)
+                PhotoAndName(pictureUrl, name, reveal)
             }
             profile.label?.let { label ->
                 Text(
                     label,
-                    Modifier.padding(top = if (pictureUrl == null) 4.dp else 18.dp),
+                    Modifier
+                        .graphicsLayer { alpha = reveal.item(ProfileItem.JobTitle) }
+                        .padding(top = if (pictureUrl == null) 4.dp else 18.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.titleLarge,
                 )
             }
         }
         if (pictureUrl != null) {
-            // The part of the paperclip in front of the sheet: it scrolls with the photo.
-            val ink = MaterialTheme.colorScheme.onSurface
-            Canvas(Modifier.offset(x = ClipCrossing - ClipReach).size(ClipReach * 2, ClipLoop)) {
-                clipRect { drawClip(clipLoop(), ink, edge = 0f) }
-            }
+            ClipLoop(Modifier.fadeWithOverhang(reveal::picture))
         }
     }
 }
 
 /** The name stands beside the photo, or below it when its longest word does not fit there, as with a large font. */
 @Composable
-private fun PhotoAndName(pictureUrl: String, name: String) {
+private fun PhotoAndName(pictureUrl: String, name: String, reveal: ProfileReveal) {
     val style = MaterialTheme.typography.headlineLarge
     val textMeasurer = rememberTextMeasurer()
     val longestWord = remember(name, style, textMeasurer) {
@@ -175,7 +183,14 @@ private fun PhotoAndName(pictureUrl: String, name: String) {
     }
 
     BoxWithConstraints {
-        val photo = @Composable { ProfilePhoto(pictureUrl, Modifier.padding(start = 6.dp)) }
+        val photo = @Composable { 
+            ProfilePhoto(
+                pictureUrl,
+                Modifier
+                    .fadeWithOverhang(reveal::picture)
+                    .padding(start = 6.dp),
+            )
+        }
         val besidePhoto = maxWidth - 6.dp - PhotoSize.width - PhotoGap
         if (longestWord <= with(LocalDensity.current) { besidePhoto.toPx() }) {
             // Not aligned to the top: the top right corner of the sheet has to stay blank.
@@ -184,20 +199,26 @@ private fun PhotoAndName(pictureUrl: String, name: String) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 photo()
-                ProfileName(name)
+                ProfileName(name, reveal)
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(PhotoGap)) {
                 photo()
-                ProfileName(name)
+                ProfileName(name, reveal)
             }
         }
     }
 }
 
 @Composable
-private fun ProfileName(name: String) {
-    Text(name, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
+private fun ProfileName(name: String, reveal: ProfileReveal) {
+    Text(
+        name,
+        Modifier
+            .graphicsLayer { alpha = reveal.item(ProfileItem.Name) }
+            .semantics { heading() },
+        style = MaterialTheme.typography.headlineLarge,
+    )
 }
 
 private val PhotoBorder = 6.dp
@@ -205,7 +226,7 @@ private val PhotoSize = DpSize(76.dp + PhotoBorder * 2, 88.dp + PhotoBorder * 2)
 
 /** A print with a white border, held to the top edge of the sheet by a paperclip. */
 @Composable
-private fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
+internal fun PhotoPrint(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
     Box(
         modifier
             .rotate(-2f)
@@ -214,7 +235,13 @@ private fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
             .size(PhotoSize)
             .padding(PhotoBorder),
-    ) {
+        content = content,
+    )
+}
+
+@Composable
+private fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
+    PhotoPrint(modifier) {
         PhotoPlaceholder(Modifier.fillMaxSize())
         AsyncImage(
             model = ImageRequest.Builder(LocalPlatformContext.current)
@@ -229,14 +256,23 @@ private fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
     }
 }
 
+/** The part of the paperclip in front of the sheet: it scrolls with the photo. */
+@Composable
+internal fun ClipLoop(modifier: Modifier = Modifier) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    Canvas(modifier.offset(x = ClipCrossing - ClipReach).size(ClipReach * 2, ClipLoop)) {
+        clipRect { drawClip(clipLoop(), ink, edge = 0f) }
+    }
+}
+
 /**
  * The part of the paperclip above the top edge of the sheet: one leg goes down in front of it, the other one behind.
  * It slips behind the sheet when the photo scrolls away.
  */
 @Composable
-internal fun ClipBend(listState: LazyListState, isVisible: () -> Boolean = { true }) {
+internal fun ClipBend(listState: LazyListState, modifier: Modifier = Modifier, isVisible: () -> Boolean = { true }) {
     val ink = MaterialTheme.colorScheme.onSurface
-    Canvas(Modifier.offset(x = ClipCrossing - ClipReach, y = -ClipBend).size(ClipReach * 2, ClipBend)) {
+    Canvas(modifier.offset(x = ClipCrossing - ClipReach, y = -ClipBend).size(ClipReach * 2, ClipBend)) {
         if (!isVisible()) return@Canvas
         val hidden = size.height + 2.dp.toPx()
         val scrolled = when (listState.firstVisibleItemIndex) {
