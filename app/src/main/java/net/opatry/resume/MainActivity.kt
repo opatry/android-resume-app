@@ -42,9 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.ClientRequestException
-import io.ktor.client.plugins.CurlUserAgent
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsChannel
@@ -58,18 +56,20 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import net.opatry.json.resume.model.JsonResume
-import net.opatry.resume.diagnostics.buildAppLogger
+import net.opatry.resume.diagnostics.AppLogger
 import net.opatry.resume.ui.ResumeScreen
 import net.opatry.resume.designsystem.theme.MyResumeTheme
+import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
+    private val appLogger: AppLogger by inject()
+    private val httpClient: HttpClient by inject()
+
     @ExperimentalSerializationApi
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().exitOnceTieLanded()
         super.onCreate(savedInstanceState)
 
-        // Hand-wired until a DI container lands: debug logs to Logcat, release reports to Crashlytics.
-        val appLogger = buildAppLogger()
         appLogger.event("app_started")
 
         // The theme is light only, so the bar icons stay dark even when the system is in dark mode.
@@ -78,9 +78,6 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             var resume by remember { mutableStateOf<JsonResume?>(null) }
-            val httpClient = HttpClient(CIO) {
-                CurlUserAgent()
-            }
 
             LaunchedEffect(Unit) {
                 val githubUser = getString(R.string.json_resume_github_user)
