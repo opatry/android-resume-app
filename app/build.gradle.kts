@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.serialization)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.koin.compiler.plugin)
 }
 
 // Play Store needs versionCode to climb on every upload. The publish workflow computes it from its run
@@ -99,6 +100,10 @@ dependencies {
     implementation(projects.jsonResume)
     implementation(platform(libs.ktor.bom))
     implementation(libs.bundles.ktor.client)
+
+    implementation(platform(libs.koin.bom))
+    implementation(libs.koin.core)
+    implementation(libs.koin.android)
 
     // release only: debug builds log to Logcat and never send reports
     releaseImplementation(platform(libs.firebase.bom))

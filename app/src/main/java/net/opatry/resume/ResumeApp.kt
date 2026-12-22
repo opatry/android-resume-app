@@ -25,6 +25,9 @@ package net.opatry.resume
 import android.app.Application
 import android.os.Build
 import android.os.StrictMode
+import net.opatry.resume.di.appModule
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.startKoin
 
 class ResumeApp : Application() {
 
@@ -34,6 +37,11 @@ class ResumeApp : Application() {
         }
 
         super.onCreate()
+
+        startKoin {
+            androidContext(this@ResumeApp)
+            modules(appModule)
+        }
     }
 
     private fun configureStrictMode() {
