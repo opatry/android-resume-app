@@ -6,6 +6,8 @@
 *.cpp   diff=cpp
 *.h     diff=cpp
 *.java  diff=java
+*.kt    text   diff=kotlin
+*.kts   text   diff=kotlin
 *.sh    text   eol=lf
 
 # Documents
@@ -61,6 +63,7 @@
 *.jpeg  binary diff=exif
 *.jpg   binary diff=exif
 *.png   binary diff=exif
+*.webp  binary
 *.psd   binary diff=exif
 *.svg   text
 *.tif   binary diff=exif
