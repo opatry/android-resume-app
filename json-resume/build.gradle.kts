@@ -27,5 +27,6 @@ plugins {
 
 dependencies {
     implementation(libs.kotlinx.datetime)
+    implementation(platform(libs.ktor.bom))
     implementation(libs.bundles.ktor.client)
 }

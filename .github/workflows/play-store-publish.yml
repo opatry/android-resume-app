@@ -14,7 +14,7 @@ on:
           - beta
           - production
       upload_binary:
-        description: "Upload APK"
+        description: "Upload App Bundle (AAB)"
         required: true
         type: boolean
         default: true
@@ -23,16 +23,30 @@ on:
         required: true
         type: boolean
         default: false
+      in_app_update_level:
+        description: "In-app update level"
+        required: true
+        type: choice
+        default: none
+        options:
+          - none
+          - feature
+          - bugfix
+          - hotfix
+      tag_repository:
+        description: "Tag the repository"
+        required: true
+        type: boolean
+        default: false
 
 jobs:
-   build:
-
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     - uses: ./.github/actions/setup-jdk-gradle
 
     - name: 🔓 Decrypt secrets
@@ -40,26 +54,63 @@ jobs:
         PLAYSTORE_SECRET_PASSPHRASE: ${{ secrets.PLAYSTORE_SECRET_PASSPHRASE }}
       run: ./_ci/decrypt_secrets.sh
 
+    - name: 🔢 Compute version code
+      id: version
+      env:
+        # Play rejects any code not above the last published one (9): the run number alone must stay above it.
+        VERSION_CODE_BASE: 9
+      run: |
+        version_code=$(( VERSION_CODE_BASE + GITHUB_RUN_NUMBER ))
+        echo "code=${version_code}" >> "$GITHUB_OUTPUT"
+
+        echo "versionCode = ${VERSION_CODE_BASE} (base) + ${GITHUB_RUN_NUMBER} (run number) = ${version_code}"
+        echo "::notice title=Version code::${version_code}"
+        echo "### 🔢 Version code: \`${version_code}\`" >> "$GITHUB_STEP_SUMMARY"
+
     - name: 🔨 Build Android App
       env:
-        PLAYSTORE_SECRET_PASSPHRASE: ${{ secrets.PLAYSTORE_SECRET_PASSPHRASE }}
         KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
-        CI_BUILD_NUMBER: ${{ github.run_number }}
+        VERSION_CODE: ${{ steps.version.outputs.code }}
       run: |
-            ./gradlew --no-daemon --parallel :app:assembleRelease \
-              -Pci=true \
-              -Pplaystore.keystore.file="${PWD}/_ci/resume.keystore" \
-              -Pplaystore.keystore.password="${KEYSTORE_PASSWORD}" \
-              -Pplaystore.keystore.key_password="${KEYSTORE_KEY_PASSWORD}"
+        ./gradlew --no-daemon --parallel --console=plain :app:bundleRelease \
+          -Pci=true \
+          -Pci.version.code="${VERSION_CODE}" \
+          -Pplaystore.keystore.file="${PWD}/_ci/resume.keystore" \
+          -Pplaystore.keystore.password="${KEYSTORE_PASSWORD}" \
+          -Pplaystore.keystore.key_password="${KEYSTORE_KEY_PASSWORD}"
+
+    - name: 📦 Upload AAB artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: release-aab
+        path: app/build/outputs/bundle/release/app-release.aab
+        if-no-files-found: error
 
     # allows Bundler gem installation (used for fastlane gem)
-    - name: 💎 Setup Ruby 3.2
+    - name: 💎 Setup Ruby 4.0
       uses: ruby/setup-ruby@v1
       with:
-        ruby-version: 3.2
+        ruby-version: 4.0
+        working-directory: fastlane
         bundler-cache: true
 
     - name: 🚀 Play Store publish
       run: |
-            ./_ci/playstore.sh "${{ inputs.track }}" ${{ inputs.upload_binary }} ${{ inputs.upload_assets }}
+        sudo apt -y install libxml2-utils
+        ./_ci/playstore.sh "${{ inputs.track }}" ${{ inputs.upload_binary }} ${{ inputs.upload_assets }} "${{ inputs.in_app_update_level }}"
+
+    - name: 📌 Tag Release
+      if: ${{ inputs.tag_repository }}
+      run: |
+        sudo snap install yq
+        version_name=$(yq -p toml '.versions.app' gradle/libs.versions.toml)
+        tag="v${version_name}"
+        if git ls-remote --exit-code --tags origin "refs/tags/${tag}" >/dev/null 2>&1; then
+          echo "Tag '${tag}' already exists; skipping."
+          exit 0
+        fi
+        git config user.name 'github-actions[bot]'
+        git config user.email 'github-actions[bot]@users.noreply.github.com'
+        git tag -a "${tag}" -m "🚀 Published ${version_name} (versionCode ${{ steps.version.outputs.code }})"
+        git push origin "refs/tags/${tag}"
