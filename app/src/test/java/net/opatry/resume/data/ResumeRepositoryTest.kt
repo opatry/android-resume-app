@@ -34,6 +34,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.nio.channels.UnresolvedAddressException
 import java.text.ParseException
 
 class ResumeRepositoryTest {
@@ -85,6 +86,18 @@ class ResumeRepositoryTest {
         // Then
         assertEquals(ResumeLoad.Failed(ResumeFailure.Network), load)
         assertEquals("resume.fetch", logger.nonFatals.single().second)
+    }
+
+    @Test
+    fun `given the device is offline, when the address cannot be resolved, then the load fails as a network failure`() = runTest {
+        // Given
+        val repository = ResumeRepository(clientFailingWith(UnresolvedAddressException()), RecordingAppLogger())
+
+        // When
+        val load = repository.loadResume()
+
+        // Then
+        assertEquals(ResumeLoad.Failed(ResumeFailure.Network), load)
     }
 
     @Test
