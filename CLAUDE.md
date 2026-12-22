@@ -45,7 +45,8 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 
 - Brand reference: `design/brand.html`. The app is light only.
 - The tie colour depends on the build type, orange for release and teal for debug: `brand_colors.xml` (main and debug) for the icon, `BrandTint` in `Color.kt` for Compose.
-- Never edit generated files: launcher drawables, `brand_colors.xml`, `design/icon/`, `.idea/icon*.svg` and the store images come from `tools/brand/generate-brand-assets.mjs --png`; `LucideIcons.kt` comes from `tools/lucide/generate-lucide-icons.mjs`. Changing a tint also means updating `BrandTint`.
+- Splash: the tie is tied from the knot down (`splash_tie.xml`, an animated vector, 700 ms) on `brand_splash`. `SplashExit.kt` keeps the splash until the tie has landed. Before Android 12 the icon is static.
+- Never edit generated files: launcher drawables, `splash_tie.xml`, `splash_landing.xml`, `splash.xml`, `brand_colors.xml`, `design/icon/`, `.idea/icon*.svg` and the store images come from `tools/brand/generate-brand-assets.mjs --png`; `LucideIcons.kt` comes from `tools/lucide/generate-lucide-icons.mjs`. Changing a tint also means updating `BrandTint`.
 - Icons come from `LucideIcons` only (stroke 1.75), titles use Familjen Grotesk, content uses Atkinson Hyperlegible Next. Fonts are bundled Latin subsets.
 - Buttons: `PaperButton` for the main action (square, hard shadow, pushed flat while pressed), `PaperOutlinedButton` for the secondary one (square, 1.75 dp border). The folded corner is reserved for sheets.
 - The APK drop page is built from `design/drop-template.html`.

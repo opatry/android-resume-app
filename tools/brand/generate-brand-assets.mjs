@@ -13,6 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const COLORS = {
   ground_start: "#52216F",
   ground_end: "#100219",
+  splash: "#2B0F3C",
   suit: "#35134A",
   violet: "#A673D8",
   desk: "#C9B0E6",
@@ -129,6 +130,94 @@ put(`${RES}/drawable/ic_launcher_background.xml`, vector(`    <path android:path
     </path>`, `\n    xmlns:aapt="http://schemas.android.com/aapt"`));
 put(`${RES}/values/brand_colors.xml`, colors({ ...COLORS, ...RELEASE }));
 put("app/src/debug/res/values/brand_colors.xml", colors(DEBUG));
+
+// --- Splash: the tie is tied from the knot down, each piece dropping onto its place while its shadow closes in.
+const SPLASH_MS = 700;
+const LANDING_MS = SPLASH_MS * 0.4;
+const FADE_MS = LANDING_MS * 0.4;
+const SAFE_RADIUS = 35.4; // Android clips the icon to a 36 unit circle.
+const LIFT = [0.96, 1.76]; // How much further the shadow is while the piece is up.
+const scatter = (n) => {
+  const x = Math.sin(n * 91.7 + 3.1) * 9999;
+  return (x - Math.floor(x)) * 2 - 1;
+};
+const start = (shape, i) => {
+  const [dx, dy, deg] = [scatter(i) * 2.5, -9, scatter(i + 40) * 16];
+  for (let k = 1; k > 0; k -= 0.04) {
+    const away = move(rotate(shape, deg * k, middle(shape)), dx * k, dy * k);
+    if (away.every(([x, y]) => Math.hypot(x - 54, y - 54) < SAFE_RADIUS)) return { x: dx * k, y: dy * k, deg: deg * k };
+  }
+  return { x: 0, y: 0, deg: 0 };
+};
+const n2 = (v) => +v.toFixed(2);
+const fromTop = pieces.map((_, i) => i).sort((a, b) => middle(pieces[a].shape)[1] - middle(pieces[b].shape)[1]);
+const layers = pieces.flatMap((p, i) => {
+  const { x, y, deg } = start(p.shape, i);
+  const layer = { pivot: middle(p.shape), deg, delay: Math.round((fromTop.indexOf(i) / pieces.length) * SPLASH_MS * 0.6) };
+  return [
+    { ...layer, name: `shadow_${i}`, color: "shadow", alpha: 0.5, P: p.shadow, x: x + LIFT[0], y: y + LIFT[1] },
+    { ...layer, name: `piece_${i}`, color: p.color, alpha: 1, P: p.shape, x, y },
+  ];
+});
+const group = (l) => `            <group
+                android:name="${l.name}"
+                android:pivotX="${n2(l.pivot[0])}"
+                android:pivotY="${n2(l.pivot[1])}"
+                android:rotation="${n2(l.deg)}"
+                android:translateX="${n2(l.x)}"
+                android:translateY="${n2(l.y)}">
+                <path
+                    android:name="${l.name}_path"
+                    android:fillAlpha="0"
+                    android:fillColor="@color/brand_${l.color}"
+                    android:pathData="${d(l.P)}" />
+            </group>`;
+const animator = (l, property, from, to, duration, interpolator) => `                <objectAnimator
+                    android:duration="${Math.round(duration)}"
+                    android:interpolator="${interpolator}"
+                    android:propertyName="${property}"
+                    android:startOffset="${l.delay}"
+                    android:valueFrom="${n2(from)}"
+                    android:valueTo="${to}"
+                    android:valueType="floatType" />`;
+const target = (name, animation) => `    <target android:name="${name}">
+        <aapt:attr name="android:animation">
+${animation}
+        </aapt:attr>
+    </target>`;
+const landing = (l) => `            <set>
+${[["translateX", l.x], ["translateY", l.y], ["rotation", l.deg]].map(([property, from]) => animator(l, property, from, 0, LANDING_MS, "@interpolator/splash_landing")).join("\n")}
+            </set>`;
+put(`${RES}/interpolator/splash_landing.xml`, `<?xml version="1.0" encoding="utf-8"?>
+${NOTE}
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.32"
+    android:controlX2="0.62"
+    android:controlY1="1"
+    android:controlY2="1" />
+`);
+put(`${RES}/values/splash.xml`, `<?xml version="1.0" encoding="utf-8"?>
+${NOTE}
+<resources>
+    <integer name="splash_duration">${SPLASH_MS}</integer>
+</resources>
+`);
+put(`${RES}/drawable/splash_tie.xml`, `<?xml version="1.0" encoding="utf-8"?>
+${NOTE}
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="288dp"
+            android:height="288dp"
+            android:viewportWidth="108"
+            android:viewportHeight="108">
+${layers.map(group).join("\n")}
+        </vector>
+    </aapt:attr>
+${layers.flatMap((l) => [target(l.name, landing(l)), target(`${l.name}_path`, animator(l, "fillAlpha", 0, l.alpha, FADE_MS, "@android:interpolator/linear"))]).join("\n")}
+</animated-vector>
+`);
 
 // --- SVG
 const all = (tint) => ({ ...COLORS, ...tint });

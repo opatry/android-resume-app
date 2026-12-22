@@ -49,6 +49,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import net.opatry.resume.designsystem.theme.Motion
 import kotlin.math.roundToInt
 
 private val MinHeight = 52.dp
@@ -57,8 +58,6 @@ private val ShadowY = 4.dp
 
 /** Same thickness as the Lucide icons. */
 private val BorderWidth = 1.75.dp
-
-private const val PRESS_DURATION_MS = 90
 
 /** The movement already shows the press: the ripple is kept for focus and hover only. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,7 +83,7 @@ fun PaperButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     val press by animateFloatAsState(
         targetValue = if (isPressed) 1f else 0f,
-        animationSpec = tween(PRESS_DURATION_MS),
+        animationSpec = tween(Motion.PRESS_MS),
         label = "paper_button_press",
     )
     val shadowColor = MaterialTheme.colorScheme.inverseSurface

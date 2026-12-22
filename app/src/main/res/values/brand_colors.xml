@@ -3,6 +3,7 @@
 <resources>
     <color name="brand_ground_start">#52216F</color>
     <color name="brand_ground_end">#100219</color>
+    <color name="brand_splash">#2B0F3C</color>
     <color name="brand_suit">#35134A</color>
     <color name="brand_violet">#A673D8</color>
     <color name="brand_desk">#C9B0E6</color>
