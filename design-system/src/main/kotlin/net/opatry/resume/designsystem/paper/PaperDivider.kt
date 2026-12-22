@@ -32,7 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 
 /** How much higher or lower each line ends than it starts. Two neighbours never lean the same way. */
-private val Slants = listOf(1.4.dp, (-0.9).dp, 0.6.dp, (-1.6).dp, 1.dp, (-0.5).dp)
+private val Slants = listOf(2.2.dp, (-1.4).dp, 1.dp, (-2.5).dp, 1.6.dp, (-0.8).dp)
 
 /** A line drawn by hand: its slight slant depends on its [position] in the list only, so it never changes. */
 @Composable

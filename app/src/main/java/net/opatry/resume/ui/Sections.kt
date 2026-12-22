@@ -112,7 +112,7 @@ internal fun SheetRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Column {
-        PaperDivider(position, Modifier.padding(horizontal = SheetMargin))
+        PaperDivider(position, Modifier.padding(horizontal = SheetMargin, vertical = 4.dp))
         ListItem(
             headlineContent = {
                 Text(
