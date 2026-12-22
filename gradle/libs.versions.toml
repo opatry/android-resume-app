@@ -30,6 +30,9 @@ google-services = "4.6.0"
 firebase-crashlytics-gradle = "3.0.8"
 firebase-bom = "35.3.0"
 
+koin = "4.2.2"
+koin-compiler-plugin = "1.2.4"
+
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
@@ -61,6 +64,11 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 
+# Koin versions come from the BOM: no version here except the BOM itself.
+koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin" }
+koin-core = { module = "io.insert-koin:koin-core" }
+koin-android = { module = "io.insert-koin:koin-android" }
+
 junit = { module = "junit:junit", version.ref = "junit" }
 
 androidx-testRunner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
@@ -83,3 +91,4 @@ jetbrains-kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serializati
 jetbrains-kotlin-compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebase-crashlytics-gradle" }
+koin-compiler-plugin = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-compiler-plugin" }
