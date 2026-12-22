@@ -22,36 +22,38 @@
 
 package net.opatry.resume.ui
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
-import net.opatry.resume.model.Profile
+import net.opatry.resume.designsystem.paper.PaperSheet
+import net.opatry.resume.designsystem.paper.SheetRole
 import net.opatry.resume.model.ResumeFailure
 import net.opatry.resume.presentation.resume.ResumeUiState
 import net.opatry.resume.presentation.resume.ResumeViewModel
@@ -74,61 +76,48 @@ fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
     when (uiState) {
         is ResumeUiState.Ready -> ResumeNavigation(uiState.resume)
 
-        ResumeUiState.Idle, ResumeUiState.Loading -> ResumeFrame(profile = null) { innerPadding ->
-            Box(Modifier.padding(innerPadding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+        ResumeUiState.Idle, ResumeUiState.Loading -> StatusSheet {
+            CircularProgressIndicator(Modifier.align(Alignment.Center))
+        }
+
+        ResumeUiState.Empty -> StatusSheet {
+            StatusMessage(stringResource(R.string.resume_empty))
+        }
+
+        is ResumeUiState.Error -> StatusSheet {
+            StatusMessage(failureMessage(uiState.failure)) {
+                PaperButton(onClick = onRetry) {
+                    Text(stringResource(R.string.retry))
+                }
             }
-        }
-
-        ResumeUiState.Empty -> ResumeFrame(profile = null) { innerPadding ->
-            StatusMessage(
-                message = stringResource(R.string.resume_empty),
-                modifier = Modifier.padding(innerPadding),
-            )
-        }
-
-        is ResumeUiState.Error -> ResumeFrame(profile = null) { innerPadding ->
-            StatusMessage(
-                message = failureMessage(uiState.failure),
-                modifier = Modifier.padding(innerPadding),
-                action = {
-                    PaperButton(onClick = onRetry) {
-                        Text(stringResource(R.string.retry))
-                    }
-                },
-            )
         }
     }
 }
 
-/** The header shared by every state: the profile once it is loaded, the app name before. */
+/** Where a sheet lies: a margin of desk around it, clear of the system bars and, for a section, of the bottom bar. */
 @Composable
-fun ResumeFrame(profile: Profile?, content: @Composable (PaddingValues) -> Unit) {
-    Scaffold(topBar = { ResumeTopBar(profile) }) { innerPadding ->
-        content(innerPadding)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ResumeTopBar(profile: Profile?) {
-    LargeTopAppBar(
-        title = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(profile?.name ?: stringResource(R.string.app_name))
-                profile?.label?.let { label ->
-                    Text(label, style = MaterialTheme.typography.titleSmall)
-                }
-            }
-        },
-        navigationIcon = {
-            profile?.pictureUrl?.let { picture ->
-                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    ProfilePicture(picture)
-                }
-            }
-        },
+fun sheetPadding(bottom: Dp? = null): PaddingValues {
+    val insets = WindowInsets.safeDrawing.asPaddingValues()
+    val direction = LocalLayoutDirection.current
+    return PaddingValues(
+        start = insets.calculateStartPadding(direction) + 14.dp,
+        top = insets.calculateTopPadding() + 8.dp,
+        end = insets.calculateEndPadding(direction) + 14.dp,
+        bottom = bottom ?: (insets.calculateBottomPadding() + 4.dp),
     )
+}
+
+/** The single sheet on the desk while there is no resume to show. */
+@Composable
+private fun StatusSheet(content: @Composable BoxScope.() -> Unit) {
+    PaperSheet(
+        role = SheetRole.Section,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(sheetPadding()),
+    ) {
+        Box(Modifier.fillMaxSize(), content = content)
+    }
 }
 
 @Composable
@@ -140,32 +129,16 @@ private fun failureMessage(failure: ResumeFailure): String = when (failure) {
 }
 
 @Composable
-private fun StatusMessage(
-    message: String,
-    modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null,
-) {
+private fun StatusMessage(message: String, action: @Composable () -> Unit = {}) {
     Column(
-        modifier
+        Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(message, textAlign = TextAlign.Center)
-        action?.let {
-            Spacer(Modifier.size(16.dp))
-            it()
-        }
+        Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        action()
     }
-}
-
-@Composable
-private fun ProfilePicture(pictureUrl: String) {
-    AsyncImage(
-        pictureUrl, null,
-        Modifier
-            .clip(CircleShape)
-            .border(1.dp, MaterialTheme.colorScheme.primary, CircleShape)
-    )
 }

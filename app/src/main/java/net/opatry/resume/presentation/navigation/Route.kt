@@ -24,45 +24,38 @@ package net.opatry.resume.presentation.navigation
 
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.modules.SerializersModule
-import kotlinx.serialization.modules.polymorphic
-import kotlinx.serialization.modules.subclass
 
 /**
- * Keys of the resume back stack. The stack is one section (a bottom-bar tab), then at most one detail of that
- * section. Keys hold only primitives, so the stack survives process death.
+ * Keys of the resume back stack, either a [Section] (a bottom bar tab) or a [Detail] opened from one.
+ * Keys hold only primitives, so the stack survives process death.
  */
 @Serializable
 sealed interface Route : NavKey {
+    /** The root of a bottom bar tab. */
     @Serializable
-    data object Profile : Route
+    sealed interface Section : Route
+
+    /** A screen opened from a section, above it. */
+    @Serializable
+    sealed interface Detail : Route
 
     @Serializable
-    data object Work : Route
+    data object Profile : Section
 
     @Serializable
-    data object Projects : Route
+    data object Work : Section
 
     @Serializable
-    data object Skills : Route
+    data object Projects : Section
+
+    @Serializable
+    data object Skills : Section
 
     /** A job of the [Work] section, by its position in the resume. */
     @Serializable
-    data class Job(val index: Int) : Route
+    data class Job(val index: Int) : Detail
 
     /** A project of the [Projects] section, by its position in the resume. */
     @Serializable
-    data class Project(val index: Int) : Route
-}
-
-/** Lets the saved back stack be read back: NavKey is an open interface, so its subclasses are listed here. */
-val routesSerializersModule: SerializersModule = SerializersModule {
-    polymorphic(NavKey::class) {
-        subclass(Route.Profile.serializer())
-        subclass(Route.Work.serializer())
-        subclass(Route.Projects.serializer())
-        subclass(Route.Skills.serializer())
-        subclass(Route.Job.serializer())
-        subclass(Route.Project.serializer())
-    }
+    data class Project(val index: Int) : Detail
 }

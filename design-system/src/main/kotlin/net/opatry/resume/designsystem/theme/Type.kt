@@ -27,6 +27,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import net.opatry.resume.designsystem.R
 
 private val titleFontFamily = FontFamily(
@@ -45,6 +46,11 @@ private val baseline = Typography()
 private fun TextStyle.title(weight: FontWeight) = copy(fontFamily = titleFontFamily, fontWeight = weight)
 
 private fun TextStyle.content(weight: FontWeight) = copy(fontFamily = contentFontFamily, fontWeight = weight)
+
+/** Slightly above body text: Material sizes its buttons at 14 sp, which looks lost in a 52 dp one. */
+internal val ButtonTextStyle = baseline.labelLarge
+    .content(FontWeight.SemiBold)
+    .copy(fontSize = 17.sp, lineHeight = 22.sp, letterSpacing = 0.sp)
 
 val AppTypography = Typography(
     displayLarge = baseline.displayLarge.title(FontWeight.Bold),
