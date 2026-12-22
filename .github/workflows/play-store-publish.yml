@@ -88,11 +88,10 @@ jobs:
         if-no-files-found: error
 
     # allows Bundler gem installation (used for fastlane gem)
-    - name: 💎 Setup Ruby 3.4
+    - name: 💎 Setup Ruby 4.0
       uses: ruby/setup-ruby@v1
       with:
-        # Ruby 4 is refused by faraday-multipart 1.1.1 (pulled by fastlane's faraday 1.x).
-        ruby-version: 3.4
+        ruby-version: 4.0
         working-directory: fastlane
         bundler-cache: true
 
