@@ -58,9 +58,9 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 .phone h3{font-size:32px;font-weight:700;letter-spacing:-.01em}.phone h4{font:600 20px/1.2 Familjen,sans-serif;margin:0}
 .phone p{margin:14px 0 0}.sub{color:var(--soft);font-size:15px;margin-top:4px}
 .photo{width:88px;height:100px;margin:-12px 0 20px 6px;transform:rotate(-2deg);background:#fff;padding:6px;box-shadow:2px 3px 0 var(--cast),inset 0 0 0 1px var(--line)}
-.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo div{height:100%;background:var(--under);color:var(--soft);display:grid;place-items:end center;overflow:hidden}.photo svg{stroke-width:1.25;margin-bottom:-9px}
 /* the paperclip holds the photo to the top edge: its loop is in front of the sheet, its bend passes over the edge */
-.wire{position:absolute;left:58px;top:-12px;width:20px;height:60px;fill:none;stroke:#a673d8;stroke-width:2.25;stroke-linecap:round;pointer-events:none}
+.wire{position:absolute;left:58px;top:-12px;width:20px;height:60px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;pointer-events:none}
 .bend{clip-path:inset(0 0 48px)}.loop{clip-path:inset(12px 0 0)}
 .row{display:block;width:100%;padding:15px 0;border-top:1px solid var(--line);position:relative}.row:active{background:var(--pc)}
 .row span{display:block;color:var(--soft);font-size:14px}.row h4{margin:1px 0 2px}
@@ -78,7 +78,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;strok
 .slip .in{padding:22px 22px 0}.slip h4{font-size:24px;font-weight:700;margin-bottom:14px}
 
 /* the pile */
-.pile .sec,.pile .det{left:14px;width:332px;top:42px;height:606px}
+.pile .sec,.pile .det{left:14px;width:332px;top:42px;height:606px}.pile .det{height:682px}
 .pile .stage{z-index:45;pointer-events:none}.pile .paper{pointer-events:auto}
 .pile nav{position:absolute;inset:auto 0 0;height:82px;z-index:40}
 .pile nav button{position:absolute;top:8px;width:78px;height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:14px;font-weight:600;z-index:2}.pile nav .on{color:#fff}
@@ -111,14 +111,14 @@ table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:16px;line
 <div class="band" style="padding-top:36px"><div class="play" id="pile"><div class="fit"></div><div class="side">
 <div class="ctl"></div>
 <div><h2>Put away or thrown away</h2><p>How a sheet leaves tells you what it is. A section is slid aside, because it is still on your desk. A detail falls off, because you are done with it. The bottom sheet drops the way it came.</p></div>
-<div><h3>Bottom bar</h3><p>One coloured slip slides from label to label. It follows the back gesture as well.</p></div>
+<div><h3>Bottom bar</h3><p>One coloured slip slides from label to label, and it follows the back gesture. The bar lies on the desk, so a detail simply covers it, and going back uncovers it.</p></div>
 <div><h3>Top bar</h3><p>The title is printed on the sheet. Scroll and a narrow strip with the same title lands across the top. Try it on Skills.</p></div>
 </div></div></div>
 
 <section class="band lilac"><h2>Paper rules</h2><div class="g">
 <div><div class="spec" id="s-light"></div><h3>One light, from the top left</h3><p>Shadows are hard and always fall down and right, even when the sheet turns. Only their length changes, with the height of the sheet.</p></div>
 <div><div class="spec" id="s-level"></div><h3>Level at rest</h3><p>Section and detail sheets tilt only while they move. The bottom sheet is the exception and rests slightly askew.</p></div>
-<div><div class="spec" id="s-fold"></div><h3>A folded corner means “dismiss me”</h3><p>Sheets laid over the one you were reading have it: details and the bottom sheet. Tapping it sends them away. Sections never have it. Its size is fixed.</p></div>
+<div><div class="spec" id="s-fold"></div><h3>A folded corner means “dismiss me”</h3><p>Sheets laid over the one you were reading have it: details and the bottom sheet. Tapping it sends them away. Sections never have it. Behind the cut you always see the sheet below.</p></div>
 </div></section>
 
 <section class="band"><h2>Sheet by sheet</h2>
@@ -128,14 +128,16 @@ table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:16px;line
 <tr><th>Resting angle</th><td data-l="Section">0°</td><td data-l="Detail">0°</td><td data-l="Bottom sheet" id="t-ang"></td></tr>
 <tr><th>Largest angle</th><td data-l="Section" id="t-a1"></td><td data-l="Detail" id="t-a2"></td><td data-l="Bottom sheet" id="t-a3"></td></tr>
 <tr><th>Shadow at rest</th><td data-l="Section" id="t-h1"></td><td data-l="Detail" id="t-h2"></td><td data-l="Bottom sheet" id="t-h3"></td></tr>
+<tr><th>Bottom bar</th><td data-l="Section">Visible</td><td data-l="Detail">Covered</td><td data-l="Bottom sheet">Behind the scrim</td></tr>
 <tr><th>Folded corner</th><td data-l="Section">No</td><td data-l="Detail">Yes</td><td data-l="Bottom sheet">Yes</td></tr>
 </tbody></table></div><p>Angles and shadows follow the sliders.</p></section>
 
 <section class="band end"><h2>In Compose</h2><ul>
 <li><b>At rest, one screen is composed.</b> <code>NavDisplay</code> adds the second one for the time of a transition or a back gesture, then removes it. The blank edges, if you want them, are two drawn rectangles.</li>
 <li><b>Order of the sheets.</b> <code>NavDisplay</code> puts a new screen above and reveals the previous one below. Unlike the first version, sections need no custom layout. Each sheet animates its own rotation from <code>LocalNavAnimatedContentScope</code>.</li>
-<li><b>Back stack.</b> Profile stays under the other tabs: Profile, Skills. The <code>BackHandler</code> goes, and back from any tab follows the finger. The bar outside <code>NavDisplay</code> reads the same gesture state.</li>
-<li><b>Bottom bar.</b> The Material bar draws one indicator per item, so the sliding slip needs our own bar, placed through <code>NavigationSuiteScaffoldLayout</code>.</li>
+<li><b>Back stack.</b> As in book-reading-android, a <code>TopLevelBackStack</code> keeps three things: the base (Profile), the current tab, and the depth above it. The <code>BackHandler</code> goes, and back from any tab follows the finger.</li>
+<li><b>Behind the folded corner.</b> The top right corner of a section is always blank paper. While a detail is at rest, one blank rectangle in the same place and tint stands for the section. The real one takes over as soon as something moves.</li>
+<li><b>Bottom bar.</b> The Material bar draws one indicator per item, so the sliding slip needs our own bar. It sits below <code>NavDisplay</code>, which is why details can cover it, and it reads the state of the back gesture. Once a detail is at rest, the bar is removed.</li>
 <li><b>Bottom sheet.</b> It handles its own back gesture, because Navigation 3 does not animate overlay scenes.</li>
 <li><b>Still to draw:</b> wide windows, where list and detail sit side by side, and the loading and error states.</li></ul></section>
 
@@ -143,7 +145,6 @@ table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:16px;line
 const IC={"Briefcase":["M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16","M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z"],"ExternalLink":["M15 3h6v6","M10 14 21 3","M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"],"Github":["M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4","M9 18c-4.51 2-5-2-7-2"],"Globe":["M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z","M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20","M2 12h20"],"Linkedin":["M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z","M2 9h4a0 0 0 0 1 0 0v12a0 0 0 0 1 0 0h-4a0 0 0 0 1 0 0v-12a0 0 0 0 1 0 0z","M2 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z"],"Package":["M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z","M12 22V12","M3.29 7 12 12 20.71 7","m7.5 4.27 9 5.15"],"User":["M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2","M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"],"Wrench":["M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"]};
 IC.Back=["m12 19-7-7 7-7","M19 12H5"];
 const ic=(n,s=24)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${IC[n].map(d=>`<path d="${d}"/>`).join('')}</svg>`;
-const TIE='icon/icon.svg';
 
 /* content, from the resume */
 const SEC=[['Profile','User'],['Work','Briefcase'],['Projects','Package'],['Skills','Wrench']];
@@ -159,7 +160,7 @@ const PROJ=[['MyScript Nebo','January 2015 to September 2024','Lectures got you 
 const SKILL=[['Management',['Problem solving','Collaborative leadership','Coaching','Mentoring','Stakeholder Engagement']],['Project Management',['Agile','Scrum','Jira']],['Application Development',['Android','API Design','Application Design','CI','Test Automation','Code Review']],['Programming',['Kotlin','Jetpack Compose','Reactive Programming','Java','C++','Ruby','Web']]];
 const LINKS=[['Website','Globe'],['LinkedIn','Linkedin'],['Github','Github'],['Mastodon','Globe']];
 const WIRE='<path d="M18 18V46a8 8 0 0 1-16 0V9a6 6 0 0 1 12 0V40"/>';const section=i=>[
-()=>`<div class="photo"><img src="${TIE}" alt=""></div><svg class="wire loop" viewBox="0 0 20 60" aria-hidden="true">${WIRE}</svg><h3>Olivier Patry</h3><div class="sub">Engineering Manager & Senior software engineer</div><p>Engineering Manager with 15 years of experience, including 9 years leading mobile development teams. Proven track record in delivering high-quality software, and fostering team growth.</p><div class="acts"><button class="b" data-a="sheet">Get in touch</button></div>`,
+()=>`<div class="photo"><div>${ic('User',74)}</div></div><svg class="wire loop" viewBox="0 0 20 60" aria-hidden="true">${WIRE}</svg><h3>Olivier Patry</h3><div class="sub">Engineering Manager & Senior software engineer</div><p>Engineering Manager with 15 years of experience, including 9 years leading mobile development teams. Proven track record in delivering high-quality software, and fostering team growth.</p><div class="acts"><button class="b" data-a="sheet">Get in touch</button></div>`,
 ()=>`<h3>Work</h3><p style="margin-bottom:18px"></p>`+JOBS.map((j,k)=>`<button class="row" data-a="job" data-k="${k}"><span>${j[0]}</span><h4>${j[1]}</h4><span>${j[2]}</span></button>`).join(''),
 ()=>`<h3>Projects</h3><p style="margin-bottom:18px">Some significant projects I contributed to during my career.</p>`+PROJ.map((j,k)=>`<button class="row" data-a="proj" data-k="${k}"><h4>${j[0]}</h4><span>${j[1]}</span></button>`).join(''),
 ()=>`<h3 style="margin-bottom:22px">Skills</h3>`+SKILL.map(s=>`<h4>${s[0]}</h4><div class="tags">${s[1].map(t=>`<span>${t}</span>`).join('')}</div>`).join('')][i]();
@@ -237,12 +238,16 @@ class Pile extends Proto{
    const bend=over.querySelector('.bend'),pin=over.querySelector('.pin');if(bend)e.insertBefore(bend,e._f);e.append(over);
    e.querySelector('.scroll').addEventListener('scroll',v=>{const y=v.target.scrollTop;pin.classList.toggle('on',y>(i?46:150));if(bend)bend.style.transform=`translateY(${Math.min(y,14)}px)`},{passive:true});this.stage.append(e);return e});
   const n=document.createElement('nav');n.setAttribute('aria-label','Sections');this.mark=paper('mark','');n.append(this.mark);
-  this.nb=SEC.map((s,i)=>{const b=document.createElement('button');b.dataset.a='tab';b.dataset.k=i;b.style.left=14+i*84.6+'px';b.innerHTML=ic(s[1])+s[0];n.append(b);return b});this.stage.after(n)}
- nav(a,b,p){const x=14+mixn(a,b,p)*84.6,u=Math.sin(Math.PI*cl(p))*(a!=b);pose(this.mark,{x,r:(-2+u*6*Math.sign(b-a))*T.tilt,h:5+u*7,y:-u*4});const on=p>.5?b:a;this.nb.forEach((n,i)=>{n.classList.toggle('on',i==on);i==on?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current')})}
+  this.nb=SEC.map((s,i)=>{const b=document.createElement('button');b.dataset.a='tab';b.dataset.k=i;b.style.left=18+i*82+'px';b.innerHTML=ic(s[1])+s[0];n.append(b);return b});this.stage.after(n);this.bar=n;
+  /* stands for the sheet behind a detail at rest, so the folded corner has paper behind it */
+  this.stand=paper('sec','');this.stand._f.style.background='var(--under)';this.stage.append(this.stand)}
+ nav(a,b,p){const x=18+mixn(a,b,p)*82,u=Math.sin(Math.PI*cl(p))*(a!=b);pose(this.mark,{x,r:(-2+u*6*Math.sign(b-a))*T.tilt,h:5+u*7,y:-u*4});const on=p>.5?b:a;this.nb.forEach((n,i)=>{n.classList.toggle('on',i==on);i==on?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current')})}
  /* like NavDisplay: only the current screen exists at rest, a second one during a transition */
- only(top,under){for(const e of[...this.secs,this.det])if(e){e.style.display=e===top||e===under?'':'none';e.style.zIndex=e===top?20:10}}
- dim(e,v){e.querySelector('.dim').style.opacity=cl(v)}
- lay(){const top=this.det||this.secs[this.tab];this.only(top);this.dim(top,0);pose(top,{f:this.det?F:0});
+ only(top,under){if(under){this.stand.style.display='none';this.bar.style.visibility=''}for(const e of[...this.secs,this.det])if(e){e.style.display=e===top||e===under?'':'none';e.style.zIndex=e===top?20:10}}
+ /* a covered sheet takes the tint of the pile, and its top strip draws back to the edges of the sheet, so nothing of it sticks out once covered */
+ dim(e,v){v=cl(v);e.querySelector('.dim').style.opacity=v;const pin=e.querySelector('.pin');if(!pin)return;
+  if(!v){pin.style.cssText='';return}const k=1-v;pin.style.cssText=`left:${-7*k}px;right:${-7*k}px;top:${-5*k}px;`+(pin.classList.contains('on')?`transition:none;transform:rotate(${-.8*T.tilt*k}deg);background:color-mix(in srgb,var(--under) ${v*100}%,#fff)`:'')}
+ lay(){const top=this.det||this.secs[this.tab];this.only(top);this.stand.style.display=this.det?'':'none';this.stand.style.zIndex=5;pose(this.stand,{});this.bar.style.visibility=this.det?'hidden':'';this.dim(top,0);pose(top,{f:this.det?F:0});
   this.blank.forEach((e,i)=>{e.style.display=T.edges?'':'none';e.style.zIndex=1;pose(e,{r:[-2,2.4][i]*T.tilt,x:[-2,3][i],h:3})});this.nav(this.tab,this.tab,1);this.inertAll(top)}
  /* how each kind of sheet leaves, as a function of progress; arriving sections play it backwards */
  slide(p,s){return{x:s*392*p,y:-8*p,r:s*6*p*T.tilt,h:5+16*out(cl(p*3))}}
@@ -270,7 +275,7 @@ const $=i=>document.getElementById(i),root=document.documentElement,redo=()=>{co
 for(const k of['tilt','lift'])$(k).addEventListener('input',e=>{T[k]=+e.target.value;$(k+'-o').textContent=T[k].toFixed(1)+'×';root.style.setProperty('--'+k,T[k]);redo()});
 root.style.setProperty('--tilt',T.tilt);root.style.setProperty('--lift',T.lift);$('edges').addEventListener('change',e=>{T.edges=!!e.target.value;redo()});redo();
 $('slow').addEventListener('change',e=>{T.slow=+e.target.value;root.style.setProperty('--slow',T.slow)});
-$('tint').addEventListener('change',e=>{root.dataset.tint=e.target.value;document.querySelectorAll('.photo img').forEach(i=>i.src=e.target.value=='teal'?i.src.replace(/icon\.svg$/,'icon-debug.svg'):i.src.replace(/icon-debug\.svg$/,'icon.svg'))});
+$('tint').addEventListener('change',e=>{root.dataset.tint=e.target.value});
 /* a phone never gets wider than its column */
 const fit=()=>document.querySelectorAll('.fit').forEach(f=>{const w=Math.min(innerWidth-32,374);f.style.zoom=w<374?w/374:1});fit();addEventListener('resize',fit);
 window.protos=all;
