@@ -22,6 +22,14 @@ object LucideIcons {
         )
     }
 
+    val ChevronLeft: ImageVector by lazy {
+        lucideIcon(
+            name = "ChevronLeft",
+            autoMirror = true,
+            "m15 18-6-6 6-6",
+        )
+    }
+
     val CircleCheck: ImageVector by lazy {
         lucideIcon(
             name = "CircleCheck",

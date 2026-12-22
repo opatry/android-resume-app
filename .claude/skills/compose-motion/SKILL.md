@@ -23,8 +23,9 @@ explains what changed, it does not decorate.
 | A selection moves | one indicator that slides to the new place, not one that disappears and another that appears |
 | An icon changes state | cross-fade; morph only when both shapes share their structure |
 | A gesture drives the value | `Animatable`, `snapTo` during the drag and `animateTo` on release |
-| A step of a path opens | the horizontal push of the Navigation 3 back stack |
-| Peer screens switch | a cross-fade |
+| Peer screens switch (tabs) | the `Section` role: horizontal, `sectionSheet(order)` metadata |
+| A step of a path opens | the `Detail` role: vertical, `detailSheet()` metadata |
+| A short task opens over the screen | the `Modal` role: `ModalPaperSheet` |
 
 ## Rules
 
@@ -39,6 +40,8 @@ explains what changed, it does not decorate.
 - Change the data at once and animate afterwards. A change made at the end of an animation is lost when the user
   leaves before it.
 - Animation state of a lazy item that must survive scrolling lives outside the item, which is dropped off screen.
+- A screen declares its `SheetRole` and nothing else: movement, folded corner and predictive back follow from it.
+  A new movement belongs in `SheetMotion`, as a function of a progress, and only if it has a new meaning.
 - Every new navigation destination supports predictive back: use the Navigation 3 scene transitions, with no
   custom `BackHandler` to pop.
 - Compose follows the animation setting of the device (animator duration scale). The final state must be right with
