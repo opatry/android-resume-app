@@ -95,9 +95,7 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.ui.text.google.fonts)
     implementation(libs.bundles.coil)
 
     implementation(libs.glide.lib)
@@ -106,7 +104,6 @@ dependencies {
     implementation(projects.workProjectUi)
     implementation(projects.profileUi)
 
-    implementation(libs.lucide.icons)
 
     implementation(projects.jsonResume)
     implementation(platform(libs.ktor.bom))

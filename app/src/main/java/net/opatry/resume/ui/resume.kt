@@ -45,14 +45,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.Engineering
-import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -87,15 +79,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.composables.icons.lucide.Github
-import com.composables.icons.lucide.Linkedin
-import com.composables.icons.lucide.Lucide
-import com.composables.icons.lucide.Twitter
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.opatry.json.resume.model.JsonResume
 import net.opatry.resume.R
+import net.opatry.resume.ui.icon.LucideIcons
 import java.text.SimpleDateFormat
 import java.util.Locale
 import net.opatry.resume.project.ui.R as ProjectUiR
@@ -206,7 +195,7 @@ fun ResumeScreen(resume: JsonResume) {
                                         }
                                     },
                                     leadingContent = {
-                                        Icon(Icons.Outlined.Person, null)
+                                        Icon(LucideIcons.User, null)
                                     }
                                 )
                             }
@@ -225,7 +214,7 @@ fun ResumeScreen(resume: JsonResume) {
                                         }
                                     },
                                     leadingContent = {
-                                        Icon(Icons.Outlined.WorkOutline, null)
+                                        Icon(LucideIcons.Briefcase, null)
                                     }
                                 )
                             }
@@ -244,7 +233,7 @@ fun ResumeScreen(resume: JsonResume) {
                                         }
                                     },
                                     leadingContent = {
-                                        Icon(Icons.Outlined.Inventory2, null)
+                                        Icon(LucideIcons.Package, null)
                                     }
                                 )
                             }
@@ -263,7 +252,7 @@ fun ResumeScreen(resume: JsonResume) {
                                         }
                                     },
                                     leadingContent = {
-                                        Icon(Icons.Outlined.Engineering, null)
+                                        Icon(LucideIcons.Wrench, null)
                                     }
                                 )
                             }
@@ -326,9 +315,9 @@ fun ProfilePicture(pictureUrl: String) {
 
 val JsonResume.Profile.icon: ImageVector?
     get() = when {
-        network.equals("twitter", ignoreCase = true) -> Lucide.Twitter
-        network.equals("github", ignoreCase = true) -> Lucide.Github
-        network.equals("linkedin", ignoreCase = true) -> Lucide.Linkedin
+        network.equals("twitter", ignoreCase = true) -> LucideIcons.Twitter
+        network.equals("github", ignoreCase = true) -> LucideIcons.Github
+        network.equals("linkedin", ignoreCase = true) -> LucideIcons.Linkedin
         else -> null
     }
 
@@ -345,7 +334,7 @@ fun SocialProfileItem(profile: JsonResume.Profile, onClick: () -> Unit) {
             }
         },
         trailingContent = {
-            Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
+            Icon(LucideIcons.ExternalLink, null)
         }
     )
 }
@@ -382,8 +371,8 @@ fun ProfilePane(profile: JsonResume.Basics) {
                                     modifier = Modifier.clickable {
                                         uriHandler.openUri(website)
                                     },
-                                    leadingContent = { Icon(Icons.Outlined.Public, null) },
-                                    trailingContent = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, null) }
+                                    leadingContent = { Icon(LucideIcons.Globe, null) },
+                                    trailingContent = { Icon(LucideIcons.ExternalLink, null) }
                                 )
                             }
                         }
@@ -497,7 +486,7 @@ fun RoleDetail(role: JsonResume.Work) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text("${role.company}")
-                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
+                    Icon(LucideIcons.ExternalLink, null)
                 }
             }
         }
@@ -554,7 +543,7 @@ fun ProjectIcon(project: JsonResume.Project, modifier: Modifier = Modifier, useS
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    Icons.Outlined.CheckCircle,
+                    LucideIcons.CircleCheck,
                     null,
                     Modifier.fillMaxSize(.7f),
                     tint = Color(0xFF81FFDE)
@@ -642,7 +631,7 @@ fun ProjectDetail(project: JsonResume.Project) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text("Learn more")
-                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, null)
+                    Icon(LucideIcons.ExternalLink, null)
                 }
             }
         }

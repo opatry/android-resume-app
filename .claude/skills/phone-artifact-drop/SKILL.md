@@ -71,15 +71,22 @@ timeout 25 curl -s -o /dev/null -w '%{http_code}\n' https://<machine>.<tailnet>.
 
 ## 4. The landing page does the talking
 
-Write a small `index.html` in the drop dir with:
+Build the page from the project template, not from scratch: copy `design/drop-template.html` to
+`index.html` in the drop dir and replace every `{{PLACEHOLDER}}`:
 
-- the APK link **first**, and `<meta name="viewport" content="width=device-width, initial-scale=1">`
-  (without it a phone renders the page at ~980 px and the link becomes a hunt);
-- package, label, size, sha, sha256, clean-checkout status, and the signer note from section 2;
-- what changed and what to check, as short lists;
-- install steps: allow "install unknown apps" for the browser once; on a signature error, remove the
-  existing debug entry first;
-- the time the route will be torn down (section 6).
+- `{{BUILD_TYPE}}` is `debug` or `release`, in lower case: it picks the teal or the orange tie.
+- `{{PACKAGE}}`, `{{APP_LABEL}}`, `{{SHA}}`, `{{SHA256}}`, `{{SIZE}}`, `{{APK_FILE}}` and `{{APK_LABEL}}` come from
+  section 2 and the APK file name from section 1.
+- `{{CLEAN_NOTE}}` is `, clean checkout` when `git status` was empty, otherwise a warning.
+- `{{SIGNER_NOTE}}` says whether the signer matches the debug fingerprint, and if not, tells them to
+  uninstall the old entry first.
+- `{{CHANGES_LI}}` and `{{CHECKLIST_LI}}` are `<li>` items: what changed since their build, and what to check.
+- `{{SCREENSHOTS_FIGURES}}` are `<figure>` items for the screenshots copied into the drop dir.
+- `{{CLOSE_TIME}}` is when the route will be torn down (section 6).
+
+Before serving, `grep -o '{{[A-Z_0-9]*}}' index.html` must print nothing.
+Keep the APK link **first** and keep `<meta name="viewport">`: without it a phone renders the page at
+~980 px and the link becomes a hunt.
 
 ## 5. Prove the artifact contains the change — behaviorally
 
