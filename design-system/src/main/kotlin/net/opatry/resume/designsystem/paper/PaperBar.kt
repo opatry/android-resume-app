@@ -26,6 +26,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,15 +47,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import net.opatry.resume.designsystem.icon.withStrokeWidth
 import kotlin.math.abs
 
 private const val SlipTilt = -1.2f
+
+/** Light lines on the coloured slip look thinner than dark ones on the desk. */
+private const val SELECTED_STROKE = 2.5f
 private val FocusBorder = 1.75.dp
 
 data class PaperBarItem(
@@ -99,10 +105,9 @@ fun PaperBar(
             val interactions = remember { MutableInteractionSource() }
             val isFocused by interactions.collectIsFocusedAsState()
             // The label takes its colour from the slip itself, so that both always move together.
-            val color = ColorProducer {
-                val distance = abs(slipPosition() - index)
-                lerp(colors.onPrimary, colors.onSurface, ((distance - 0.25f) / 0.5f).coerceIn(0f, 1f))
-            }
+            val covered = { 1f - ((abs(slipPosition() - index) - 0.25f) / 0.5f).coerceIn(0f, 1f) }
+            val color = ColorProducer { lerp(colors.onSurface, colors.onPrimary, covered()) }
+            val boldIcon = remember(item.icon) { item.icon.withStrokeWidth(SELECTED_STROKE) }
             Column(
                 Modifier
                     .weight(1f)
@@ -121,7 +126,16 @@ fun PaperBar(
                 verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(rememberVectorPainter(item.icon), tint = color, contentDescription = null)
+                Box {
+                    Icon(rememberVectorPainter(item.icon), tint = color, contentDescription = null)
+                    // The heavier lines grow over the regular ones, along with the slip.
+                    Icon(
+                        rememberVectorPainter(boldIcon),
+                        tint = color,
+                        contentDescription = null,
+                        modifier = Modifier.graphicsLayer { alpha = covered() },
+                    )
+                }
                 BasicText(
                     item.label,
                     style = MaterialTheme.typography.labelLarge,
