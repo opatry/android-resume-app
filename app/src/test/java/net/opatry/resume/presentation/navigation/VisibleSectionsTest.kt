@@ -24,6 +24,7 @@ package net.opatry.resume.presentation.navigation
 
 import net.opatry.resume.model.Job
 import net.opatry.resume.model.Period
+import net.opatry.resume.model.Project
 import net.opatry.resume.model.Profile
 import net.opatry.resume.model.Resume
 import net.opatry.resume.model.SkillGroup
@@ -64,5 +65,23 @@ class VisibleSectionsTest {
 
         // Then
         assertEquals(listOf(Route.Work), sections)
+    }
+
+
+    @Test
+    fun `given a resume with every section, when listing its sections, then each one gets a tab in order`() {
+        // Given
+        val resume = Resume(
+            profile = Profile(name = "Ada", label = null, summary = null, pictureUrl = null, websiteUrl = null, links = emptyList()),
+            jobs = listOf(Job(company = "Analytical Engine Co", position = null, period = Period(null, null), summary = null, highlights = emptyList(), websiteUrl = null)),
+            projects = listOf(Project(name = "Note G", description = null, highlights = emptyList(), period = Period(null, null), url = null)),
+            skills = listOf(SkillGroup(name = "Maths", keywords = emptyList())),
+        )
+
+        // When
+        val sections = resume.visibleSections()
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.Work, Route.Projects, Route.Skills), sections)
     }
 }

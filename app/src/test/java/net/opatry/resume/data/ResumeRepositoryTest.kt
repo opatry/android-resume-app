@@ -34,6 +34,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.text.ParseException
 
 class ResumeRepositoryTest {
 
@@ -141,5 +142,44 @@ class ResumeRepositoryTest {
 
         // Then
         assertTrue((load as ResumeLoad.Loaded).resume.isEmpty)
+    }
+
+    @Test
+    fun `given the client fails with an unexpected error, when loading the resume, then the load fails as unexpected and the cause is logged`() = runTest {
+        // Given
+        val logger = RecordingAppLogger()
+        val bug = IllegalStateException("a bug in the loader")
+        val repository = ResumeRepository(clientFailingWith(bug), logger)
+
+        // When
+        val load = repository.loadResume()
+
+        // Then
+        assertEquals(ResumeLoad.Failed(ResumeFailure.Unexpected), load)
+        assertEquals("a bug in the loader", logger.nonFatals.single().first.message)
+    }
+
+    @Test
+    fun `given the client fails to parse a date, when loading the resume, then the load fails as unreadable`() = runTest {
+        // Given
+        val repository = ResumeRepository(clientFailingWith(ParseException("March 2019", 0)), RecordingAppLogger())
+
+        // When
+        val load = repository.loadResume()
+
+        // Then
+        assertEquals(ResumeLoad.Failed(ResumeFailure.Unreadable), load)
+    }
+
+    @Test
+    fun `given the client rejects an argument, when loading the resume, then the load fails as unreadable`() = runTest {
+        // Given
+        val repository = ResumeRepository(clientFailingWith(IllegalArgumentException("not a month")), RecordingAppLogger())
+
+        // When
+        val load = repository.loadResume()
+
+        // Then
+        assertEquals(ResumeLoad.Failed(ResumeFailure.Unreadable), load)
     }
 }
