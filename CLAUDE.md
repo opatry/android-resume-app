@@ -7,14 +7,11 @@ This repository is self-contained: it never assumes any other checkout exists on
 
 ## Modules
 
-- `:app` — the application: main activity, navigation, Play Store identity (`net.opatry.resume`).
+- `:app` — the application: `MainActivity` (Compose), `ResumeApp`, the resume screen, Play Store identity (`net.opatry.resume`).
 - `:design-system` — Compose theme, fonts, Lucide icons and shared components (`net.opatry.resume.designsystem`). Every Compose UI module depends on it.
-- `:profile` — profile data.
-- `:work-project` — work projects data.
-- `:profile-ui` and `:work-project-ui` are View/XML based and will be removed: the app goes Compose-first and drops XML layouts. Do not add to them.
-- `:json-resume` — JSON Resume model and loader (pure JVM).
-- `:kravatar` — Gravatar helper.
-- `:utils` — shared Kotlin utilities.
+- `:json-resume` — JSON Resume model and Ktor loader (pure JVM).
+
+The legacy View/XML modules (`:profile`, `:profile-ui`, `:work-project`, `:work-project-ui`, `:kravatar`, `:utils`) were removed. Do not reintroduce XML layouts.
 
 ## Commands
 
@@ -57,13 +54,32 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - Build scripts are Kotlin DSL (`build.gradle.kts`, `settings.gradle.kts`), one per module. Versions and plugins come from `gradle/libs.versions.toml` only.
 - minSdk is 26, the minimum for adaptive launcher icons. Launcher icons are adaptive XML only (`mipmap-anydpi-v26`); no bitmap launcher icons.
 - Local (non-CI) builds always have versionCode 1: only the CI-computed code is ever uploaded.
-- There is no remote API: the resume data is bundled with the app.
+- The resume is fetched at runtime from a GitHub gist (`json_resume_github_*` in `values/strings.xml`), not bundled. The fetch must handle loading, error and empty states.
 - Build and tests run in CI (`.github/workflows/`); keep them green.
 
-## Compose and navigation
+## Tech stack
 
-- The app is Compose-first. New screens are Compose; the XML view layer is being removed.
-- Navigation uses Navigation 3 with Compose (see the `navigation-3` skill).
+Current (in use now):
+- Kotlin 2.4, Jetpack Compose (BOM) with Material 3, `activity-compose`, `core-splashscreen`. No XML views.
+- Navigation: the adaptive `ListDetailPaneScaffold` navigator in `ui/resume.kt`.
+- Network: Ktor client (CIO engine, `ktor-client-content-negotiation` with kotlinx.serialization JSON). Coil 3 for images.
+- Dependency injection: none yet. `MainActivity` builds its dependencies by hand.
+
+Target (tracked in issues, not yet done):
+- Navigation 3 (see the `navigation-3` skill).
+- Koin with the Koin Compiler Plugin for DI (#50; Koin v4 migration #31).
+- Firebase Crashlytics (#2).
+- AboutLibraries for credits (#4).
+
+## Architecture
+
+Simple MVVM. No clean-architecture layers beyond this.
+
+- Screen: a stateful entry point (ViewModel via `viewModel()`, state via `collectAsStateWithLifecycle()`) and a stateless composable taking `(uiState, callbacks…)`. See `CODING_GUIDELINES.md`.
+- ViewModel: one sealed `UiState` for the whole screen (`Idle | Loading | Ready | Empty | Error`). It exposes `loadXxx()`/`refresh()` and calls repositories from `viewModelScope`.
+- Repository: a suspend function or flow that owns the data source (network today, cache later). It returns domain data and maps failures for the ViewModel, which turns them into `Error` state with a retry action.
+- Network: one Ktor `HttpClient` per app. Do not create clients inside composables.
+- Known crashes to fix under this architecture (issue #49): leaving the app from an open pane section, and launching without network.
 
 ## Rules and skills
 

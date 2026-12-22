@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.google.ksp)
     alias(libs.plugins.jetbrains.kotlin.compose.compiler)
     alias(libs.plugins.jetbrains.kotlin.serialization)
 }
@@ -31,7 +30,6 @@ android {
 
     buildFeatures {
         buildConfig = true
-        viewBinding = true
         compose = true
     }
 
@@ -77,17 +75,11 @@ android {
 
 dependencies {
     testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.testRunner)
 
     implementation(libs.bundles.kotlinx.coroutines)
 
-    implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
-    implementation(libs.androidx.preference.ktx)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.material)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.m3.adaptive)
@@ -99,12 +91,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.bundles.coil)
 
-    implementation(libs.glide.lib)
-    ksp(libs.glide.ksp)
-
     implementation(projects.designSystem)
-    implementation(projects.workProjectUi)
-    implementation(projects.profileUi)
 
     implementation(projects.jsonResume)
     implementation(platform(libs.ktor.bom))
