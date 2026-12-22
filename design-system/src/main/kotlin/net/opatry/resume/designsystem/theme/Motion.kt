@@ -25,5 +25,7 @@ package net.opatry.resume.designsystem.theme
 /** Durations shared by the app, in milliseconds. */
 object Motion {
     const val PRESS_MS = 90
+    const val SHEET_MS = 320
+    const val STRIP_MS = 220
     const val SPLASH_EXIT_MS = 180
 }

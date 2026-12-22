@@ -22,135 +22,140 @@
 
 package net.opatry.resume.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
-import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
-import androidx.navigation3.runtime.NavBackStack
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntry
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
-import androidx.savedstate.serialization.SavedStateConfiguration
+import kotlinx.coroutines.launch
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.icon.LucideIcons
+import net.opatry.resume.designsystem.paper.PaperBar
+import net.opatry.resume.designsystem.paper.PaperBarItem
+import net.opatry.resume.designsystem.paper.PaperNavDisplay
+import net.opatry.resume.designsystem.paper.SectionPresence
+import net.opatry.resume.designsystem.paper.detailSheet
+import net.opatry.resume.designsystem.paper.sectionSheet
 import net.opatry.resume.model.Resume
 import net.opatry.resume.presentation.navigation.Route
-import net.opatry.resume.presentation.navigation.back
-import net.opatry.resume.presentation.navigation.openDetail
-import net.opatry.resume.presentation.navigation.openTab
-import net.opatry.resume.presentation.navigation.routesSerializersModule
+import net.opatry.resume.presentation.navigation.TopLevelBackStack
 import net.opatry.resume.presentation.navigation.visibleSections
 
-private val routesConfiguration = SavedStateConfiguration { serializersModule = routesSerializersModule }
+private val Route.Section.label: Int
+    get() = when (this) {
+        Route.Profile -> R.string.section_profile
+        Route.Work -> R.string.section_work
+        Route.Projects -> R.string.section_projects
+        Route.Skills -> R.string.section_skills
+    }
 
-private class Tab(val route: Route, val label: Int, val icon: ImageVector)
-
-private val tabs = listOf(
-    Tab(Route.Profile, R.string.section_profile, LucideIcons.User),
-    Tab(Route.Work, R.string.section_work, LucideIcons.Briefcase),
-    Tab(Route.Projects, R.string.section_projects, LucideIcons.Package),
-    Tab(Route.Skills, R.string.section_skills, LucideIcons.Wrench),
-)
+private val Route.Section.icon: ImageVector
+    get() = when (this) {
+        Route.Profile -> LucideIcons.User
+        Route.Work -> LucideIcons.Briefcase
+        Route.Projects -> LucideIcons.Package
+        Route.Skills -> LucideIcons.Wrench
+    }
 
 /**
- * The resume as bottom-bar tabs (rail on wide windows). Each tab is a section; Work and Projects open their details
- * beside the list on wide windows and on top of it otherwise. Predictive back and the transitions come from NavDisplay.
+ * The resume as sheets of paper: each section is a tab of the bottom bar, and a job or a project is a detail laid
+ * over its section and over the bar.
  */
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun ResumeNavigation(resume: Resume) {
-    val start = resume.visibleSections().first()
-    val backStack: NavBackStack<NavKey> = rememberNavBackStack(routesConfiguration, start)
-    val sceneStrategy = rememberListDetailSceneStrategy<NavKey>()
+    val sections = remember(resume) { resume.visibleSections() }
+    val backStack = rememberSaveable(saver = TopLevelBackStack.Saver) { TopLevelBackStack(sections.first()) }
+    val listStates = sections.associateWith { rememberLazyListState() }
+    val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
+    val density = LocalDensity.current
+    val presence = remember { SectionPresence() }
+    var barHeight by remember { mutableStateOf(82.dp) }
 
-    fun currentRoutes(): List<Route> = backStack.filterIsInstance<Route>()
-
-    fun replaceStack(routes: List<Route>) {
-        backStack.clear()
-        backStack.addAll(routes)
-    }
-
-    fun goBack() = replaceStack(currentRoutes().back(start))
-
-    // Back from a detail or a tab other than the start tab goes to the start tab before the app is left.
-    BackHandler(enabled = currentRoutes().back(start) != currentRoutes()) { goBack() }
-
-    val visibleTabs = tabs.filter { tab -> tab.route in resume.visibleSections() }
-
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            visibleTabs.forEach { tab ->
-                item(
-                    selected = currentRoutes().firstOrNull() == tab.route,
-                    onClick = { replaceStack(currentRoutes().openTab(tab.route)) },
-                    icon = { Icon(tab.icon, contentDescription = null) },
-                    label = { Text(stringResource(tab.label)) },
+    Box(Modifier.fillMaxSize()) {
+        // Below the sheets, so that a detail covers it.
+        PaperBar(
+            items = sections.map { PaperBarItem(stringResource(it.label), it.icon) },
+            selectedIndex = sections.indexOf(backStack.section),
+            onSelect = { index ->
+                val section = sections[index]
+                if (backStack.select(section)) {
+                    scope.launch { listStates.getValue(section).animateScrollToItem(0) }
+                }
+            },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .onSizeChanged { barHeight = with(density) { it.height.toDp() } }
+                .windowInsetsPadding(
+                    WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
                 )
-            }
-        },
-    ) {
-        ResumeFrame(profile = resume.profile) { innerPadding ->
-            NavDisplay(
-                backStack = backStack,
-                onBack = ::goBack,
-                modifier = Modifier.padding(innerPadding),
-                sceneStrategies = listOf(sceneStrategy),
-                entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator()),
-                entryProvider = { key ->
-                    when (val route = key as Route) {
-                        Route.Profile -> NavEntry(route) {
-                            resume.profile?.let { profile -> ProfileSection(profile, uriHandler::openUri) }
+                .padding(start = 18.dp, top = 10.dp, end = 18.dp, bottom = 10.dp),
+            enabled = backStack.isAtSectionRoot,
+            slipPosition = { presence.position(default = sections.indexOf(backStack.section)) },
+        )
+
+        PaperNavDisplay(
+            backStack = backStack.entries,
+            onBack = backStack::goBack,
+            sectionPadding = sheetPadding(bottom = barHeight),
+            detailPadding = sheetPadding(),
+            dismissLabel = stringResource(R.string.dismiss),
+            presence = presence,
+            pile = {
+                // The clip sticks out of the profile sheet, so it stays in sight while another sheet covers that one.
+                if (resume.profile?.pictureUrl != null) {
+                    ClipBend(listStates.getValue(Route.Profile), isVisible = {
+                        !presence.isOnScreen(sections.indexOf(Route.Profile))
+                    })
+                }
+            },
+        ) { route ->
+            when (route) {
+                is Route.Section -> NavEntry(route, metadata = sectionSheet(order = sections.indexOf(route))) {
+                    val listState = listStates.getValue(route)
+                    when (route) {
+                        Route.Profile -> resume.profile?.let { ProfileSection(it, listState, uriHandler::openUri) }
+                        Route.Work -> JobList(resume.jobs, listState) { backStack.open(Route.Job(it)) }
+                        Route.Projects -> ProjectList(resume.projects, listState) { backStack.open(Route.Project(it)) }
+                        Route.Skills -> SkillList(resume.skills, listState)
+                    }
+                }
+
+                is Route.Detail -> NavEntry(route, metadata = detailSheet()) {
+                    when (route) {
+                        is Route.Job -> resume.jobs.getOrNull(route.index)?.let {
+                            JobDetail(it, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
                         }
 
-                        Route.Work -> NavEntry(route, metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { ChooseDetail() })) {
-                            JobList(resume.jobs) { index -> replaceStack(currentRoutes().openDetail(Route.Job(index))) }
-                        }
-
-                        is Route.Job -> NavEntry(route, metadata = ListDetailSceneStrategy.detailPane()) {
-                            resume.jobs.getOrNull(route.index)?.let { job -> JobDetail(job) }
-                        }
-
-                        Route.Projects -> NavEntry(route, metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { ChooseDetail() })) {
-                            ProjectList(resume.projects) { index ->
-                                replaceStack(currentRoutes().openDetail(Route.Project(index)))
-                            }
-                        }
-
-                        is Route.Project -> NavEntry(route, metadata = ListDetailSceneStrategy.detailPane()) {
-                            resume.projects.getOrNull(route.index)?.let { project ->
-                                ProjectDetail(project, uriHandler::openUri)
-                            }
-                        }
-
-                        Route.Skills -> NavEntry(route) {
-                            SkillList(resume.skills)
+                        is Route.Project -> resume.projects.getOrNull(route.index)?.let {
+                            ProjectDetail(it, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
                         }
                     }
-                },
-            )
+                }
+            }
         }
-    }
-}
-
-@Composable
-private fun ChooseDetail() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(stringResource(R.string.choose_section))
     }
 }

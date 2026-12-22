@@ -47,8 +47,25 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - Splash: the tie is tied from the knot down (`splash_tie.xml`, an animated vector, 700 ms) on `brand_splash`. `SplashExit.kt` keeps the splash until the tie has landed. Before Android 12 the icon is static.
 - Never edit generated files: launcher drawables, `splash_tie.xml`, `splash_landing.xml`, `splash.xml`, `brand_colors.xml`, `design/icon/`, `.idea/icon*.svg` and the store images come from `tools/brand/generate-brand-assets.mjs --png`; `LucideIcons.kt` comes from `tools/lucide/generate-lucide-icons.mjs`. Changing a tint also means updating `BrandTint`.
 - Icons come from `LucideIcons` only (stroke 1.75), titles use Familjen Grotesk, content uses Atkinson Hyperlegible Next. Fonts are bundled Latin subsets.
-- Buttons: `PaperButton` for the main action (square, hard shadow, pushed flat while pressed), `PaperOutlinedButton` for the secondary one (square, 1.75 dp border). The folded corner is reserved for sheets.
+- Buttons: `PaperButton` for the main action (square, hard shadow, pushed flat while pressed), `PaperOutlinedButton` for the secondary one (square, 1.75 dp border). The folded corner is reserved for sheets. Action buttons wrap their content and are centred on the sheet.
 - The APK drop page is built from `design/drop-template.html`.
+
+## Paper sheets
+
+Every screen is a sheet of paper on the desk (`design-system/.../paper/`, prototype in `design/paper.html`). A screen states what it is, its `SheetRole`, and never picks a movement:
+
+| Role | Meaning | Movement | Folded corner | How |
+|---|---|---|---|---|
+| `Section` | a peer, such as a tab | horizontal, slides aside | no | `sectionSheet(order)` metadata |
+| `Detail` | one step deeper, in the back stack | vertical, tossed on, falls off on back | yes, tap to dismiss | `detailSheet()` metadata |
+| `Modal` | a short task over the screen, not in the back stack | thrown up from the bottom edge, rests askew | yes, tap to dismiss | `ModalPaperSheet` |
+
+- `PaperNavDisplay` applies the roles and predictive back. `SheetMotion` holds the movements as pure functions of a progress, so a gesture can seek them.
+- At rest only one screen is composed. The two blank edges around it, and the sheet seen through a folded corner, are drawn rectangles. This relies on the top right corner of a section staying blank.
+- The bottom bar (`PaperBar`) lies on the desk, under the sheets: a detail covers it. Its slip follows transitions through `SectionPresence`: it lands before the sheet on a tap and trails behind a back gesture.
+- What sticks out of a section, such as the paperclip, is also drawn in the `pile` slot of `PaperNavDisplay`, so it does not pop in when that section comes back.
+- External links go through `LocalUriHandler`, which opens a Custom Tab (`CustomTabUriHandler`).
+- Phones only for now: no rail, no list-detail layout.
 
 ## Facts that bite
 
@@ -69,12 +86,11 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 
 Current (in use now):
 - Kotlin 2.4, Jetpack Compose (BOM) with Material 3, `activity-compose`, `core-splashscreen`. No XML views.
-- Navigation: Navigation 3 (`NavDisplay` + `ListDetailSceneStrategy`), keys in `presentation/navigation/Route.kt`.
+- Navigation: Navigation 3 through `PaperNavDisplay`. Keys are in `presentation/navigation/Route.kt`: `Route.Section` (tab roots) and `Route.Detail`. `TopLevelBackStack` keeps the start section below the others, so back returns to it without a `BackHandler`.
 - Network: Ktor client (CIO engine, `ktor-client-content-negotiation` with kotlinx.serialization JSON). Coil 3 for images.
 - Dependency injection: Koin 4 with the Compiler Plugin (`di/`).
 
 Target (not yet done):
-- Navigation 3 (see the `navigation-3` skill).
 - Koin 4 with the Koin Compiler Plugin for DI, and the Koin v4 migration. See the DI rules below.
 - Firebase Crashlytics.
 - AboutLibraries for credits.
