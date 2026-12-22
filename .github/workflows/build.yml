@@ -1,0 +1,42 @@
+name: Build & Test
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'fastlane/**'
+      - '**/*.md'
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: 🔨 Build & test
+    runs-on: ubuntu-24.04
+
+    steps:
+    - uses: actions/checkout@v7
+    - uses: ./.github/actions/setup-jdk-gradle
+
+    - name: ✅ Unit tests
+      run: |
+        ./gradlew --no-daemon --parallel --console=plain \
+          test
+
+    - name: 🔓 Decrypt secrets
+      env:
+        PLAYSTORE_SECRET_PASSPHRASE: ${{ secrets.PLAYSTORE_SECRET_PASSPHRASE }}
+      run: ./_ci/decrypt_secrets.sh
+
+    - name: 🔨 Build Android app
+      env:
+        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
+      run: |
+        ./gradlew --no-daemon --parallel --console=plain :app:assembleRelease \
+          -Pci=true \
+          -Pplaystore.keystore.file="${PWD}/_ci/resume.keystore" \
+          -Pplaystore.keystore.password="${KEYSTORE_PASSWORD}" \
+          -Pplaystore.keystore.key_password="${KEYSTORE_KEY_PASSWORD}"
