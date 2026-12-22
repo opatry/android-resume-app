@@ -39,6 +39,14 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
 
+    <!-- Before Android 12 the splash icon cannot animate, so it is the finished tie. See values-v31. -->
+    <style name="Theme.ResumeApp.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_splash</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.ResumeApp</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
     <declare-styleable name="ResumeTheme">
         <attr name="dayNightToggleIcon" format="integer"/>
     </declare-styleable>

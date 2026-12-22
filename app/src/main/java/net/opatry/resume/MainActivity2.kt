@@ -40,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.ClientRequestException
@@ -63,6 +64,7 @@ import net.opatry.resume.designsystem.theme.MyResumeTheme
 class MainActivity2 : AppCompatActivity() {
     @ExperimentalSerializationApi
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen().exitOnceTieLanded()
         super.onCreate(savedInstanceState)
 
         // The theme is light only, so the bar icons stay dark even when the system is in dark mode.
