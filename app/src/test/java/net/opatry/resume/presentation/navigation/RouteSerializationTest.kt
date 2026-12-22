@@ -37,7 +37,7 @@ class RouteSerializationTest {
     @Test
     fun `given a project is open, when the back stack is saved and restored, then the same stack comes back`() {
         // Given
-        val stack: List<NavKey> = listOf(Route.Home, Route.Projects, Route.Project(4))
+        val stack: List<NavKey> = listOf(Route.Projects, Route.Project(4))
 
         // When
         val restored = json.decodeFromString(stackSerializer, json.encodeToString(stackSerializer, stack))

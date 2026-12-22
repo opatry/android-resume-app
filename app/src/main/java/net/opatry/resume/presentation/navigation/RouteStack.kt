@@ -22,12 +22,29 @@
 
 package net.opatry.resume.presentation.navigation
 
-/** Opening a section replaces whatever section or detail was open: the stack becomes Home, then the section. */
-fun List<Route>.openSection(section: Route): List<Route> = listOf(Route.Home, section)
+import net.opatry.resume.model.Resume
+
+/** Picking a tab replaces the whole stack with that section: tabs do not pile up. */
+fun List<Route>.openTab(tab: Route): List<Route> = listOf(tab)
 
 /** Opening a detail goes one level deeper, on top of its section; a detail already open is replaced. */
 fun List<Route>.openDetail(detail: Route): List<Route> =
     takeWhile { it !is Route.Job && it !is Route.Project } + detail
 
-/** Goes back one level. The section list is the root, so back from it keeps the stack as it is. */
-fun List<Route>.back(): List<Route> = if (size > 1) dropLast(1) else this
+/**
+ * Goes back one level. From a section, back returns to the start tab first, and only from there does the stack
+ * stay as it is, so the system leaves the app.
+ */
+fun List<Route>.back(start: Route): List<Route> = when {
+    size > 1 -> dropLast(1)
+    first() != start -> listOf(start)
+    else -> this
+}
+
+/** The sections this resume has, in tab order. Only a section with content gets a tab. */
+fun Resume.visibleSections(): List<Route> = listOfNotNull(
+    Route.Profile.takeIf { profile != null },
+    Route.Work.takeIf { jobs.isNotEmpty() },
+    Route.Projects.takeIf { projects.isNotEmpty() },
+    Route.Skills.takeIf { skills.isNotEmpty() },
+)
