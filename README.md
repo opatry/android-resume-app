@@ -8,20 +8,13 @@ The resulting app (if any, anytime) should present my resume (experiences, skill
 
   [![Main Status](https://github.com/opatry/android-resume-app/workflows/Main/badge.svg)](https://github.com/opatry/android-resume-app/actions)
 
-  - App release build
-  - Unit tests execution
+  - Unit tests and App release build (`.github/workflows/build.yml`)
+  - Play Store publish (`.github/workflows/play-store-publish.yml`)
 
 ## Play Store
 
-Retrieve Keystore password, decrypt it using `_ci/decrypt_keystore.sh`.
-Retrieve Fastlane's json key file and put it in `_ci/api-9064832520773894557-417132-bdc7875bde18.json`.
-
-Publish the standard app (need to provide keystore secrets, see `app/build.gradle`):
-
-```bash
-./gradlew assembleRelease -Pci=true -Pplaystore.keystore.file=../../_ci/resume.keystore
-bundle exec fastlane supply --apk app/build/outputs/apk/release/app-release.apk --track internal --metadata_path fastlane/metadata --package_name net.opatry.resume
-```
+Releases are published by the `Play Store publish` workflow (manual dispatch): it computes the version code (`9 + run number`), builds the release AAB, tags `v<version>` on request, then runs `_ci/playstore.sh` (fastlane `supply`, configuration in `fastlane/`).
+Locally, build a bundle with `./gradlew :app:bundleRelease`; publishing from a dev machine is discouraged, prefer the workflow.
 
 # License
 
