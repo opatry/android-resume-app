@@ -15,7 +15,7 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - Update `Flow` state with `flow.update { it.copy(...) }`.
 - Named arguments whenever a boolean or nullable positional could be misread.
 - Multi-line parameter lists with a trailing comma once they no longer fit on one line.
-- No wildcard imports.
+- No wildcard imports; import each symbol by name, including `LucideIcons` members.
 - Nullability: never `!!`; handle the `null` case or make the type non-null upstream.
 - `suspend` functions over callbacks. Rethrow `CancellationException`; never catch `Error`.
 
@@ -23,30 +23,45 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 
 - Code states *what*; a comment exists only to state *why*.
 - No comment excusing a poor implementation or documenting a workaround: fix the implementation.
-- Comments are legitimate for behavior outside our control (platform quirks, external contracts) and for non-obvious intent.
+- Comments are legitimate for behavior outside our control (platform quirks, external contracts such as the gist payload) and for non-obvious intent in custom code.
 - KDoc only on public APIs where the signature does not tell the story.
+
+## Package layout
+
+- `net.opatry.resume` root: `data/`, `di/`, `model/`, `presentation/`, `ui/`, plus the theme and components.
+- `data/`: repositories, network mappers, DTO-to-model mapping. Only place that imports wire DTOs.
+- `model/`: display and domain types the UI consumes.
+- `presentation/<screen>/`: the ViewModel and its `UiState`. Non-Compose, so it is unit-testable.
+- `ui/<screen>/`: `@Composable` screens only. A `presentation/` file must not import from `ui/`.
+- Rule that applies once it exists: one domain rule has one home (a `model/` property or function); consumers call it rather than re-deriving it.
 
 ## ViewModels
 
 - Do not bootstrap state in `init {}`. Start with an `Idle` or `Loading` default and expose a `loadXxx()` function that the UI (or a test) calls.
-- Model screen state as one sealed `UiState` interface (`Idle | Loading | Ready(...)`, plus error or empty states as needed). State must describe the whole screen at any moment.
+- Model screen state as one sealed `UiState` interface (`Idle | Loading | Ready(...)`, plus `Empty` and `Error` where the screen can reach them). State must describe the whole screen at any moment.
 - Public APIs use action verbs (`loadXxx`, `refresh`, `submit`), not `onXxx`. `onXxx` names are for callbacks.
 - Public functions launch coroutines in `viewModelScope`. Internal and private helpers do not start coroutines.
 - Persistent state goes in `StateFlow`. One-shot events (snackbar, navigation) go in `SharedFlow`, never in state.
+- Derived flags (refreshing, can-submit) are computed here, not in composables.
 
 ## Data and errors
 
 - Repositories expose `suspend` functions or `Flow`s; they never touch UI types.
-- Failures become a typed error the ViewModel turns into `UiState.Error` with a retry action. Do not swallow exceptions silently.
-- Network calls run off the main thread and have timeouts. Never catch `Throwable` or `Error`; rethrow `CancellationException`.
+- DTOs are wire-only: every property carries an explicit `@SerialName`, and only `data/` maps them.
+- Failures become a typed error the ViewModel turns into `UiState.Error` with a retry action.
+- No failure may be silent. A swallowed exception surfaces as typed state carrying its cause, and the catch site logs it. Catch `Exception`, rethrow `CancellationException`, let `Error` crash.
+- A failed refresh keeps the data already shown and marks it stale; it does not blank the screen.
+- Non-trivial mapping or sorting in a `Flow` runs on an explicit dispatcher (`flowOn`), not whatever dispatcher collects it.
+- Network calls run off the main thread and have timeouts.
 - Empty results are a distinct state (`Empty`), not an empty `Ready`.
 
 ## Compose UI
 
-- Each screen has two composables: a stateful entry point (ViewModel obtained with `viewModel()`, `collectAsStateWithLifecycle()`) and a stateless one taking `(uiState, callbacks…)`. Previews and UI tests use the stateless one.
+- Each screen has two composables: a stateful entry point (ViewModel obtained with `viewModel()` or `koinViewModel()`, `collectAsStateWithLifecycle()`) and a stateless one taking `(uiState, callbacks…)`. Previews and UI tests use the stateless one.
 - Previews: one per meaningful `UiState` variant, in light and dark, through a `PreviewParameterProvider`.
 - Extract sub-composables into a `component` package when a screen gets large enough that its tests or previews become hard.
 - All user-facing text goes through string resources.
+- Icons: Lucide only (`LucideIcons`). No `androidx.compose.material.icons` imports.
 - Use Material 3 components and `MaterialTheme` roles rather than literal colors, shapes, and sizes where a token fits.
 - Snackbar, not Toast, for in-app feedback.
 - Every screen stays usable in landscape and with the largest font: what does not fit scrolls.
@@ -54,5 +69,10 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 
 ## Tests
 
-- Tests use hand-written fakes; no mocking library.
-- Names are backtick sentences in Given/When/Then form, with `// Given`, `// When`, `// Then` comments.
+- Tests use hand-written fakes and seams (lambdas such as `now = { }`); no mocking library.
+- Behavior-first: test what the app does through the seam it uses (ViewModel, repository, mapper). One behavior, one test; nominal and error cases are separate behaviors.
+- Names are backtick behavior sentences, third person, with no `test` or `should` prefix. Name for the behavior, not the technique: `` `the feed still opens from cache when the network fails` `` rather than `` `testViewModelFetchError` ``.
+- Assertions are falsifiable by a production bug alone. Expected values are independent literals, never recomputed from the code under test.
+- "Nothing happens" needs a trip wire (a fake that throws past its limit), not a counter read at one instant.
+- Coroutine tests use `runTest` (`kotlinx-coroutines-test`), never `runBlocking`.
+- Compose UI tests are encouraged and run locally; CI does not need an emulator.
