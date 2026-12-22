@@ -215,18 +215,23 @@ private fun ContactSheet(profile: Profile, onOpenLink: (String) -> Unit, onDismi
         )
         Column {
             profile.websiteUrl?.let { website ->
-                ContactRow(stringResource(R.string.profile_website), LucideIcons.Globe) { onOpenLink(website) }
+                ContactRow(position = 0, stringResource(R.string.profile_website), LucideIcons.Globe) {
+                    onOpenLink(website)
+                }
             }
-            profile.links.forEach { link ->
-                ContactRow(link.network, socialNetworkIcon(link.network) ?: LucideIcons.Globe) { onOpenLink(link.url) }
+            profile.links.forEachIndexed { index, link ->
+                ContactRow(position = index + 1, link.network, socialNetworkIcon(link.network) ?: LucideIcons.Globe) {
+                    onOpenLink(link.url)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ContactRow(label: String, icon: ImageVector, onClick: () -> Unit) {
+private fun ContactRow(position: Int, label: String, icon: ImageVector, onClick: () -> Unit) {
     SheetRow(
+        position = position,
         title = label,
         onClick = onClick,
         leading = { Icon(icon, contentDescription = null) },

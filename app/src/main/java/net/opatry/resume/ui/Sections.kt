@@ -38,7 +38,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.R
+import net.opatry.resume.designsystem.paper.PaperDivider
 import net.opatry.resume.designsystem.paper.PaperStrip
 import net.opatry.resume.model.Job
 import net.opatry.resume.model.Project
@@ -103,6 +103,7 @@ private fun SheetTitle(title: String) {
 
 @Composable
 internal fun SheetRow(
+    position: Int,
     title: String,
     onClick: () -> Unit,
     overline: String? = null,
@@ -111,7 +112,7 @@ internal fun SheetRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Column {
-        HorizontalDivider(Modifier.padding(horizontal = SheetMargin))
+        PaperDivider(position, Modifier.padding(horizontal = SheetMargin))
         ListItem(
             headlineContent = {
                 Text(
@@ -139,6 +140,7 @@ fun JobList(jobs: List<Job>, listState: LazyListState, onJob: (index: Int) -> Un
     SectionContent(stringResource(R.string.section_work), listState) {
         itemsIndexed(jobs) { index, job ->
             SheetRow(
+                position = index,
                 title = job.position ?: stringResource(R.string.untitled),
                 onClick = { onJob(index) },
                 overline = job.company,
@@ -161,6 +163,7 @@ fun ProjectList(projects: List<Project>, listState: LazyListState, onProject: (i
         }
         itemsIndexed(projects) { index, project ->
             SheetRow(
+                position = index,
                 title = project.name ?: stringResource(R.string.untitled),
                 onClick = { onProject(index) },
                 supporting = project.period.label(),

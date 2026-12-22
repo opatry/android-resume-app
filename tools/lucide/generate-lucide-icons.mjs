@@ -11,8 +11,8 @@ const VERSION = "0.577.0";
 const STROKE_WIDTH = 1.75;
 
 const ICONS = {
-  "arrow-left": { name: "ArrowLeft", autoMirror: true },
   briefcase: { name: "Briefcase" },
+  "chevron-left": { name: "ChevronLeft", autoMirror: true },
   "circle-check": { name: "CircleCheck" },
   "external-link": { name: "ExternalLink", autoMirror: true },
   github: { name: "Github" },

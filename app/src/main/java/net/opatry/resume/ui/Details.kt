@@ -30,10 +30,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -127,15 +129,21 @@ private fun DetailContent(
                 .clickable(role = Role.Button, onClick = onBack)
                 .heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Icon(
-                LucideIcons.ArrowLeft,
+                LucideIcons.ChevronLeft,
                 contentDescription = stringResource(R.string.back),
-                modifier = Modifier.size(20.dp),
+                // The chevron only fills the middle of its box: this lines its tip up with the text below.
+                modifier = Modifier.offset(x = (-7).dp).size(20.dp),
                 tint = colors.primary,
             )
-            Text(parent, color = colors.primary, style = typography.labelLarge)
+            Text(
+                parent,
+                Modifier.offset(x = (-7).dp),
+                color = colors.primary,
+                style = typography.labelLarge,
+            )
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             logo()
@@ -178,6 +186,6 @@ private fun Highlight(highlight: String, onOpenLink: (String) -> Unit) {
 private fun LinkLabel(label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label)
-        Icon(LucideIcons.ExternalLink, contentDescription = null)
+        Icon(LucideIcons.ExternalLink, contentDescription = null, Modifier.size(ButtonDefaults.IconSize))
     }
 }
