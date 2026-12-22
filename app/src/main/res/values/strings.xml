@@ -36,6 +36,7 @@
     <string name="untitled">Untitled</string>
     <string name="learn_more">Learn more</string>
     <string name="projects_intro">Some significant projects I contributed to during my career.</string>
+    <string name="resume_loading">Loading the resume</string>
     <string name="resume_empty">The resume is empty.</string>
     <string name="error_network">No connection. Check your network and try again.</string>
     <string name="error_server">The resume source answered with an error (HTTP %1$d).</string>

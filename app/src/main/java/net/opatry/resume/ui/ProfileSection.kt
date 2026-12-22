@@ -22,6 +22,7 @@
 
 package net.opatry.resume.ui
 
+import android.animation.ValueAnimator
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -68,10 +69,14 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.ModalPaperSheet
+import net.opatry.resume.designsystem.theme.Motion
 import net.opatry.resume.designsystem.theme.PaperShadow
 import net.opatry.resume.model.Profile
 
@@ -208,17 +213,19 @@ private fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
             .size(PhotoSize)
-            .padding(PhotoBorder)
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        contentAlignment = Alignment.BottomCenter,
+            .padding(PhotoBorder),
     ) {
-        Icon(
-            LucideIcons.User,
+        PhotoPlaceholder(Modifier.fillMaxSize())
+        AsyncImage(
+            model = ImageRequest.Builder(LocalPlatformContext.current)
+                .data(pictureUrl)
+                // Coil does not follow the animation setting of the device.
+                .crossfade(if (ValueAnimator.areAnimatorsEnabled()) Motion.PHOTO_FADE_MS else 0)
+                .build(),
             contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
         )
-        AsyncImage(pictureUrl, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
 
