@@ -9,7 +9,7 @@ This repository is self-contained: it never assumes any other checkout exists on
 
 - `:app` — the application: `MainActivity` (Compose), `ResumeApp`, the resume screen, Play Store identity (`net.opatry.resume`).
 - `:design-system` — Compose theme, fonts, Lucide icons and shared components (`net.opatry.resume.designsystem`). Every Compose UI module depends on it.
-- `:json-resume` — JSON Resume model and Ktor loader (pure JVM).
+- `:json-resume` — JSON Resume wire model and Ktor loader (pure JVM, package `net.opatry.json.resume`). DTOs live here and never reach the UI.
 
 The legacy View/XML modules (`:profile`, `:profile-ui`, `:work-project`, `:work-project-ui`, `:kravatar`, `:utils`) were removed. Do not reintroduce XML layouts.
 
@@ -52,8 +52,10 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 
 - Dependency versions live in `gradle/libs.versions.toml`. Prefer a BOM when the library publishes one (Compose, Ktor, kotlinx-coroutines) and let it set the version.
 - Build scripts are Kotlin DSL (`build.gradle.kts`, `settings.gradle.kts`), one per module. Versions and plugins come from `gradle/libs.versions.toml` only.
+- Root `build.gradle.kts` must declare every versioned plugin alias (`apply false`) before a module applies it (AGP 9).
 - minSdk is 26, the minimum for adaptive launcher icons. Launcher icons are adaptive XML only (`mipmap-anydpi-v26`); no bitmap launcher icons.
 - Local (non-CI) builds always have versionCode 1: only the CI-computed code is ever uploaded.
+- Serialization is kotlinx-serialization only (no Gson, no Moshi). Every wire DTO property carries an explicit `@SerialName`, even when it matches the Kotlin name: the annotation is the contract. The shared `Json` mapper uses `ignoreUnknownKeys = true`.
 - The resume is fetched at runtime from a GitHub gist (`json_resume_github_*` in `values/strings.xml`), not bundled. The fetch must handle loading, error and empty states.
 - Build and tests run in CI (`.github/workflows/`); keep them green.
 
@@ -67,19 +69,33 @@ Current (in use now):
 
 Target (tracked in issues, not yet done):
 - Navigation 3 (see the `navigation-3` skill).
-- Koin with the Koin Compiler Plugin for DI (#50; Koin v4 migration #31).
+- Koin 4 with the Koin Compiler Plugin for DI (#50; Koin v4 migration #31). See the DI rules below.
 - Firebase Crashlytics (#2).
 - AboutLibraries for credits (#4).
 
 ## Architecture
 
-Simple MVVM. No clean-architecture layers beyond this.
+Plain MVVM, no use cases, no repository interfaces, no clean-architecture layers beyond the chain below. The sibling projects (`book-reading-android`, `family-app`) use the same shape; their rules are adopted here.
 
-- Screen: a stateful entry point (ViewModel via `viewModel()`, state via `collectAsStateWithLifecycle()`) and a stateless composable taking `(uiState, callbacks…)`. See `CODING_GUIDELINES.md`.
-- ViewModel: one sealed `UiState` for the whole screen (`Idle | Loading | Ready | Empty | Error`). It exposes `loadXxx()`/`refresh()` and calls repositories from `viewModelScope`.
-- Repository: a suspend function or flow that owns the data source (network today, cache later). It returns domain data and maps failures for the ViewModel, which turns them into `Error` state with a retry action.
-- Network: one Ktor `HttpClient` per app. Do not create clients inside composables.
-- Known crashes to fix under this architecture (issue #49): leaving the app from an open pane section, and launching without network.
+Layer chain, one direction only:
+
+`:json-resume` (wire DTO) → `data/` (repository + mappers) → `model/` (display/domain types) → `presentation/` (ViewModel + `UiState`) → `ui/` (`@Composable` screens only)
+
+- DTOs never reach the UI. All DTO ⇄ model mapping lives in `data/`.
+- A ViewModel must not import from `ui/`. Colors and palettes stay in the theme, not in the ViewModel.
+- Screen state is one sealed `UiState` for the whole screen (`Idle | Loading | Ready | Empty | Error`). It describes the screen at any moment; derived flags are computed in the ViewModel.
+- Repositories expose `suspend` functions or `Flow`s. A `suspend refresh()` fetches, maps and stores, then publishes.
+- Failures are typed and carried in `UiState.Error` with a retry action. Nothing fails silently: the catch site logs the cause as well. A failed refresh keeps whatever data is already shown and says it is stale.
+- If a cache is added, it is the single source of truth: screens observe the cache, and the network only writes through it. Until then, the repository owns the network call directly.
+- Network: one Ktor `HttpClient` per app, injected, never created inside a composable.
+
+DI rules, for when Koin lands (#50):
+- Koin 4 Compiler Plugin DSL only: plugin `io.insert-koin.compiler.plugin`, BOM `koin-bom`, `koin-core` + `koin-android`. No Hilt, no Dagger, no Koin annotations, no KSP.
+- One module per feature file in `di/`, composed into `appModule` via `includes()`. Declare modules leaf-first: top-level vals initialize in order and `includes()` captures eagerly.
+- Required collaborators must be real constructor parameters: defaulted parameters are invisible to the graph.
+- One ViewModel per screen exposing `StateFlow<UiState>`, obtained with `koinViewModel()`.
+
+Known crashes to fix under this architecture (issue #49): leaving the app from an open pane section, and launching without network.
 
 ## Rules and skills
 
@@ -88,7 +104,12 @@ Simple MVVM. No clean-architecture layers beyond this.
 
 ## Testing
 
-- No mocking library: tests use hand-written fakes and assert on behavior (state, emitted events, stored data), not on calls.
+- No mocking library. Tests use hand-written fakes and seams (lambdas for clock or connectivity), not mocks.
+- Behavior-first: a test drives a realistic scenario through the seam the app uses (ViewModel, repository, mapper) and asserts an outcome the product depends on. Per-function unit tests only for branchy pure logic or to localize a failure.
+- No tautological assertions: expected values are independent literals, never recomputed from the input the code under test received.
+- "Nothing happens" claims need a trip wire (a fake that throws once the limit is passed), not a counter read at one instant.
+- Fixture lock: a committed snapshot of the live resume JSON is decoded by a test; its name says so (prefix `fixture lock - …`).
+- Coroutine tests use `kotlinx-coroutines-test` (`runTest`), never `runBlocking`.
 - Every behavior change ships its test in the same change; a bug fix starts with a test that fails without the fix.
 
 ## Working with the agent (worktree flow)
@@ -97,7 +118,7 @@ Every task starts in a git worktree under `.claude/worktrees/` on its own branch
 
 1. Create the worktree on a task branch from `main`, and work only there. Name every git command with its target (`git -C <worktree> ...`) rather than `cd` chains.
 2. Commit on the task branch; verify in the worktree before finishing. A finished task is a commit on its branch, and the agent reports that and stops.
-3. Merging into local `main` is not part of finishing. Do it only when the user explicitly asks to merge or land the work. Then, from the main checkout: `git merge --no-ff <task>`, one merge commit per task.
+3. Merging into local `main` is not part of finishing. Do it only when the user explicitly asks to merge or land the work. Then: refresh `main` in the main checkout, rebase the task branch onto it (`git -C <worktree> rebase main`, re-verify after resolving any conflict), and merge from the main checkout with `git merge --no-ff <task>`, one merge commit per task.
 4. Clean up only after a requested merge, in this order:
    - `git worktree remove <worktree-path>`. It refuses a dirty worktree, so unfinished work is never lost.
    - `git branch -d <task>`. Run it after the removal, since git refuses to delete a branch still checked out in a worktree. Lowercase `-d` refuses anything not merged into `main`.
