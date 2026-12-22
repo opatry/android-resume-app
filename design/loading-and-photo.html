@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Loading and photo placeholder</title>
+<meta name="claude:search" content="Interactive proposals for the My Resume Android app in its paper design language: photo placeholders cut from grey paper with a coloured tie, and loading feedback for the whole screen, inside a button and with a known progress. Pick a variant to see it on a phone. Issues 60 and 61.">
+<meta name="viewport" content="width=device-width">
+<style>
+@font-face{font-family:Familjen;font-weight:600;src:url(../design-system/src/main/res/font/familjen_grotesk_semi_bold.ttf)}
+@font-face{font-family:Familjen;font-weight:700;src:url(../design-system/src/main/res/font/familjen_grotesk_bold.ttf)}
+@font-face{font-family:Atkinson;font-weight:400;src:url(../design-system/src/main/res/font/atkinson_hyperlegible_next_regular.ttf)}
+@font-face{font-family:Atkinson;font-weight:600;src:url(../design-system/src/main/res/font/atkinson_hyperlegible_next_semi_bold.ttf)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../design-system/src/main/res/font/atkinson_hyperlegible_next_bold.ttf)}
+:root{color-scheme:light;--ink:#25113d;--soft:#523d6b;--desk:#c9b0e6;--suit:#35134a;--cast:#a98acb;--under:#ecdff8;--line:#d6bcf3;--p:#b42902;--pc:#ffdad2;--tie:#f0532d;--tie2:#f58f77}
+:root[data-tint=teal]{--p:#006a61;--pc:#84f6e6;--tie:#0b9a8d;--tie2:#60bdb5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Atkinson,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Familjen,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em}h2{font-size:clamp(27px,3.4vw,38px)}h3{font-size:24px;font-weight:600}h4{font-size:19px;font-weight:600}
+p{margin:10px 0 0;max-width:66ch}code{font-size:.92em;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+svg{display:block;overflow:visible}
+.band{padding:clamp(28px,4vw,52px) max(16px,calc((100vw - 1240px)/2))}
+.tune{position:sticky;top:0;z-index:50;background:var(--suit);color:#fff;padding:8px max(16px,calc((100vw - 1240px)/2));display:flex;flex-wrap:wrap;gap:4px 28px;font-size:15px}
+.tune a{color:#fff;align-self:center}.tune :focus-visible{outline-color:#fff}
+label{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px}
+select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:0;padding:5px 8px}
+input[type=range]{accent-color:var(--p)}output{min-width:3em;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:334px minmax(0,1fr);gap:28px clamp(32px,5vw,72px);align-items:start}
+.demo{position:sticky;top:64px}
+section{scroll-margin-top:64px}section+section{margin-top:72px}
+.opt{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:16px}
+.cards{display:grid;gap:36px 24px;margin-top:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+section h3{margin-top:44px}
+.card .bed{background:var(--desk);height:230px;display:grid;place-items:center;padding:16px;overflow:hidden}
+.card.on .bed{outline:4px solid var(--p);outline-offset:0}
+.card h4{margin-top:14px}.card p{margin-top:6px;font-size:16px;line-height:1.45}
+.leaf{background:#fff;box-shadow:2px 4px 0 var(--cast);width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:14px;position:relative}
+.pick{margin-top:10px;min-height:44px;color:var(--p);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.card.on .pick{text-decoration:none}
+/* phone */
+.phone{width:320px;height:580px;border-radius:36px;background:var(--desk);overflow:hidden;position:relative;box-shadow:0 0 0 7px var(--suit);margin:7px;font-size:15px;line-height:1.4}
+.phone .bar{height:32px;padding:9px 26px;font-size:13px;font-weight:600;line-height:1.2}
+.sheet{position:absolute;inset:38px 14px 14px;background:#fff;box-shadow:1.5px 3px 0 var(--cast);padding:26px 22px}
+.sheet h5{font:700 30px/1.08 Familjen,sans-serif;margin:0}.sheet p{margin-top:12px}.sheet .sub{color:var(--soft);margin-top:4px}
+.mid{position:absolute;inset:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}.mid p{margin:0}
+.fill{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 7px 0;width:320px}
+.ctl button{min-height:44px;padding:0 13px;box-shadow:inset 0 0 0 1.75px var(--p);color:var(--p);font-weight:600;font-size:15px}.ctl button:active{background:var(--pc)}
+.now{font-size:15px;margin:10px 7px 0;width:320px;color:var(--soft)}
+/* print held by a paperclip, as in the app */
+.photo{--k:1;width:calc(88px*var(--k));height:calc(100px*var(--k));padding:calc(6px*var(--k));transform:rotate(-2deg);background:#fff;box-shadow:calc(1.5px*var(--k)) calc(2.5px*var(--k)) 0 var(--cast),inset 0 0 0 1px var(--line);flex:none}
+.photo svg{width:100%;height:100%}
+.sheet .photo{margin:-12px 0 20px 6px}
+.wire{position:absolute;left:58px;top:-12px;width:20px;height:60px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+/* buttons */
+.b{min-height:52px;padding:0 22px;background:var(--p);color:#fff;font-weight:600;font-size:17px;box-shadow:3px 4px 0 var(--suit);transition:transform 90ms,box-shadow 90ms;display:inline-grid;place-items:center;position:relative;overflow:visible}
+.b>*{grid-area:1/1}.b .lab{display:flex;align-items:center;gap:12px}.b .off{visibility:hidden}
+.b:active,.b.flat{box-shadow:0 0 0 var(--suit);transform:translate(3px,4px)}
+.b.o{background:none;color:var(--p);box-shadow:inset 0 0 0 1.75px var(--p);transform:none}
+.b .rail{position:absolute;left:0;right:0;bottom:0;height:6px;width:100%;overflow:hidden}
+.bstage{flex-direction:column;gap:12px}.bstage>*{display:flex;flex-direction:column;align-items:center;gap:12px}
+.prog{height:150px!important}
+.note{background:var(--desk)}.note ul{margin:16px 0 0;padding-left:22px}.note li{margin:10px 0;max-width:72ch}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}.demo{position:static;justify-self:center}.tune{position:static}}
+@media(prefers-reduced-motion:reduce){.b{transition:none}}
+</style></head><body>
+<div class="band" style="padding-bottom:28px"><h1>Before the resume is there</h1>
+<p>Proposals for the photo placeholder (issue 61) and for loading feedback (issue 60). Choose a variant and it shows up on the phone, so the pieces can be judged together. Each has a code to refer to it.</p></div>
+<div class="tune">
+<a href="#photo">Photo placeholder</a><a href="#load">Whole screen</a><a href="#button">In a button</a><a href="#progress">Progress</a>
+<label>Tie colour <select id="tint"><option value="orange">Orange, release</option><option value="teal">Teal, debug</option></select></label>
+<label>Motion <select id="speed"><option value="1">Normal</option><option value=".33">3× slower</option><option value="0">Off, reduced motion</option></select></label>
+</div>
+<div class="band"><div class="cols">
+<aside class="demo"><div class="phone"><div class="bar">9:41</div><div class="sheet" id="sheet"></div></div>
+<div class="ctl"><button data-go="play">Load</button><button data-go="fail">Load offline</button><button data-go="hold">Keep loading</button></div>
+<p class="now" id="now" role="status"></p></aside>
+<main>
+<section id="photo"><h2>Photo placeholder</h2><p>Shown while the picture loads, and for good if it fails. Each is shown enlarged, then at its real size.</p>
+<div class="opt"><label>Tie <select id="tie"><option value="two">Two pieces</option><option value="three">Three pieces</option><option value="over" selected>Long, over the border</option><option value="none">None</option></select></label>
+<label>Tilt <input id="tilt" type="range" min="-20" max="20" value="9"><output id="tilt-o">9°</output></label>
+<label>Grey <select id="grey"><option value="lilac">Lilac grey</option><option value="neutral">Neutral grey</option></select></label></div>
+<div class="cards" id="c-photo"></div></section>
+<section id="load"><h2>Whole screen</h2><p>Replaces the circular indicator on the first load, when nothing says how long it will take.</p><div id="c-load"></div></section>
+<section id="button"><h2>In a button</h2><p>For an action that keeps its context, such as Retry. The button never changes width. Tap the first one to try it; the other two stay busy.</p><div class="cards" id="c-btn"></div></section>
+<section id="progress"><h2>Known progress</h2><p>Nothing in the app reports a progress today. This is ready for the day something does, such as a download.</p>
+<div class="opt"><label>Progress <input id="prog" type="range" min="0" max="100" value="62"><output id="prog-o">62%</output></label><div class="ctl" style="margin:0;width:auto"><button id="run">Run from 0 to 100</button></div></div>
+<div class="cards" id="c-prog"></div></section>
+</main></div></div>
+<section class="band note" style="margin:0"><h2>What I would pick</h2><ul>
+<li><b>Photo: P4</b>, long tie, lilac grey. The white collar sets the tie off, and it still reads as a person at 76 × 88 dp. The end of the tie sticks out of the print, so it has to go when the picture arrives. P3 is the plainest alternative.</li>
+<li><b>Whole screen: L1a.</b> The sheet already has the shape of the resume, so nothing jumps when the text arrives, and it reuses the photo placeholder. L2a is the best small, centred one, for places whose layout is not known in advance.</li>
+<li><b>Button: B1.</b> The same wire as L2, drawn with the stroke of the icons, and the label stays readable.</li>
+<li><b>Progress: G1.</b> The plainest, and the only one that shows small steps precisely.</li></ul>
+<h3 style="margin-top:32px">Rules that go with any choice</h3><ul>
+<li>Show nothing for the first 300 ms, so that a fast load does not flash. The phone above does this.</li>
+<li>With animations off, the drawing stands still and the text “Loading the resume” goes with it.</li>
+<li>Screen readers get the same text, once, whatever the drawing. The placeholder itself stays silent.</li>
+<li>A busy button ignores taps and keeps its full colour. It is working, not disabled.</li>
+<li>Today, Retry goes back to the full loading screen. Using the button variants means that the error state has to stay on screen while it retries.</li></ul></section>
+<script>
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(p,a,b)=>cl((p-a)/(b-a)),mix=(a,b,p)=>a+(b-a)*p;
+const out=t=>1-(1-t)**3,io=t=>t<.5?4*t**3:1-((2-2*t)**3)/2,mod=(a,b)=>((a%b)+b)%b;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const S={photo:'P4',load:'L1a',btn:'B1',tie:'over',tilt:9,grey:'lilac',speed:still.matches?0:1};
+let uid=0;
+
+/* One primitive: a cut piece and its hard shadow, which always falls down and right, whatever the angle of the piece. */
+const at=P=>P.map(q=>q.map(v=>+v.toFixed(2)).join()).join(' ');
+const turn=(P,d,[cx,cy])=>{const a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return P.map(([x,y])=>[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c])};
+const move=(P,x,y)=>P.map(q=>[q[0]+x,q[1]+y]);
+const face=(P,f,x='')=>`<polygon points="${at(P)}" style="fill:${f}${x}"/>`;
+const piece=(P,f,h=1.2,sh='#16051f59')=>(h>0?face(move(P,h*.55,h),sh):'')+face(P,f);
+const box=(x,y,w,h,a=0,b=0)=>[[x,y+a],[x+w,y-a],[x+w,y+h+b],[x,y+h-b]];
+const PAPER='#a98acb';
+
+/* ---------- photo placeholders, in dp: 76 x 88 ---------- */
+const G={lilac:['#4a3d5c','#6d5f80','#8a7c9d','#a799b8','#c2b6d0','#d9cfe4','#ece6f3'],neutral:['#4b484f','#6f6b74','#8a8690','#a5a1ab','#bfbcc4','#d6d4da','#ebeaed']};
+const necktie=(mode,d)=>{if(mode=='none')return'';const c=[38.5,60],r=P=>turn(P,d,c);
+ const knot=[[32.5,56],[44.5,56.8],[41.5,65],[35.5,64.4]];
+ if(mode=='two')return piece(r([[35.8,63.5],[41.4,64],[46,94],[31,94]]),'var(--tie)')+piece(r(knot),'var(--tie2)');
+ const e=mode=='over'?14:0;
+ return piece(r(e?[[32.6,81],[45,77],[47.5,95],[39,105],[30,96]]:[[33.6,74.5],[43.4,71],[47,98],[30,98]]),'var(--tie2)')+piece(r([[35.8,63.5],[41.4,64],[43.4+e*.12,71.4+e*.6],[33.6-e*.07,74.9+e*.5]]),'var(--tie)')+piece(r(knot),'var(--tie)')};
+const HEAD=g=>[[[[55,23],[53,38],[44,50],[33,49],[36,28]],g[1]],[[[22,24],[36,28],[33,49],[23,39]],g[2]],[[[22,24],[30,14],[45,12],[55,23],[36,28]],g[3]]];
+const NECK=g=>[[[31,42],[46,42],[47,57],[38,69],[30,57]],g[1]];
+const BUST=(g,s=[1,2,1,2])=>[[[[4,90],[8,70],[20,61],[24,90]],g[s[0]]],[[[20,61],[31,55],[38,69],[37,90],[24,90]],g[s[1]]],[[[46,55],[57,60],[54,90],[37,90],[38,69]],g[s[2]]],[[[57,60],[69,69],[73,90],[54,90]],g[s[3]]]];
+const all=L=>L.map(([p,f])=>piece(p,f)).join('');
+const ROUND='M5 90C5 68 20 57 38.5 57S72 68 72 90Z';
+const ART={
+P1:['Cut facets','Head and shoulders pieced from a few straight cuts, like the tie of the icon. Flat ground.',g=>all([NECK(g)])+all(BUST(g))+all(HEAD(g))],
+P2:['Full patchwork','The ground is patchwork too. The richest, and the busiest at real size.',g=>all([[[[-7,-9],[34,-9],[24,34],[-7,42]],g[5]],[[[34,-9],[78,-9],[78,30],[24,34]],g[6]],[[[-7,42],[24,34],[30,90],[-7,90]],g[4]],[[[24,34],[78,30],[78,90],[30,90]],g[5]]])+all([NECK(g)])+all(BUST(g,[0,1,0,1]))+all(HEAD([0,g[0],g[1],g[2]]))],
+P3:['Round cut','The familiar avatar outline, cut from patched paper. The easiest to recognise.',g=>{const i='r'+uid++,sh='style="fill:#16051f59"';return `<clipPath id="${i}a"><path d="${ROUND}"/></clipPath><clipPath id="${i}b"><circle cx="38.5" cy="32" r="17.5"/></clipPath><path d="${ROUND}" transform="translate(.7 1.2)" ${sh}/><g clip-path="url(#${i}a)">${all([[[[0,50],[30,50],[25,92],[0,92]],g[1]],[[[30,50],[50,50],[56,92],[25,92]],g[2]],[[[50,50],[78,50],[78,92],[56,92]],g[1]]])}</g><circle cx="39.2" cy="33.2" r="17.5" ${sh}/><g clip-path="url(#${i}b)">${all([[[[18,10],[44,10],[38,34],[18,40]],g[3]],[[[44,10],[60,10],[60,42],[38,34]],g[2]],[[[18,40],[38,34],[60,42],[60,54],[18,54]],g[1]]])}</g>`}],
+P4:['In a suit','Dark jacket, white collar and lapels, so the tie has a reason to be there.',g=>all([[[[31,42],[46,42],[47,60],[30,60]],g[2]],[[[24,58],[53,58],[56,90],[22,90]],'#fff'],[[[3,90],[7,70],[25,58],[34,90]],g[0]],[[[53,58],[70,69],[74,90],[44,90]],g[0]],[[[25,57],[30,55],[37,88],[31,90],[21,72]],g[1]],[[[52,57],[47,55],[41,88],[46,90],[57,72]],g[1]],[[[30,54],[38,60],[32,67],[27,59]],'#fff'],[[[47,54],[39,60],[45,67],[50,59]],'#fff']])+all(HEAD([0,g[2],g[3],g[4]]))],
+P5:['Strips','A portrait rebuilt from slanted strips that do not quite line up.',g=>[[78,14,33,33,1,1],[68,11,26,32,-1,2],[56,13,10,25,.8,1],[45,12,7,8,-.6,1],[35,11,16,11,1.2,2],[24,12,15,16.5,-1.4,3],[13,12,9,15,1,2]].map(([y,h,a,b,k,c],n)=>{const x=38.5+k*1.3;return piece([[x-a,y+k],[x+a,y-k],[x+b,y+h-k],[x-b,y+h+k]],g[c])}).join('')],
+P6:['Window','The silhouette is cut out of the print, and the shadow falls inside the hole. The quietest.',g=>{const i='w'+uid++,d=`<path d="${ROUND}"/><circle cx="38.5" cy="32" r="17.5"/>`;return face([[-7,54],[80,36],[80,90],[-7,90]],g[6])+`<clipPath id="${i}">${d}</clipPath><g clip-path="url(#${i})"><path d="M0 0h76v88H0z" style="fill:${g[1]}"/><g transform="translate(1.6 2.8)" style="fill:${g[3]}">${d}</g></g>`}]};
+const art=k=>{const i='p'+uid++;return `<clipPath id="${i}"><path d="M0 0h76v88H0z"/></clipPath><g clip-path="url(#${i})">${face(box(0,0,76,88),G[S.grey][k=='P2'||k=='P4'||k=='P6'?5:6])}<g transform="translate(4 5) scale(.93)">${ART[k][2](G[S.grey])}${S.tie=='over'?'':necktie(S.tie,S.tilt)}</g></g>${S.tie=='over'?`<g transform="translate(4 5) scale(.93)">${necktie('over',S.tilt)}</g>`:''}`};
+const photo=(k,z=1)=>`<div class="photo" style="--k:${z}"><svg viewBox="0 0 76 88" aria-hidden="true">${art(k)}</svg></div>`;
+
+/* ---------- loaders: pure functions of the elapsed seconds ---------- */
+const WIRE='M18 18V46a8 8 0 0 1-16 0V9a6 6 0 0 1 12 0V40';
+const CLIP='m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551';
+const trace=(d,s,w,c,bg)=>{const o=mod(s/1.5,1);return `<g fill="none" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" style="stroke:${c};opacity:${bg}"/><path d="${d}" pathLength="100" stroke-dasharray="${still0()?'100 0':'32 100'}" stroke-dashoffset="${still0()?0:32-o*132}" style="stroke:${c}"/></g>`};
+const still0=()=>S.speed==0;
+const inkline=(x,y,w,k,f='var(--line)',h=3)=>face(box(x,y,w,h,k,k),f);
+const mini=(dx,dy,r,h)=>{const c=[48+dx,48+dy],q=P=>turn(move(P,dx,dy),r,c);return piece(q(box(24,16,48,64)),'#fff',h,PAPER)+`<polygon points="${at(q(box(24,16,48,64)))}" style="fill:none;stroke:var(--line);stroke-width:1"/>`+face(q(box(30,23,12,14)),'var(--tie)')+[[46,25,18],[46,32,14],[30,46,36],[30,54,33],[30,62,35],[30,70,20]].map(([x,y,w],n)=>face(q(box(x,y,w,3,n%2?.4:-.4)),'var(--line)')).join('')};
+const TIE=[[[24,8],[49,10],[43,25],[31,24]],[[31.5,24],[42.5,25],[46,42],[28,38]],[[28,38],[46,42],[49,54],[24.5,59]],[[24.5,59],[49,54],[52,74],[21,71]],[[21,71],[52,74],[36,91]]],TC=['var(--tie)','var(--tie2)','var(--tie)','#a673d8','var(--tie)'];
+const tieAt=(i,p)=>p<=0?'':`<g opacity="${cl(p*3)}">${piece(move(turn(TIE[i],8,[37,16]),14,-14*(1-out(p))),TC[i],1.6+7*(1-out(p)),'#a98acb')}</g>`;
+/* positions match the profile printed on the phone sheet, 292 x 528 dp */
+const LINES=[[22,137,180,26],[22,175,226,12],[22,197,150,12],[22,232,238,12],[22,253,244,12],[22,274,226,12],[22,295,246,12],[22,316,232,12],[22,348,137,50]];
+const print=p=>{const k=mix(-16,0,out(p));return p<=0?'':`<g opacity="${cl(p*3)}" transform="translate(28 ${14+k}) rotate(-2 44 50)">${piece(box(0,0,88,100),'#fff',2.5+6*(1-p),PAPER)}<path d="M.5.5h87v99h-87z" style="fill:none;stroke:var(--line)"/><g transform="translate(6 6)">${art(S.photo)}</g></g>`};
+const front=`<g transform="translate(58 -12)" style="fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round"><path d="${WIRE}"/></g>`;
+const L={
+L1a:s=>print(cl(s/.35))+(s>.2?front:'')+LINES.map(([x,y,w,h],n)=>{const p=out(seg(s,.15+n*.07,.45+n*.07));if(!p)return'';const u=still0()?0:Math.max(0,Math.sin(Math.PI*seg(mod(s-1.5,2.4),n*.11,n*.11+.55)))*(s>1.5),k=[1,-.8,.6,-1.1][n%4];return `<g opacity="${cl(p*3)}">${piece(move(box(x,y,w,h,k,k*.5),0,-10*(1-p)-3*u),n==0?'var(--line)':n==8?'var(--pc)':'var(--under)',1.4+5*(1-p)+4*u,PAPER)}</g>`}).join(''),
+L1b:s=>{const t=still0()?2:mod(s,4.4);return print(1)+front+LINES.slice(0,8).map(([x,y,w,h],n)=>{const a=seg(t,n*.18,n*.18+.3),b=seg(t,2.5+n*.12,2.8+n*.12),k=[1.4,-1,.7,-1.6][n%4],yy=y+h/2,X=q=>x+w*q;return a>b?`<path d="M${X(b)} ${yy+k*(1-2*b)}L${X(a)} ${yy+k*(1-2*a)}" style="stroke:var(${n?'--soft':'--ink'});stroke-width:${n?1.75:4};stroke-linecap:round"/>`:''}).join('')},
+L2a:s=>`<g transform="translate(33 3) scale(1.5)">${trace(WIRE,s,1.6,'var(--ink)',.16)}</g>`,
+L2b:s=>{const t=still0()?1.2:mod(s,2.8),a=io(seg(t,0,1.1)),b=io(seg(t,1.6,2.6));return `<g transform="translate(33 3) scale(1.5)" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="${WIRE}" pathLength="100" stroke-dasharray="${Math.max(.01,(a-b)*100)} 200" stroke-dashoffset="${-b*100}" style="stroke:var(--ink);opacity:${a-b>.005?1:0}"/></g>`},
+L3a:s=>{const T=1.1,n=Math.floor(s/T),t=still0()?0:mod(s,T)/T,a=io(seg(t,0,.45)),b=io(seg(t,.45,.9)),u=Math.sin(Math.PI*seg(t,0,.9)),k=io(seg(t,.2,.8));
+ const next=mini(mix(3,0,k),mix(4,0,k),mix(-3,0,k),2.5),last=mini(mix(6,3,k),mix(8,4,k),mix(3,-3,k),2.5),go=a<1?mini(a*52,-a*5,a*9,2.5+u*4):mini(mix(52,6,b),mix(-5,8,b),mix(9,3,b),2.5+u*4);return a<1?last+next+go:go+last+next},
+L3b:s=>{const u=still0()?1:(1-Math.cos(s*2.4))/2;return [2,1,0].map(i=>{const r=(1-i)*-15*u,P=turn([[48,48]],r,[48,100])[0];return mini(P[0]-48+(1-u)*i*3,P[1]-48+(1-u)*i*4+4,r,2.5)}).join('')},
+L4a:s=>{const t=still0()?1.2:mod(s,2.7);return TIE.map((_,i)=>tieAt(i,seg(t,i*.15,i*.15+.3)*(1-seg(t,1.8+(4-i)*.1,2.05+(4-i)*.1)))).join('')},
+L4b:s=>[4,3,2,1,0].map(i=>{const d=still0()?8:4+11*Math.sin(s*3.1-i*.28);return piece(move(turn(TIE[i],d,[37,14]),12,0),TC[i],1.8,PAPER)}).join(''),
+L5a:s=>{const q=still0()?0:mod(s/.75,4),n=Math.floor(q),p=io(seg(q-n,.15,.9)),W=[0,1,2,1,0],x=mix(W[n],W[n+1],p)*31,u=Math.sin(Math.PI*p);return [0,1,2].map(i=>piece(box(5+i*31,38,24,24,i%2?.8:-.8,i%2?-.5:.6),'var(--under)',1.4,PAPER)).join('')+piece(turn(box(4+x,37-u*7,26,26),-4+u*10*(n<2?1:-1),[17+x,50-u*7]),'var(--p)',1.6+u*7,'#35134a')},
+L5b:s=>hop(s,17,14,48,31,['var(--tie)','#a673d8','var(--tie2)'],PAPER)};
+const hop=(s,x0,r,y,gap,col,sh,H=1)=>[0,1,2].map(i=>{const u=still0()?0:Math.max(0,Math.sin(Math.PI*seg(mod(s-i*.17,1.25),0,.6))),cx=x0+i*gap,cy=y-u*r*1.05;return piece(turn([[cx-r*.85,cy-r*.7],[cx+r*.8,cy-r*.9],[cx+r*.9,cy+r*.75],[cx-r*.75,cy+r*.85]],[-7,5,-3][i]+u*14,[cx,cy]),col[i],(1.6+u*7)*H,sh)}).join('');
+const AN={...L,
+ clipS:s=>trace(CLIP,s,1.75,'currentColor',.35),
+ hopS:(s,e)=>hop(s,8,6.2,14,19,Array(3).fill('currentColor'),e.dataset.sh,.4),
+ rail:(s,e)=>{const p=still0()?.5:(1-Math.cos(s*2.6))/2;return face([[p*64,0],[p*64+38,0],[p*64+36,6],[p*64-2,6]],e.dataset.c)}};
+const live=(k,vb,css,x='')=>`<svg data-an="${k}" viewBox="${vb}" style="${css}" aria-hidden="true" ${x}></svg>`;
+const loader=(k,big)=>k.startsWith('L1')?live(k,big?'0 0 292 528':'0 0 292 420',big?'position:absolute;inset:0;width:100%;height:100%':'height:198px;width:138px'):live(k,'0 0 96 96','width:96px;height:96px');
+
+/* ---------- buttons ---------- */
+const busyIn=(v,o)=>v=='B1'?`<span class="lab">${live('clipS','0 0 24 24','width:24px;height:24px')}Retrying</span>`:v=='B2'?`<span class="lab off">Retry</span>${live('hopS','0 0 54 24','width:54px;height:24px',`data-sh="${o?'#a98acb':'#16051f80'}"`)}`:`<span class="lab">Retry</span>${live('rail','0 0 100 6','',`class="rail" preserveAspectRatio="none" data-c="${o?'var(--p)':'var(--pc)'}"`)}`;
+const btn=(v,busy,o,x='')=>`<button class="b${o?' o':''}${busy&&!o?' flat':''}" ${busy?'aria-disabled="true" aria-label="Retrying"':''} ${x}>${v=='B1'?`<span class="lab off" aria-hidden="true"><i style="width:24px"></i>Retrying</span>`:v=='B2'?`<span class="off" style="width:54px"></span>`:''}${busy?busyIn(v,o):'<span class="lab">Retry</span>'}</button>`;
+
+/* ---------- known progress ---------- */
+const CUT=[0,34,58,97,126,160,187,222,251,280],PC=['var(--tie)','var(--tie2)','#a673d8','var(--tie)','#c9b0e6','var(--tie)','var(--tie2)','#a673d8','var(--tie)'];
+const PG={
+G1:p=>piece(box(0,12,280,18,.6,.4),'var(--under)',1.4,PAPER)+(p>0?piece([[0,9],[Math.max(3,p*280),8],[Math.max(1,p*280-5),33],[0,32]],'var(--p)',3,'#35134a'):''),
+G2:p=>piece(box(0,8,280,26,.6,.4),'var(--under)',1.4,PAPER)+PC.map((c,i)=>{const q=seg(p*9,i,i+1),k=i%2?3:-3,z=j=>j==0||j==9?0:(j%2?3:-3);return q?`<g opacity="${cl(q*3)}">${piece(move([[CUT[i]+z(i),7],[CUT[i+1]+z(i+1),8],[CUT[i+1]-z(i+1),34],[CUT[i]-z(i),33]],0,-12*(1-out(q))),c,1.8+6*(1-q),PAPER)}</g>`:''}).join(''),
+G3:p=>TIE.map((P,i)=>face(move(turn(P,8,[37,16]),14,0),'var(--under)')).join('')+TIE.map((_,i)=>tieAt(i,seg(p*5,i,i+1))).join('')};
+
+/* ---------- cards ---------- */
+const card=(kind,v,name,text,inner,cls='')=>`<div class="card" data-kind="${kind}" data-v="${v}"><div class="bed ${cls}"><div class="leaf ${kind=='btn'?'bstage':''}">${inner}</div></div><h4>${v}. ${name}</h4><p>${text}</p>${kind=='prog'?'':`<button class="pick" aria-label="Show ${v} on the phone">Show on the phone</button>`}</div>`;
+const photos=()=>{$('c-photo').innerHTML=Object.entries(ART).map(([k,[n,t]])=>card('photo',k,n,t,photo(k,1.35)+photo(k))).join('');mark()};
+$('c-load').innerHTML=[['Blank resume','The sheet of the resume, before it is written. It fills the whole screen.',[['L1a','Laid strips','Blank strips land one by one, then lift in turn, from top to bottom.'],['L1b','Handwritten','Slightly slanted lines are written, then erased. Flat, no shadow.']]],
+['Paperclip','The clip that holds the photo, on its own. One line, as thick as an icon.',[['L2a','Running wire','A length of dark wire runs along the clip. The closest to a spinner.'],['L2b','Bent into shape','The clip is drawn from one end, then slips away.']]],
+['Pile of sheets','The movement between sections, in miniature.',[['L3a','Shuffle','The top sheet slides aside and goes under the pile.'],['L3b','Fan','Three sheets spread and close, like looking for the right one.']]],
+['Tie','A simplified tie in five pieces. It continues the splash screen, and may repeat it too much.',[['L4a','Tied and untied','Pieces drop in place from the knot down, then come off.'],['L4b','Swinging','The tie hangs from its knot, and the lower pieces trail behind.']]],
+['Scraps','The smallest idea, and the most neutral.',[['L5a','Slip','The slip of the bottom bar moves over three blanks.'],['L5b','Hop','Three scraps lift one after the other.']]]]
+.map(([h,p,v])=>`<h3>${h}</h3><p>${p}</p><div class="cards">${v.map(([k,n,t])=>card('load',k,n,t,loader(k))).join('')}</div>`).join('');
+$('c-btn').innerHTML=[['B1','Paperclip and label','A small running wire next to the label, which says what is going on.'],['B2','Hopping scraps','Three scraps take the place of the label. Compact, but the label is gone.'],['B3','Held down','The button stays pushed onto its shadow while a slip goes back and forth along its edge.']]
+.map(([k,n,t])=>card('btn',k,n,t,`<span data-try="${k}">${btn(k,0)}</span><span>${btn(k,1,0,'tabindex="-1"')}${btn(k,1,1,'tabindex="-1"')}</span>`)).join('');
+$('c-prog').innerHTML=[['G1','Strip','A coloured strip is laid over a blank one. Its end is cut at a slant.','0 0 283 42'],['G2','Patchwork','Nine pieces drop in place, one after the other. Steps rather than a smooth line.','0 0 283 42'],['G3','Tie','The tie is completed from the knot down. For a full screen only.','0 0 96 96']]
+.map(([k,n,t,vb])=>card('prog',k,n,t,`<svg data-pg="${k}" viewBox="${vb}" style="width:${k=='G3'?110:'84%'};${k=='G3'?'width:110px;height:110px':''}" role="img"></svg>`,'')).join('');
+const progress=v=>{$('prog').value=v;$('prog-o').textContent=Math.round(v)+'%';document.querySelectorAll('[data-pg]').forEach(e=>{e.innerHTML=PG[e.dataset.pg](v/100);e.setAttribute('aria-label',Math.round(v)+'%')})};
+const mark=()=>document.querySelectorAll('.card').forEach(c=>{const on=S[c.dataset.kind]==c.dataset.v,b=c.querySelector('.pick');c.classList.toggle('on',on);if(b){b.setAttribute('aria-pressed',on);b.textContent=on?'On the phone':'Show on the phone'}});
+
+/* ---------- phone ---------- */
+let state='',timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));
+const show=s=>{state=s;$('sheet').innerHTML={
+blank:'',
+loading:loader(S.load,1).replace(/^/,S.load.startsWith('L1')?'':'<div class="mid">')+(still0()&&!S.load.startsWith('L1')?'<p>Loading the resume</p>':'')+(S.load.startsWith('L1')?(still0()?'<p style="position:absolute;bottom:20px;left:22px">Loading the resume</p>':''):'</div>'),
+ready:`${photo(S.photo)}<svg class="wire" viewBox="0 0 20 60" aria-hidden="true"><path d="${WIRE}"/></svg><h5>Olivier Patry</h5><p class="sub">Engineering Manager &amp; Senior software engineer</p><p>Engineering Manager with 15 years of experience, including 9 years leading mobile development teams. Proven track record in delivering high-quality software, and fostering team growth.</p><p style="margin-top:20px"><button class="b"><span>Get in touch</span></button></p>`,
+error:`<div class="mid"><p>No connection. Check your network and try again.</p>${btn(S.btn,0,0,'data-go="retry"')}</div>`,
+busy:`<div class="mid"><p>No connection. Check your network and try again.</p>${btn(S.btn,1)}</div>`}[s];
+$('now').textContent=`Photo ${S.photo}, loading ${S.load}, button ${S.btn}. `+({error:'Tap Retry on the phone.',loading:'Loading.',busy:'Retrying.'}[s]||'')};
+const go=a=>{timers.forEach(clearTimeout);timers=[];
+ if(a=='retry'){show('busy');later(()=>show('ready'),2600);return}
+ if(a=='busy'){show('busy');return}if(a=='ready'){show('ready');return}
+ show('blank');later(()=>show('loading'),300);if(a=='play')later(()=>show('ready'),4300);if(a=='fail')later(()=>show('error'),2600)};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);
+ const p=e.target.closest('.pick');if(p){const c=p.closest('.card');S[c.dataset.kind]=c.dataset.v;mark();go({photo:'ready',load:'hold',btn:'busy'}[c.dataset.kind]);if(innerWidth<=820)document.querySelector('.demo').scrollIntoView({behavior:still.matches?'auto':'smooth'});return}
+ const t=e.target.closest('[data-try]');if(t&&!t._b){t._b=1;t.innerHTML=btn(t.dataset.try,1);setTimeout(()=>{t.innerHTML=btn(t.dataset.try,0);t._b=0},2600)}});
+
+/* ---------- options and clock ---------- */
+const refresh=()=>{photos();if(state=='ready')show('ready')};
+$('tie').onchange=e=>{S.tie=e.target.value;refresh()};$('grey').onchange=e=>{S.grey=e.target.value;refresh()};
+$('tilt').oninput=e=>{S.tilt=+e.target.value;$('tilt-o').textContent=S.tilt+'°';refresh()};
+$('tint').onchange=e=>document.documentElement.dataset.tint=e.target.value;
+$('speed').value=S.speed;$('speed').onchange=e=>{S.speed=+e.target.value;if(state=='loading')show('loading')};
+$('prog').oninput=e=>{cancelAnimationFrame(run);progress(+e.target.value)};let run=0;
+$('run').onclick=()=>{cancelAnimationFrame(run);const a=performance.now(),f=n=>{const p=cl((n-a)/3500);progress(p*100);if(p<1)run=requestAnimationFrame(f)};run=requestAnimationFrame(f)};
+let last=performance.now();const frame=n=>{const d=Math.min(.1,(n-last)/1000)*S.speed;last=n;
+ document.querySelectorAll('[data-an]').forEach(e=>{const r=e.getBoundingClientRect();if(e._t!=null&&(r.bottom<0||r.top>innerHeight))return;e._t=(e._t??0)+d;e.innerHTML=AN[e.dataset.an](still0()?1.4:e._t,e)});requestAnimationFrame(frame)};
+photos();progress(62);show('ready');requestAnimationFrame(frame);
+</script></body></html>
