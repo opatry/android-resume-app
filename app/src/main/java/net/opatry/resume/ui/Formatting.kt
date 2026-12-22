@@ -1,0 +1,43 @@
+/*
+ Copyright 2024 Olivier Patry
+
+ Permission is hereby granted, free of charge, to any person obtaining
+ a copy of this software and associated documentation files (the "Software"),
+ to deal in the Software without restriction, including without limitation
+ the rights to use, copy, modify, merge, publish, distribute, sublicense,
+ and/or sell copies of the Software, and to permit persons to whom the Software
+ is furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+ OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+
+package net.opatry.resume.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import net.opatry.resume.R
+import net.opatry.resume.model.MonthYear
+import net.opatry.resume.model.Period
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+/** "Mar 2019", in the locale of the device. */
+fun MonthYear.format(locale: Locale = Locale.getDefault()): String =
+    YearMonth.of(year, month).format(DateTimeFormatter.ofPattern("MMM yyyy", locale))
+
+/** "Mar 2019 - Sep 2024", or "Mar 2019 - Present" for a span that is still running. */
+@Composable
+fun Period.label(): String {
+    val present = stringResource(R.string.present)
+    return listOfNotNull(start?.format(), end?.format() ?: present).joinToString(" - ")
+}

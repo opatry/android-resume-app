@@ -28,44 +28,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import io.ktor.client.HttpClient
-import io.ktor.client.plugins.ClientRequestException
-import io.ktor.client.request.accept
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsChannel
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
-import io.ktor.http.isSuccess
-import io.ktor.utils.io.jvm.javaio.toInputStream
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.ExperimentalSerializationApi
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.decodeFromStream
-import net.opatry.json.resume.model.JsonResume
+import net.opatry.resume.designsystem.theme.MyResumeTheme
 import net.opatry.resume.diagnostics.AppLogger
 import net.opatry.resume.ui.ResumeScreen
-import net.opatry.resume.designsystem.theme.MyResumeTheme
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
     private val appLogger: AppLogger by inject()
-    private val httpClient: HttpClient by inject()
 
-    @ExperimentalSerializationApi
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().exitOnceTieLanded()
         super.onCreate(savedInstanceState)
@@ -77,41 +49,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
 
         setContent {
-            var resume by remember { mutableStateOf<JsonResume?>(null) }
-
-            LaunchedEffect(Unit) {
-                val githubUser = getString(R.string.json_resume_github_user)
-                val resumeGistId = getString(R.string.json_resume_github_gist_id)
-                val resumeFile = getString(R.string.json_resume_github_resume_file)
-                val gistUrl = "https://gist.githubusercontent.com/${githubUser}/${resumeGistId}/raw/${resumeFile}"
-
-                resume = runBlocking {
-                    val response = httpClient.get(gistUrl) {
-                        // Gist return text/plain content type, can't guess mime type from requested file
-                        contentType(ContentType.Text.Plain)
-                        accept(ContentType.Application.Json)
-                    }
-
-                    if (response.status.isSuccess()) {
-//                        val json = Json { ignoreUnknownKeys = true }
-                        return@runBlocking Json.decodeFromStream<JsonResume>(response.bodyAsChannel().toInputStream())
-                    } else {
-                        throw ClientRequestException(response, response.bodyAsText())
-                    }
-                }
-            }
-
             MyResumeTheme {
                 Surface {
-                    Crossfade(resume, label = "resume_loading") { state ->
-                        when (state) {
-                            null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator()
-                            }
-
-                            else -> ResumeScreen(state)
-                        }
-                    }
+                    ResumeScreen()
                 }
             }
         }
