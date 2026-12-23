@@ -99,6 +99,19 @@ class ResumeMapperTest {
         assertEquals(listOf("Note G"), projects.map { it.name })
     }
 
+    @Test
+    fun `given dates of a year or a month only, when mapping the resume, then nothing is made up`() {
+        // Given
+        val wire = decode("""{"work":[{"company":"Analytical Engine Co","startDate":"2025","endDate":"2026-04"}]}""")
+
+        // When
+        val period = wire.toResume().jobs.single().period
+
+        // Then
+        assertEquals(MonthYear(2025, null), period.start)
+        assertEquals(MonthYear(2026, 4), period.end)
+    }
+
     private fun decode(json: String): JsonResume = JsonResumeJson.decodeFromString(json)
 
 

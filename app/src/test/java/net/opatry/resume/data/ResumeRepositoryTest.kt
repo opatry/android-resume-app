@@ -48,7 +48,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
 import java.nio.channels.UnresolvedAddressException
-import java.text.ParseException
+import java.time.format.DateTimeParseException
 
 class ResumeRepositoryTest {
 
@@ -181,7 +181,7 @@ class ResumeRepositoryTest {
     @Test
     fun `given the client fails to parse a date, when refreshing the resume, then the refresh fails as unreadable`() = runTest {
         // Given
-        val repository = repository(clientFailingWith(ParseException("March 2019", 0)))
+        val repository = repository(clientFailingWith(DateTimeParseException("unreadable", "March 2019", 0)))
 
         // When
         val refresh = repository.refresh()

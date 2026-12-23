@@ -31,13 +31,14 @@ import net.opatry.resume.model.ProfileLink
 import net.opatry.resume.model.Project
 import net.opatry.resume.model.Resume
 import net.opatry.resume.model.SkillGroup
-import java.util.Calendar
-import java.util.Date
+import java.time.LocalDate
+import java.time.Year
+import java.time.YearMonth
 
 /** How the resume links to this app: listing it inside itself would be redundant. */
 private const val OWN_PROJECT_URL = "https://github.com/opatry/android-resume-app"
 
-/** The only place that reads wire DTOs. Dates were parsed by the wire layer in the default time zone, so they are read back the same way. */
+/** The only place that reads wire DTOs. */
 internal fun JsonResume.toResume(): Resume = Resume(
     profile = basics?.toProfile(),
     jobs = work.orEmpty().map { it.toJob() },
@@ -78,7 +79,9 @@ private fun JsonResume.Project.toProject() = Project(
     url = url,
 )
 
-internal fun Date.toMonthYear(): MonthYear {
-    val calendar = Calendar.getInstance().apply { time = this@toMonthYear }
-    return MonthYear(year = calendar.get(Calendar.YEAR), month = calendar.get(Calendar.MONTH) + 1)
+/** JSON Resume allows "2025", "2025-03" and "2025-03-17". Anything else fails the whole document. */
+private fun String.toMonthYear(): MonthYear = when (length) {
+    4 -> MonthYear(year = Year.parse(this).value, month = null)
+    7 -> YearMonth.parse(this).let { MonthYear(year = it.year, month = it.monthValue) }
+    else -> LocalDate.parse(this).let { MonthYear(year = it.year, month = it.monthValue) }
 }

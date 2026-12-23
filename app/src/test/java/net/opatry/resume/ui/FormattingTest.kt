@@ -20,30 +20,36 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.json.resume.model
+package net.opatry.resume.ui
 
-import kotlinx.serialization.KSerializer
-import kotlinx.serialization.descriptors.PrimitiveKind
-import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
-import java.text.SimpleDateFormat
-import java.util.Date
+import net.opatry.resume.model.MonthYear
+import org.junit.Assert.assertEquals
+import org.junit.Test
 import java.util.Locale
 
-// FIXME java.util.Date & java.text.SimpleDateFormat isn't KMP
-object DateSerializer : KSerializer<Date> {
-    private val format = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+class FormattingTest {
 
-    override val descriptor: SerialDescriptor =
-        PrimitiveSerialDescriptor("Date string to Java Date", PrimitiveKind.STRING)
+    @Test
+    fun `given a date known to the year only, when formatting it, then only the year is shown`() {
+        // Given
+        val date = MonthYear(2025, null)
 
-    override fun serialize(encoder: Encoder, value: Date) {
-        encoder.encodeString(format.format(value))
+        // When
+        val text = date.format(Locale.ENGLISH)
+
+        // Then
+        assertEquals("2025", text)
     }
 
-    override fun deserialize(decoder: Decoder): Date {
-        return format.parse(decoder.decodeString())
+    @Test
+    fun `given a date known to the month, when formatting it, then the month and year are shown`() {
+        // Given
+        val date = MonthYear(2019, 3)
+
+        // When
+        val text = date.format(Locale.ENGLISH)
+
+        // Then
+        assertEquals("Mar 2019", text)
     }
 }
