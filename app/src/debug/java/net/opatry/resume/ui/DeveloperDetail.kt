@@ -32,10 +32,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import net.opatry.resume.R
+import net.opatry.resume.designsystem.component.PaperTabs
 import net.opatry.resume.designsystem.icon.LucideIcons
-import net.opatry.resume.designsystem.paper.PaperBar
-import net.opatry.resume.designsystem.paper.PaperBarItem
 
 /** The developer tools, in debug builds only: the release build never opens this sheet. */
 @Composable
@@ -50,21 +50,21 @@ fun DeveloperDetail(onBack: () -> Unit) {
         onBack = onBack,
     ) {
         item {
-            PaperBar(
-                items = listOf(
-                    PaperBarItem(stringResource(R.string.developer_tab_tooling), LucideIcons.Wrench),
-                    PaperBarItem(stringResource(R.string.developer_tab_design_system), LucideIcons.Package),
+            PaperTabs(
+                titles = listOf(
+                    stringResource(R.string.developer_tab_tooling),
+                    stringResource(R.string.developer_tab_design_system),
                 ),
                 selectedIndex = tab,
                 onSelect = { tab = it },
-                modifier = Modifier.padding(horizontal = SheetMargin),
+                modifier = Modifier.padding(start = SheetMargin, top = 16.dp, end = SheetMargin),
             )
         }
         if (tab == TOOLING) {
             item {
                 Text(
                     stringResource(R.string.developer_tooling_empty),
-                    Modifier.padding(horizontal = SheetMargin),
+                    Modifier.padding(start = SheetMargin, top = 28.dp, end = SheetMargin),
                     style = MaterialTheme.typography.bodyLarge,
                 )
             }
