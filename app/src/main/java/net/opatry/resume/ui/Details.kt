@@ -102,7 +102,7 @@ fun ProjectDetail(project: Project, onBack: () -> Unit, onOpenLink: (String) -> 
 
 /** The content of a detail sheet: the way back to [parent], then the text, then the actions. */
 @Composable
-private fun DetailContent(
+internal fun DetailContent(
     parent: String,
     title: String,
     subtitle: String,

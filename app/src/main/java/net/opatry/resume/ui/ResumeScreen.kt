@@ -251,7 +251,7 @@ private val ResumeFailure.icon: ImageVector
 
 /** What a sheet says when it has no content to show. The [icon] is required: no such state goes without one. */
 @Composable
-private fun StatusMessage(icon: ImageVector, message: String, action: @Composable () -> Unit = {}) {
+internal fun StatusMessage(icon: ImageVector, message: String, action: @Composable () -> Unit = {}) {
     Column(
         Modifier
             .fillMaxSize()

@@ -1,4 +1,6 @@
 [versions]
+org-json = "20240303"
+about-libraries = "15.3.0"
 
 # App version name, the release tag is `v<app>`. The version code comes from CI.
 app = "0.1.0"
@@ -40,6 +42,8 @@ koin-compiler-plugin = "1.2.4"
 kover = "0.9.11"
 
 [libraries]
+org-json = { module = "org.json:json", version.ref = "org-json" }
+about-libraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "about-libraries" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinx-coroutines" }
 
@@ -99,6 +103,7 @@ ktor-client = [
 coil = ["coil-compose", "coil-network-ktor3"]
 
 [plugins]
+about-libraries = { id = "com.mikepenz.aboutlibraries.plugin", version.ref = "about-libraries" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

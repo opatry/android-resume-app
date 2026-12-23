@@ -1,3 +1,7 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import com.mikepenz.aboutlibraries.plugin.DuplicateMode
+import com.mikepenz.aboutlibraries.plugin.DuplicateRule
+import com.mikepenz.aboutlibraries.plugin.StrictMode
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.compose.compiler)
@@ -5,6 +9,7 @@ plugins {
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.koin.compiler.plugin)
+    alias(libs.plugins.about.libraries)
 }
 
 // Play Store needs versionCode to climb on every upload. The publish workflow computes it from its run
@@ -72,13 +77,46 @@ android {
         }
     }
 
-    kotlin {
-        jvmToolchain(17)
+}
+
+// Offline mode downloads no SPDX text: license_config/licenses vendors the texts of the allowed licenses.
+// A dependency bringing a license outside the allow-list fails the build instead of shipping unreviewed.
+aboutLibraries {
+    collect {
+        configPath = file("$rootDir/license_config")
+        offlineMode = true
+        fetchRemoteLicense = true
+        fetchRemoteFunding = false
+        includePlatform = false
+    }
+    library {
+        duplicationMode = DuplicateMode.MERGE
+        duplicationRule = DuplicateRule.SIMPLE
+    }
+    license {
+        strictMode = StrictMode.FAIL
+        allowedLicenses.addAll(
+            "Apache-2.0",
+            "MIT",
+            "BSD-3-Clause",
+            "Android Software Development Kit License",
+            "ASDKL",
+        )
+    }
+}
+
+// The AboutLibraries core ships Java 21 bytecode: the toolchain is 21, the target stays 17 like the rest of the app.
+kotlin {
+    jvmToolchain(21)
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
 dependencies {
     testImplementation(libs.junit)
+    // The AboutLibraries core reads its blob with org.json: the JVM one, since the Android stub throws in unit tests.
+    testImplementation(libs.org.json)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.ktor.client.mock)
     testImplementation(libs.mockk)
@@ -113,6 +151,7 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
+    implementation(libs.about.libraries.core)
 
     // release only: debug builds log to Logcat and never send reports
     releaseImplementation(platform(libs.firebase.bom))

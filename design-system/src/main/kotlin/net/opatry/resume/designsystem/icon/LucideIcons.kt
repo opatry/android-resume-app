@@ -122,6 +122,25 @@ object LucideIcons {
         )
     }
 
+    val Info: ImageVector by lazy {
+        lucideIcon(
+            name = "Info",
+            autoMirror = false,
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z",
+            "M12 16v-4",
+            "M12 8h.01",
+        )
+    }
+
+    val Mail: ImageVector by lazy {
+        lucideIcon(
+            name = "Mail",
+            autoMirror = false,
+            "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7",
+            "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z",
+        )
+    }
+
     val Linkedin: ImageVector by lazy {
         lucideIcon(
             name = "Linkedin",

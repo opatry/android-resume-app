@@ -31,6 +31,18 @@
     <string name="dismiss">Dismiss</string>
     <string name="get_in_touch">Get in touch</string>
     <string name="profile_website">Website</string>
+    <string name="about_app">About this app</string>
+    <string name="about_intro">A resume, shown as sheets of paper. It is also a lab where I try bleeding-edge Android and CI practices, in the open.</string>
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_write">Write to me</string>
+    <string name="about_source">Source code on GitHub</string>
+    <string name="about_credits">Open source credits</string>
+    <string name="about_developer">Developer tools</string>
+    <string name="about_open_source">Open source</string>
+    <string name="about_open_source_intro">The libraries and fonts this app is built with, and their licences.</string>
+    <string name="credits_error">The credits could not be read.</string>
+    <string name="developer_summary">Tools for the debug build only. Resets, mock answers and the design system catalogue come here.</string>
+    <string name="contact_email_fallback" translatable="false">olivier.patry@gmail.com</string>
     <string name="highlights">Highlights</string>
     <string name="present">Present</string>
     <string name="untitled">Untitled</string>

@@ -32,11 +32,13 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +79,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
+import net.opatry.resume.designsystem.component.PaperOutlinedButton
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.ModalPaperSheet
 import net.opatry.resume.designsystem.theme.Motion
@@ -100,6 +103,7 @@ internal fun ProfileSection(
     listState: LazyListState,
     reveal: ProfileReveal,
     onOpenLink: (String) -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     var isContactOpen by rememberSaveable { mutableStateOf(false) }
     val hasContacts = profile.websiteUrl != null || profile.links.isNotEmpty()
@@ -134,6 +138,21 @@ internal fun ProfileSection(
                         PaperButton(onClick = { isContactOpen = true }) {
                             Text(stringResource(R.string.get_in_touch))
                         }
+                    }
+                }
+            }
+            item {
+                Box(
+                    Modifier
+                        .graphicsLayer { alpha = reveal.item(ProfileItem.Button) }
+                        .fillMaxWidth()
+                        .padding(start = SheetMargin, top = 4.dp, end = SheetMargin, bottom = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    PaperOutlinedButton(onClick = onOpenAbout) {
+                        Icon(LucideIcons.Info, contentDescription = null, Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.about_app))
                     }
                 }
             }
