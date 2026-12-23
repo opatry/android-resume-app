@@ -40,7 +40,7 @@ Icon, colours, type and icons are described in the [brand reference](design/bran
 Release builds wear an orange tie, debug builds a teal one.
 
 - `node tools/brand/generate-brand-assets.mjs --png` regenerates the launcher icon, the IDE icon and the store images.
-- `node tools/store/generate-store-screenshots.mjs <captures folder>` regenerates the store screenshots from captures of the release build.
+- `node tools/store/generate-store-screenshots.mjs <captures folder>` regenerates the store screenshots from captures of a release build made with `./gradlew :app:assembleRelease -Pstore.screenshots=true`.
 - `node tools/lucide/generate-lucide-icons.mjs` regenerates the [Lucide](https://lucide.dev) icon set.
 
 ## JSON Resume MCP server

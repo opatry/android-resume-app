@@ -20,6 +20,9 @@ plugins {
 val isPublishedBuild = findProperty("ci.version.code") != null
 val versionCodeValue = ((findProperty("ci.version.code") as? String)?.toIntOrNull() ?: 1).coerceAtLeast(1)
 
+// The store screenshots show the initials of other companies instead of their logos: -Pstore.screenshots=true.
+val storeScreenshots = (findProperty("store.screenshots") as? String).toBoolean()
+
 android {
     namespace = "net.opatry.resume"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -32,6 +35,7 @@ android {
         versionCode = versionCodeValue
         versionName = libs.versions.app.get()
         manifestPlaceholders["crashlyticsCollectionEnabled"] = isPublishedBuild
+        buildConfigField("boolean", "SHOW_THIRD_PARTY_LOGOS", "${!storeScreenshots}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
