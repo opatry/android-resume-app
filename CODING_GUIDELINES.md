@@ -59,7 +59,7 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 ## Compose UI
 
 - Each screen has two composables: a stateful entry point (ViewModel obtained with `viewModel()` or `koinViewModel()`, `collectAsStateWithLifecycle()`) and a stateless one taking `(uiState, callbacks…)`. Previews and UI tests use the stateless one.
-- Previews: one per meaningful `UiState` variant, in light and dark, through a `PreviewParameterProvider`.
+- Previews: one per meaningful `UiState` variant, in light only (the app is light only), through a `PreviewParameterProvider`.
 - Extract sub-composables into a `component` package when a screen gets large enough that its tests or previews become hard.
 - All user-facing text goes through string resources.
 - Icons: Lucide only (`LucideIcons`). No `androidx.compose.material.icons` imports. In a button, use `ButtonIcon`, never a plain `Icon`: it draws the icon heavier, to match the label.
