@@ -129,19 +129,21 @@ class MockAnswersTest {
     }
 
     @Test
-    fun `given a mock was used by a run of the app, when the app starts again, then the source answers`() = runTest {
+    fun `given a mocked error, when retrying, then the source answers`() = runTest {
         // Given
-        val client = client(MockAnswer.Empty)
-        val firstRun = List(2) { (JsonResumeClient(client).fetch(URL) as FetchResult.Fetched).body }
+        val client = JsonResumeClient(client(MockAnswer.ServerError))
+        try {
+            client.fetch(URL)
+            fail("Expected a server error")
+        } catch (error: JsonResumeHttpException) {
+            assertEquals(503, error.statusCode)
+        }
 
         // When
-        val nextRun = HttpClient(MockEngine { respond(SOURCE_BODY) })
-            .withMockAnswers(MockAnswerStore(File(folder.root, "mock")))
-        val body = (JsonResumeClient(nextRun).fetch(URL) as FetchResult.Fetched).body
+        val retry = client.fetch(URL)
 
         // Then
-        assertEquals(listOf("{}", "{}"), firstRun)
-        assertEquals(SOURCE_BODY, body)
+        assertEquals(SOURCE_BODY, (retry as FetchResult.Fetched).body)
     }
 
     @Test
