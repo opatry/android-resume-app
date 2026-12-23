@@ -51,7 +51,7 @@ private val RestHeight = 0.5.dp
 private val WaveLift = 0.8.dp
 private val LandingDrop = 5.dp
 private val ButtonWidth = 146.dp
-private val AboutButtonWidth = 192.dp
+private val AboutButtonWidth = 198.dp
 
 private enum class Grey(val paper: Color, val shadow: Color) {
     Strong(Color(0xFFCCCACE), Color(0xFFA3A0A6)),

@@ -240,7 +240,7 @@ private fun LinkLabel(label: String) {
 /** The label of a button that starts with an icon. */
 @Composable
 internal fun IconLabel(icon: ImageVector, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         ButtonIcon(icon)
         Text(label)
     }

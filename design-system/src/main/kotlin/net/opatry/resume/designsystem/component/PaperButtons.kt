@@ -65,7 +65,7 @@ private val MinHeight = 52.dp
 private val ShadowX = 3.dp
 private val ShadowY = 4.dp
 
-/** Same thickness as the Lucide icons. */
+/** Same thickness as the Lucide icons outside buttons. */
 private val BorderWidth = 1.75.dp
 
 /** The movement already shows the press: the ripple is kept for focus and hover only. */
@@ -155,5 +155,5 @@ private fun RowScope.ButtonContent(content: @Composable RowScope.() -> Unit) {
 @Composable
 fun ButtonIcon(icon: ImageVector, modifier: Modifier = Modifier) {
     val heavyIcon = remember(icon) { icon.withStrokeWidth(HEAVY_STROKE) }
-    Icon(heavyIcon, contentDescription = null, modifier.size(20.dp))
+    Icon(heavyIcon, contentDescription = null, modifier.size(24.dp))
 }
