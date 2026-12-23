@@ -46,7 +46,6 @@ form select{width:100%;min-height:32px}
 .slip.suit{background:var(--suit);color:#f8edff}.slip.suit button{color:var(--ip)}
 .slip.hard{box-shadow:inset 0 0 0 1px var(--line),1.5px 3px 0 var(--cast)}.slip.suit.hard{box-shadow:1.5px 3px 0 #8a63ad}
 .slip.soft{box-shadow:0 3px 8px #0004,0 1px 3px #0003}
-.slip.problem .msg svg{color:var(--err)}.slip.suit.problem .msg svg{color:#ffb4ab}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
 td:nth-child(2){white-space:nowrap;font-weight:600}
@@ -67,7 +66,7 @@ code{font-size:.9em}pre{background:#f7effd;padding:14px;overflow:auto;font-size:
 <form id="f" onsubmit="return false">
   <div class="go"><button class="act" id="show">Show</button><button class="act" id="hide">Dismiss</button></div>
   <label>Screen<select name="screen"><option value="section">Section</option><option value="detail">Detail sheet</option><option value="modal">Modal sheet</option></select></label>
-  <label>Paper<select name="paper"><option value="">White slip</option><option value="suit">Dark slip (suit)</option></select></label>
+  <label>Paper<select name="paper"><option value="suit">Dark slip (suit)</option><option value="">White slip</option></select></label>
   <label>Shadow<select name="shadow"><option value="hard">Hard, as the sheets</option><option value="soft">Material default</option></select></label>
   <label>Tilt<select name="tilt"><option value="-0.6deg">-0.6°, as the top strip</option><option value="0deg">Level</option><option value="-1.2deg">-1.2°, as the tab slip</option></select></label>
   <label>Place<select name="place"><option value="above">Above the bottom bar</option><option value="over">Over the bottom bar</option></select></label>
@@ -92,7 +91,7 @@ code{font-size:.9em}pre{background:#f7effd;padding:14px;overflow:auto;font-size:
 <tr><td>Hard shadow</td><td>Tweak</td><td>The 6 dp soft shadow has no parameter. <code>drawBehind { … }.clipToBounds()</code> draws ours and cuts theirs off. Checked on an API 36 emulator.</td></tr>
 <tr><td>Cut edge</td><td>Tweak</td><td>A white slip on a white sheet needs the 1 dp line the sheets have: <code>Modifier.border</code>.</td></tr>
 <tr><td>Tilt</td><td>Tweak</td><td><code>graphicsLayer</code> first in the modifier chain, so that the shadow and the clip turn with the slip.</td></tr>
-<tr><td>Own entrance and exit</td><td>Tweak, fragile</td><td><code>SnackbarHost</code> always fades and grows from 80 %, with no parameter. A local <code>MaterialTheme(motionScheme)</code> can turn that off and hold the slip until our <code>graphicsLayer</code> movement ends. Checked on the emulator. It relies on which motion specs the host reads inside, so a Material upgrade can break it without a compile error.</td></tr>
+<tr><td>Own entrance and exit</td><td>Own host</td><td><code>SnackbarHost</code> always fades and grows, with no parameter. The app has <code>PaperSnackbarHost</code> instead: the same <code>SnackbarHostState</code> and <code>Snackbar</code>, with timeout and screen reader semantics redone.</td></tr>
 <tr><td>Icon</td><td>Native</td><td>No icon slot: a <code>Row</code> in the content.</td></tr>
 <tr><td>Action, close button</td><td>Native</td><td>Slots. Use the slot overload: <code>Snackbar(snackbarData)</code> draws a Material close icon, and the app is Lucide only.</td></tr>
 <tr><td>Large fonts</td><td>Native, manual</td><td>The slip grows with its text. <code>actionOnNewLine</code> is not automatic: we set it from the font scale and the label length.</td></tr>
@@ -104,21 +103,10 @@ code{font-size:.9em}pre{background:#f7effd;padding:14px;overflow:auto;font-size:
 <tr><td>Above a modal sheet</td><td>Not from the root</td><td><code>ModalBottomSheet</code> is its own window, over a root host. It needs a second host inside the sheet.</td></tr>
 <tr><td>Two slips stacked, a slip that follows a back gesture</td><td>Custom</td><td>The host shows one item and exposes no progress. Neither is needed here.</td></tr></table>
 
-<h2>Sketch</h2>
-<pre>SnackbarHost(hostState) { data -&gt;
-    Snackbar(
-        modifier = Modifier
-            .graphicsLayer { rotationZ = -0.6f; translationY = … }
-            .drawBehind { drawRect(PaperShadow, topLeft = Offset(1.5.dp.toPx(), 3.dp.toPx()), size = size) }
-            .clipToBounds(),          // cuts off the Material shadow
-            .border(1.dp, colors.outlineVariant), // the cut edge, so that white reads on a white sheet
-        shape = RectangleShape,
-        containerColor = colors.surface,
-        contentColor = colors.onSurface,
-        actionContentColor = colors.primary,
-        action = …,
-    ) { Row { Icon(…); Text(data.visuals.message) } }
-}</pre>
+<h2>In the app</h2>
+<pre>hostState.showPaperSnackbar(message, icon = null, actionLabel = null)
+…
+PaperSnackbarHost(hostState, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight))</pre>
 </main>
 <script>
 const $=i=>document.getElementById(i),f=$('f'),v=n=>f.elements[n].value;

@@ -29,6 +29,7 @@ object Motion {
     const val PEEK_MS = 220
     const val STRIP_MS = 220
     const val PROGRESS_MS = 300
+    const val SLIP_MS = 260
     const val STATE_FADE_MS = 300
     const val REVEAL_MS = 550
     const val PHOTO_FADE_MS = 700

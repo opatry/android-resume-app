@@ -32,6 +32,9 @@ val Desk = Color(0xFFC9B0E6)
 /** The hard shadow a sheet casts on the desk or on another sheet. */
 val PaperShadow = Color(0xFFA98ACB)
 
+/** The hard shadow of a dark slip: deeper than [PaperShadow], which would read as a light edge under it. */
+val SlipShadow = Color(0xFF8A63AD)
+
 private val Paper = Color(0xFFFFFFFF)
 private val Ink = Color(0xFF25113D)
 
