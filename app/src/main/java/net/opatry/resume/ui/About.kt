@@ -65,7 +65,10 @@ import net.opatry.resume.presentation.credits.CreditsUiState
 import net.opatry.resume.presentation.credits.CreditsViewModel
 import org.koin.androidx.compose.koinViewModel
 
-/** The app itself: what it is for, how to write to me, where its code is, then the credits and the developer tools. */
+/**
+ * The app itself: what it is for, how to write to me, where its code is, then the credits, the privacy policy
+ * and the developer tools.
+ */
 @Composable
 fun AboutDetail(
     email: String,
@@ -75,6 +78,7 @@ fun AboutDetail(
     onDeveloper: (() -> Unit)?,
 ) {
     var isVersionCodeShown by rememberSaveable { mutableStateOf(false) }
+    val privacyPolicyUrl = stringResource(R.string.privacy_policy_url)
     DetailList(
         parent = stringResource(R.string.section_profile),
         title = stringResource(R.string.about_app),
@@ -102,10 +106,19 @@ fun AboutDetail(
                 leading = { Icon(LucideIcons.Copyright, contentDescription = null) },
             )
         }
+        item {
+            SheetRow(
+                position = 1,
+                title = stringResource(R.string.about_privacy_policy),
+                onClick = { onOpenLink(privacyPolicyUrl) },
+                leading = { Icon(LucideIcons.ShieldCheck, contentDescription = null) },
+                trailing = { Icon(LucideIcons.ExternalLink, contentDescription = null) },
+            )
+        }
         if (onDeveloper != null) {
             item {
                 SheetRow(
-                    position = 1,
+                    position = 2,
                     title = stringResource(R.string.about_developer),
                     onClick = onDeveloper,
                     leading = { Icon(LucideIcons.Wrench, contentDescription = null) },
