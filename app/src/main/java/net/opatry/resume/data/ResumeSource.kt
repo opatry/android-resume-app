@@ -36,6 +36,13 @@ import kotlinx.serialization.SerializationException
 @JvmInline
 value class ResumeSourceUrl(val value: String)
 
+/**
+ * How the resume links to this app, so that the app does not list itself among the projects. Built from
+ * `github_url` in `res/values/urls.xml`.
+ */
+@JvmInline
+value class OwnProjectUrl(val value: String)
+
 /** Maps what the source client throws to the typed failure the screens handle. */
 internal fun Exception.toResumeFailure(): ResumeFailure = when (this) {
     // Ktor throws the second one when the address cannot be resolved, as without a connection. It is not an IOException.

@@ -41,6 +41,7 @@ import net.opatry.resume.model.ResumeRefresh
 class ResumeRepository(
     private val client: JsonResumeClient,
     private val sourceUrl: ResumeSourceUrl,
+    private val ownProjectUrl: OwnProjectUrl,
     private val cache: ResumeCache,
     private val logger: AppLogger,
 ) {
@@ -72,7 +73,7 @@ class ResumeRepository(
 
     /** Decodes a fresh answer before anything is saved, so an unreadable or empty one leaves the saved copy alone. */
     private suspend fun keep(answer: FetchResult.Fetched): ResumeRefresh {
-        val resume = JsonResumeJson.decodeFromString<JsonResume>(answer.body).toResume()
+        val resume = JsonResumeJson.decodeFromString<JsonResume>(answer.body).toResume(ownProjectUrl)
         if (resume.isEmpty) return ResumeRefresh.Empty
         try {
             cache.write(SavedResume(etag = answer.etag, lastModified = answer.lastModified, body = answer.body))
@@ -91,7 +92,7 @@ class ResumeRepository(
             SavedCopy(
                 etag = copy.etag,
                 lastModified = copy.lastModified,
-                resume = JsonResumeJson.decodeFromString<JsonResume>(copy.body).toResume(),
+                resume = JsonResumeJson.decodeFromString<JsonResume>(copy.body).toResume(ownProjectUrl),
             )
         }
     } catch (error: CancellationException) {

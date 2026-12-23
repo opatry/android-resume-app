@@ -35,14 +35,11 @@ import java.time.LocalDate
 import java.time.Year
 import java.time.YearMonth
 
-/** How the resume links to this app: listing it inside itself would be redundant. */
-private const val OWN_PROJECT_URL = "https://github.com/opatry/android-resume-app"
-
 /** The only place that reads wire DTOs. */
-internal fun JsonResume.toResume(): Resume = Resume(
+internal fun JsonResume.toResume(ownProjectUrl: OwnProjectUrl): Resume = Resume(
     profile = basics?.toProfile(),
     jobs = work.orEmpty().map { it.toJob() },
-    projects = projects.orEmpty().filterNot { it.isThisApp() }.map { it.toProject() },
+    projects = projects.orEmpty().filterNot { it.linksTo(ownProjectUrl) }.map { it.toProject() },
     skills = skills.orEmpty().map { SkillGroup(name = it.name, keywords = it.keywords.orEmpty()) },
 )
 
@@ -69,7 +66,7 @@ private fun JsonResume.Work.toJob() = Job(
     websiteUrl = website,
 )
 
-private fun JsonResume.Project.isThisApp() = url?.trimEnd('/').equals(OWN_PROJECT_URL, ignoreCase = true)
+private fun JsonResume.Project.linksTo(project: OwnProjectUrl) = url?.trimEnd('/').equals(project.value, ignoreCase = true)
 
 private fun JsonResume.Project.toProject() = Project(
     name = name,

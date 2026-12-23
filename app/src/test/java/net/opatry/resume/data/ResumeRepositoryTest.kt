@@ -370,7 +370,7 @@ class ResumeRepositoryTest {
         client: JsonResumeClient,
         logger: AppLogger = RecordingAppLogger(),
         sourceUrl: ResumeSourceUrl = ResumeSourceUrl(SOURCE_URL),
-    ) = ResumeRepository(client, sourceUrl, ResumeCache(File(folder.root, RESUME_FILE)), logger)
+    ) = ResumeRepository(client, sourceUrl, OwnProjectUrl(OWN_PROJECT_URL), ResumeCache(File(folder.root, RESUME_FILE)), logger)
 
     private val validators = headersOf(
         HttpHeaders.ContentType to listOf("text/plain"),
@@ -381,6 +381,7 @@ class ResumeRepositoryTest {
     private companion object {
         const val RESUME_FILE = "resume.json"
         const val SOURCE_URL = "https://jsonresume.org/@opatry.json"
+        const val OWN_PROJECT_URL = "https://source.test/own-project"
         const val LAST_MODIFIED = "Wed, 01 Jul 2026 10:00:00 GMT"
     }
 }
