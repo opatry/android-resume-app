@@ -76,6 +76,10 @@ private const val SlipTilt = -0.6f
 private val ShadowX = 1.5.dp
 private val ShadowY = 3.dp
 
+// Uneven on purpose: edges that line up with those of the sheet would make the slip part of it.
+private val StartInset = 6.dp
+private val EndInset = 30.dp
+
 /** What [PaperSnackbarHost] shows: the icon and the action are both optional. */
 private data class PaperSnackbarVisuals(
     override val message: String,
@@ -193,7 +197,7 @@ fun PaperSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifie
                         translationY = (1f - landed.value) * travel
                         alpha = if (landed.value == 0f) 0f else 1f
                     }
-                    .padding(horizontal = 12.dp, vertical = ShadowY)
+                    .padding(start = StartInset, top = ShadowY, end = EndInset, bottom = ShadowY)
                     .semantics {
                         liveRegion = LiveRegionMode.Polite
                         this.paneTitle = paneTitle

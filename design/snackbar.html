@@ -69,6 +69,7 @@ code{font-size:.9em}pre{background:#f7effd;padding:14px;overflow:auto;font-size:
   <label>Paper<select name="paper"><option value="suit">Dark slip (suit)</option><option value="">White slip</option></select></label>
   <label>Shadow<select name="shadow"><option value="hard">Hard, as the sheets</option><option value="soft">Material default</option></select></label>
   <label>Tilt<select name="tilt"><option value="-0.6deg">-0.6°, as the top strip</option><option value="0deg">Level</option><option value="-1.2deg">-1.2°, as the tab slip</option></select></label>
+  <label>Sides<select name="sides"><option value="6,30">Offset to the left</option><option value="28,28">Narrower, centred</option><option value="12,12">Nearly aligned with the sheet</option></select></label>
   <label>Place<select name="place"><option value="above">Above the bottom bar</option><option value="over">Over the bottom bar</option></select></label>
   <label>Movement<select name="move"><option value="slide">Slides up from the edge</option><option value="toss">Tossed on, askew</option><option value="side">Slides in from the side</option><option value="m3">Material fade and grow</option></select></label>
   <label>Tone<select name="tone"><option value="problem">Problem</option><option value="info">Information</option></select></label>
@@ -125,7 +126,7 @@ function show(){clearTimeout(timer);const tone=v('tone'),long=v('text')=='long',
  const [k,ms]=frames();if(speed())$('slip').animate(k,{duration:ms*speed(),easing:'cubic-bezier(.2,.7,.3,1)'});
  const b=$('slip').querySelector('button');if(b)b.onclick=hide;place();if(!v('stay'))timer=setTimeout(hide,act?10000:4000)}
 function place(){const s=v('screen');$('phone').className='phone '+v('land');$('phone').style.setProperty('--fs',v('fs'));
- document.documentElement.dataset.tint=v('tint');$('host').style.setProperty('--tilt',v('tilt'));
+ document.documentElement.dataset.tint=v('tint');const [l,r]=v('sides').split(',');$('host').style.left=l+'px';$('host').style.right=r+'px';$('host').style.setProperty('--tilt',v('tilt'));
  $('detail').hidden=s!='detail';$('modal').hidden=$('scrim').hidden=s!='modal';
  const under=s=='modal'&&v('modalHost')=='root';$('host').style.zIndex=under?1:5;
  $('host').style.bottom=(s=='section'&&v('place')=='above'?88:s=='modal'?18:s=='detail'?24:14)+'px';
