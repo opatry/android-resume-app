@@ -26,6 +26,15 @@ See [`build.gradle.kts`](build.gradle.kts#L28-L45) for the exact list.
 <img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="My Resume, Olivier Patry" width="640">
 </div>
 
+# Olivier Patry: Resume & Lab
+
+My resume on digital paper, and my lab for modern Android development.
+
+This Android app is my resume, and also a sample of my work: rather than describe how I build Android apps, I would like you to hold one.
+Every screen is a sheet of digital paper on a desk. Sheets slide, turn and fall off as you browse.
+
+It is also where I test ideas and keep up with what is new in Android: Kotlin, Jetpack Compose, Material 3, Navigation 3, a design system made for the app, automated tests and continuous delivery to Google Play.
+
 <div align="center">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_profile.png" alt="My resume is an app: the profile" width="24%">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_work.png" alt="My career so far: the jobs" width="24%">
@@ -37,13 +46,7 @@ See [`build.gradle.kts`](build.gradle.kts#L28-L45) for the exact list.
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_about.png" alt="It’s also my Android lab: about the app" width="24%">
 </div>
 
-[![My Resume on Play Store](assets/GetItOnGooglePlay_Badge_Web_color_English.png)](https://play.google.com/store/apps/details?id=net.opatry.resume)
-
-# My Resume App for Android
-
-This is a toy project used as a lab to test bleeding edge things.
-It's also used to showcase the way I work as a software engineer (Android, Kotlin, Git, Test, CI...).
-The resulting app (if any, anytime) should present my resume (experiences, skills, projects...).
+[![Get Olivier Patry: Resume & Lab on Google Play](assets/GetItOnGooglePlay_Badge_Web_color_English.png)](https://play.google.com/store/apps/details?id=net.opatry.resume)
 
 ## Build and run
 
