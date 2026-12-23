@@ -24,7 +24,6 @@ package net.opatry.resume.di
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
-import io.ktor.client.plugins.CurlUserAgent
 import io.ktor.client.plugins.HttpTimeout
 import net.opatry.resume.data.AndroidConnectionMonitor
 import net.opatry.resume.data.ConnectionMonitor
@@ -38,7 +37,6 @@ val networkModule = module {
 
 /** One client for the app. Every request has timeouts, so a dead network fails instead of hanging. */
 fun buildHttpClient(): HttpClient = HttpClient(CIO) {
-    CurlUserAgent()
     install(HttpTimeout) {
         connectTimeoutMillis = CONNECT_TIMEOUT_MS
         requestTimeoutMillis = REQUEST_TIMEOUT_MS
