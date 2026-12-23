@@ -10,7 +10,7 @@ This repository is self-contained: it never assumes any other checkout exists on
 - `:app` — the application: `MainActivity` (Compose), `ResumeApp`, the resume screen, Play Store identity (`net.opatry.resume`).
 - `:design-system` — Compose theme, fonts, Lucide icons and shared components (`net.opatry.resume.designsystem`). Every Compose UI module depends on it.
 - `:json-resume` — JSON Resume wire model and Ktor loader (pure JVM, package `net.opatry.json.resume`). DTOs live here and never reach the UI.
-- `:diagnostics` — `AppLogger` interface (screens, breadcrumb events, caught errors), pure JVM (package `net.opatry.resume.diagnostics`). The implementations live in `:app`: release sends to Crashlytics, debug to Logcat.
+- `:diagnostics` — `AppLogger` interface (screens, breadcrumb events, caught errors), pure JVM (package `net.opatry.resume.diagnostics`). The implementations live in `:app`: release sends to Crashlytics, debug to Logcat. Only published builds, the ones given `ci.version.code`, report crashes and upload their mapping file.
 
 The legacy View/XML modules (`:profile`, `:profile-ui`, `:work-project`, `:work-project-ui`, `:kravatar`, `:utils`) were removed. Do not reintroduce XML layouts.
 
@@ -31,7 +31,7 @@ Debug builds only, under About: resume answer mocks (`MockAnswer`, applied by an
 
 - The app version name lives in `gradle/libs.versions.toml`, key `app`. `app/build.gradle` reads it; the release tag is `v<app>`.
 - The version code is computed by the Play Store workflow (`.github/workflows/play-store-publish.yml`) as `9 + run number` and passed as `-Pci.version.code`. Play rejects a code not above the last published one (9). Off CI the code is `1`, so a dev-machine bundle can never duplicate or regress a published code.
-- Publishing: the workflow builds the AAB, uploads it as an artifact, and runs `_ci/playstore.sh` (fastlane `supply` from `fastlane/`). Options: track, binary, store assets, in-app update level, and tagging the release.
+- Publishing: the workflow builds the AAB and runs `_ci/playstore.sh` (fastlane `supply` from `fastlane/`). Options: track, binary, store assets, in-app update level, and tagging the release.
 
 ## Checking the UI
 
