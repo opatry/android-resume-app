@@ -20,13 +20,18 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+
 package net.opatry.resume.model
 
-/** Outcome of loading the resume. Failures are typed so the screen can say what went wrong. */
-sealed interface ResumeLoad {
-    data class Loaded(val resume: Resume) : ResumeLoad
+/** Outcome of asking the source for the resume. Failures are typed so the screen can say what went wrong. */
+sealed interface ResumeRefresh {
+    /** The source answered a resume, or confirmed the saved one. This is the resume to show. */
+    data class Updated(val resume: Resume) : ResumeRefresh
 
-    data class Failed(val failure: ResumeFailure) : ResumeLoad
+    /** The source answered a document with nothing in it. The saved copy, if any, is kept. */
+    data object Empty : ResumeRefresh
+
+    data class Failed(val failure: ResumeFailure) : ResumeRefresh
 }
 
 sealed interface ResumeFailure {

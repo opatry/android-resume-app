@@ -32,22 +32,30 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import net.opatry.resume.data.ConnectionMonitor
+import net.opatry.resume.data.ResumeCache
 import net.opatry.resume.data.ResumeRepository
+import net.opatry.resume.diagnostics.AppLogger
 import net.opatry.resume.model.ResumeFailure
 import net.opatry.resume.testing.MainDispatcherRule
 import net.opatry.resume.testing.RESUME_JSON
 import net.opatry.resume.testing.RecordingAppLogger
 import net.opatry.resume.testing.clientAnswering
 import net.opatry.resume.testing.clientWith
+import net.opatry.json.resume.JsonResumeClient
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.net.UnknownHostException
 
 class ResumeViewModelTest {
 
     @get:Rule
     val mainDispatcher = MainDispatcherRule()
+
+    @get:Rule
+    val folder = TemporaryFolder()
 
     private val isOnline = MutableStateFlow(true)
     private val connection = ConnectionMonitor { isOnline }
@@ -71,7 +79,7 @@ class ResumeViewModelTest {
     fun `given the source has no connection, when loading the resume, then the screen shows the network error`() = runTest(mainDispatcher.dispatcher) {
         // Given
         val viewModel = ResumeViewModel(
-            ResumeRepository(clientWith { throw UnknownHostException("gist.githubusercontent.com") }, RecordingAppLogger()),
+            repositoryWith(clientWith { throw UnknownHostException("gist.githubusercontent.com") }, RecordingAppLogger()),
             connection,
         )
 
@@ -88,7 +96,7 @@ class ResumeViewModelTest {
         // Given
         var online = false
         val viewModel = ResumeViewModel(
-            ResumeRepository(
+            repositoryWith(
                 clientWith {
                     if (!online) throw UnknownHostException("gist.githubusercontent.com")
                     respond(RESUME_JSON, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
@@ -140,7 +148,7 @@ class ResumeViewModelTest {
         // Given
         var requests = 0
         val viewModel = ResumeViewModel(
-            ResumeRepository(
+            repositoryWith(
                 clientAnswering(RESUME_JSON) {
                     // Trip wire: a second request would fail the load and move the screen to an error state.
                     check(++requests == 1) { "the source was asked a second time" }
@@ -181,7 +189,7 @@ class ResumeViewModelTest {
         // Given
         var requests = 0
         val viewModel = ResumeViewModel(
-            ResumeRepository(
+            repositoryWith(
                 clientWith {
                     // Trip wire: a third request answers a resume, which would replace the error.
                     if (++requests > 2) {
@@ -248,7 +256,7 @@ class ResumeViewModelTest {
         val firstAnswer = CompletableDeferred<Unit>()
         var requests = 0
         val viewModel = ResumeViewModel(
-            ResumeRepository(
+            repositoryWith(
                 clientWith {
                     if (++requests == 1) {
                         firstAnswer.await()
@@ -296,7 +304,7 @@ class ResumeViewModelTest {
     fun `given the connection never dropped, when the source cannot be reached, then it is not asked in a loop`() = runTest(mainDispatcher.dispatcher) {
         // Given
         val viewModel = ResumeViewModel(
-            ResumeRepository(clientWith { throw UnknownHostException("gist.githubusercontent.com") }, RecordingAppLogger()),
+            repositoryWith(clientWith { throw UnknownHostException("gist.githubusercontent.com") }, RecordingAppLogger()),
             connection,
         )
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
@@ -310,8 +318,151 @@ class ResumeViewModelTest {
         assertEquals(ResumeUiState.Error(ResumeFailure.Network, isRetrying = false), viewModel.uiState.value)
     }
 
+    @Test
+    fun `given a resume was saved by an earlier start, when the screen asks for it, then the saved resume is shown before the refresh answers`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        repositoryWith(clientAnswering(RESUME_JSON)).refresh()
+        val answer = CompletableDeferred<Unit>()
+        val viewModel = ResumeViewModel(
+            repositoryWith(clientWith {
+                answer.await()
+                respond(RESUME_JSON.replace("Ada Lovelace", "Ada Byron"), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
+            }),
+            connection,
+        )
+
+        // When
+        viewModel.loadResume()
+
+        // Then
+        val shown = viewModel.uiState.first { it is ResumeUiState.Ready } as ResumeUiState.Ready
+        assertEquals("Ada Lovelace", shown.resume.profile?.name)
+        assertEquals(false, shown.isStale)
+
+        answer.complete(Unit)
+        val refreshed = viewModel.uiState.first { it is ResumeUiState.Ready && it.resume.profile?.name == "Ada Byron" }
+        assertEquals(false, (refreshed as ResumeUiState.Ready).isStale)
+    }
+
+    @Test
+    fun `given a saved resume is shown, when the refresh fails, then the resume stays on screen and is marked as not up to date`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        repositoryWith(clientAnswering(RESUME_JSON)).refresh()
+        val viewModel = ResumeViewModel(
+            repositoryWith(clientWith { throw UnknownHostException("gist.githubusercontent.com") }),
+            connection,
+        )
+
+        // When
+        viewModel.loadResume()
+
+        // Then
+        val stale = viewModel.uiState.first { it is ResumeUiState.Ready && it.isStale } as ResumeUiState.Ready
+        assertEquals("Ada Lovelace", stale.resume.profile?.name)
+    }
+
+    @Test
+    fun `given a saved resume is marked as not up to date, when the connection comes back, then it is refreshed and no longer stale`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        repositoryWith(clientAnswering(RESUME_JSON)).refresh()
+        isOnline.value = false
+        val viewModel = ResumeViewModel(
+            repositoryWith(clientWith {
+                if (!isOnline.value) throw UnknownHostException("gist.githubusercontent.com")
+                respond(RESUME_JSON.replace("Ada Lovelace", "Ada Byron"), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
+            }),
+            connection,
+        )
+        backgroundScope.launch { viewModel.retryWhenBackOnline() }
+        viewModel.loadResume()
+        viewModel.uiState.first { it is ResumeUiState.Ready && it.isStale }
+
+        // When
+        isOnline.value = true
+
+        // Then
+        val fresh = viewModel.uiState.first { it is ResumeUiState.Ready && !it.isStale } as ResumeUiState.Ready
+        assertEquals("Ada Byron", fresh.resume.profile?.name)
+    }
+
+    @Test
+    fun `given the resume is still loading, when the screen asks again, then the source is not asked again`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        var requests = 0
+        val viewModel = ResumeViewModel(
+            repositoryWith(
+                clientAnswering(RESUME_JSON) {
+                    // Trip wire: a second request would start a second load.
+                    check(++requests == 1) { "the source was asked a second time" }
+                },
+            ),
+            connection,
+        )
+        viewModel.loadResume()
+
+        // When
+        viewModel.loadResume()
+
+        // Then
+        assertEquals(ResumeUiState.Loading, viewModel.uiState.value)
+        awaitOutcome(viewModel)
+        assertEquals("Ada Lovelace", (viewModel.uiState.value as ResumeUiState.Ready).resume.profile?.name)
+    }
+
+    @Test
+    fun `given the source answered an empty document, when the screen asks again, then the source is not asked again`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        var requests = 0
+        val viewModel = ResumeViewModel(
+            repositoryWith(
+                clientAnswering("{}") {
+                    // Trip wire: a second request would replace the empty state.
+                    check(++requests == 1) { "the source was asked a second time" }
+                },
+            ),
+            connection,
+        )
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+
+        // When
+        viewModel.loadResume()
+
+        // Then
+        assertEquals(ResumeUiState.Empty, viewModel.uiState.value)
+    }
+
+    @Test
+    fun `given the saved resume is up to date, when the connection drops and comes back, then the source is not asked again`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        repositoryWith(clientAnswering(RESUME_JSON)).refresh()
+        var requests = 0
+        val viewModel = ResumeViewModel(
+            repositoryWith(
+                clientAnswering(RESUME_JSON) {
+                    // Trip wire: a refresh of an up-to-date resume is not wanted.
+                    check(++requests == 1) { "the source was asked a second time" }
+                },
+            ),
+            connection,
+        )
+        backgroundScope.launch { viewModel.retryWhenBackOnline() }
+        viewModel.loadResume()
+        viewModel.uiState.first { it is ResumeUiState.Ready }
+
+        // When
+        isOnline.value = false
+        mainDispatcher.dispatcher.scheduler.runCurrent()
+        isOnline.value = true
+        mainDispatcher.dispatcher.scheduler.runCurrent()
+
+        // Then: a refresh would have run by now
+        assertEquals(1, requests)
+        assertEquals(false, (viewModel.uiState.value as ResumeUiState.Ready).isStale)
+    }
+
     private fun viewModelFollowingTheConnection() = ResumeViewModel(
-        ResumeRepository(
+        repositoryWith(
             clientWith {
                 if (!isOnline.value) throw UnknownHostException("gist.githubusercontent.com")
                 respond(RESUME_JSON, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
@@ -326,8 +477,11 @@ class ResumeViewModelTest {
         it !is ResumeUiState.Loading && !(it is ResumeUiState.Error && it.isRetrying)
     }
 
+    private fun repositoryWith(client: JsonResumeClient, logger: AppLogger = RecordingAppLogger()) =
+        ResumeRepository(client, ResumeCache(File(folder.root, "resume.json")), logger)
+
     private fun viewModelAnswering(
         body: String,
         status: HttpStatusCode = HttpStatusCode.OK,
-    ) = ResumeViewModel(ResumeRepository(clientAnswering(body, status), RecordingAppLogger()), connection)
+    ) = ResumeViewModel(repositoryWith(clientAnswering(body, status), RecordingAppLogger()), connection)
 }

@@ -20,6 +20,7 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
+
 package net.opatry.resume.presentation.resume
 
 import androidx.lifecycle.ViewModel
@@ -34,7 +35,7 @@ import kotlinx.coroutines.launch
 import net.opatry.resume.data.ConnectionMonitor
 import net.opatry.resume.data.ResumeRepository
 import net.opatry.resume.model.ResumeFailure
-import net.opatry.resume.model.ResumeLoad
+import net.opatry.resume.model.ResumeRefresh
 
 class ResumeViewModel(
     private val repository: ResumeRepository,
@@ -44,32 +45,32 @@ class ResumeViewModel(
     private val _uiState = MutableStateFlow<ResumeUiState>(ResumeUiState.Idle)
     val uiState: StateFlow<ResumeUiState> = _uiState.asStateFlow()
 
-    /** Loads the resume when nothing is loaded yet or the last attempt failed. Calls in any other state do nothing. */
+    /** True from the moment a refresh starts until it has settled, so a connection coming back waits for it. */
+    private val isRefreshing = MutableStateFlow(false)
+
+    /**
+     * Shows the saved resume at once when there is one, and refreshes it. Without one, the screen shows loading
+     * until the refresh answers. A failed load is retried; a resume already shown is left to the connection.
+     */
     fun loadResume() {
-        val pending = when (val current = _uiState.value) {
-            ResumeUiState.Idle -> ResumeUiState.Loading
-            is ResumeUiState.Error -> if (current.isRetrying) return else current.copy(isRetrying = true)
-            ResumeUiState.Loading, ResumeUiState.Empty, is ResumeUiState.Ready -> return
-        }
-
-        _uiState.update { pending }
-        viewModelScope.launch {
-            val next = when (val load = repository.loadResume()) {
-                is ResumeLoad.Loaded -> if (load.resume.isEmpty) {
-                    ResumeUiState.Empty
-                } else {
-                    ResumeUiState.Ready(load.resume)
-                }
-
-                is ResumeLoad.Failed -> ResumeUiState.Error(load.failure)
+        when (val current = _uiState.value) {
+            ResumeUiState.Idle -> {
+                _uiState.update { ResumeUiState.Loading }
+                startRefresh(showSavedFirst = true)
             }
-            _uiState.update { next }
+
+            is ResumeUiState.Error -> if (!current.isRetrying) {
+                _uiState.update { current.copy(isRetrying = true) }
+                startRefresh()
+            }
+
+            ResumeUiState.Loading, ResumeUiState.Empty, is ResumeUiState.Ready -> Unit
         }
     }
 
     /**
-     * Loads again each time the connection comes back after a load that failed for want of one.
-     * It suspends for as long as it watches the connection, so the screen decides when that is worth it.
+     * Refreshes again each time the connection comes back after a refresh that failed for want of one, and when a
+     * saved resume is shown as not up to date. It suspends for as long as it watches the connection.
      */
     suspend fun retryWhenBackOnline() {
         var wasOffline = _uiState.value == Offline
@@ -78,14 +79,47 @@ class ResumeViewModel(
                 wasOffline = true
             } else if (wasOffline) {
                 wasOffline = false
-                // A load begun without a connection may still be failing.
-                if (_uiState.first { it !in Pending } == Offline) loadResume()
+                // A refresh begun without a connection may still be failing.
+                isRefreshing.first { !it }
+                val settled = _uiState.value
+                if (settled == Offline) {
+                    _uiState.update { Offline.copy(isRetrying = true) }
+                    startRefresh()
+                } else if (settled is ResumeUiState.Ready && settled.isStale) {
+                    startRefresh()
+                }
             }
         }
+    }
+
+    private fun startRefresh(showSavedFirst: Boolean = false) {
+        isRefreshing.value = true
+        viewModelScope.launch {
+            try {
+                if (showSavedFirst) {
+                    repository.savedResume()?.let { saved -> _uiState.update { ResumeUiState.Ready(saved) } }
+                }
+                refresh()
+            } finally {
+                isRefreshing.value = false
+            }
+        }
+    }
+
+    private suspend fun refresh() {
+        val next = when (val result = repository.refresh()) {
+            is ResumeRefresh.Updated -> ResumeUiState.Ready(result.resume)
+            ResumeRefresh.Empty -> keepingSavedOr(ResumeUiState.Empty)
+            is ResumeRefresh.Failed -> keepingSavedOr(ResumeUiState.Error(result.failure))
+        }
+        _uiState.update { next }
+    }
+
+    /** A refresh that fails or answers nothing keeps the saved resume on screen, marked as not up to date. */
+    private fun keepingSavedOr(otherwise: ResumeUiState): ResumeUiState {
+        val shown = _uiState.value
+        return if (shown is ResumeUiState.Ready) shown.copy(isStale = true) else otherwise
     }
 }
 
 private val Offline = ResumeUiState.Error(ResumeFailure.Network)
-
-/** The states where a load that may have begun without a connection is still running. */
-private val Pending = setOf(ResumeUiState.Loading, Offline.copy(isRetrying = true))
