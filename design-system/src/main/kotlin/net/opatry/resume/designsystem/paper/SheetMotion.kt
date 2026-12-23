@@ -28,7 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.util.lerp
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.math.sign
 import kotlin.math.sin
 
 /**
@@ -59,7 +61,8 @@ enum class SheetRole {
  *
  * @property x shift to the right, as a fraction of the sheet width
  * @property y shift downwards, as a fraction of the sheet height
- * @property rotation in degrees, clockwise
+ * @property rotation in degrees, clockwise, around the centre
+ * @property swing in degrees, clockwise, around the middle of the bottom edge: a page held there, whose top moves most
  * @property height above what lies below, which sets the length of the shadow
  */
 data class SheetPose(
@@ -67,7 +70,17 @@ data class SheetPose(
     val y: Float = 0f,
     val rotation: Float = 0f,
     val height: Dp = RestHeight,
+    val swing: Float = 0f,
 ) {
+    /** Both movements at once, such as a page that falls while it is still being turned. */
+    operator fun plus(other: SheetPose) = SheetPose(
+        x = x + other.x,
+        y = y + other.y,
+        rotation = rotation + other.rotation,
+        height = maxOf(height, other.height),
+        swing = swing + other.swing,
+    )
+
     companion object {
         val RestHeight = 2.5.dp
         val Rest = SheetPose()
@@ -80,6 +93,16 @@ data class SheetPose(
  */
 object SheetMotion {
     private val ModalRest = SheetPose(rotation = -0.84f, height = 4.5.dp)
+
+    /** How far a page leans while it is turned, and how far a page at rest leans back towards the one being read. */
+    private const val TURN_SWING = 1.8f
+    private const val PEEK_LEAN = 0.3f
+
+    /** How far past its neighbour's place a page must be for nothing of it to show, as a fraction of its width. */
+    private const val OUT_OF_SIGHT = 1.06f
+
+    /** The furthest a page without a neighbour follows the finger, as a fraction of its width. */
+    private const val MAX_PULL = 0.2f
 
     /** From rest (0) to gone (1). */
     fun leave(role: SheetRole, progress: Float, side: Int): SheetPose = when (role) {
@@ -119,17 +142,41 @@ object SheetMotion {
         SheetRole.Modal -> leave(role, progress = 1f - progress, side = side)
     }
 
-    /**
-     * A sibling detail swapped in by a swipe: from beside its place (0) to rest (1), coming from the side of the swipe.
-     */
-    fun swapIn(progress: Float, side: Int): SheetPose = SheetPose(x = side * (1f - progress))
-
-    /** The detail it replaces: from rest (0) to beside its place (1), going out on the other side. */
-    fun swapOut(progress: Float, side: Int): SheetPose = SheetPose(x = -side * progress)
-
     /** The sheet below is nudged by the one that moves over it, and is level again once it is still. */
     fun nudge(progress: Float, side: Int): SheetPose =
         SheetPose(rotation = side * 0.84f * sin(PI.toFloat() * progress))
+
+    /**
+     * A page among its siblings, from the place of the one on the left (-1) to the one on the right (1). The finger
+     * moves it sideways; this is what it does besides. It lifts off and leans outwards on the way, so that the desk
+     * opens between two pages, and lies flat once it is the one being read (0).
+     */
+    fun turn(distance: Float): SheetPose {
+        val away = distance.coerceIn(-1f, 1f)
+        // Squared, so that it starts gently: a page that has barely moved has barely left the desk.
+        val flight = sin(PI.toFloat() * abs(away)).pow(2)
+        return SheetPose(
+            y = -0.012f * flight,
+            height = lerp(SheetPose.RestHeight, 12.dp, flight),
+            swing = away.sign * TURN_SWING * flight - away * PEEK_LEAN,
+        )
+    }
+
+    /** The siblings slip in from the sides, from out of sight (0) to where only their edge shows (1). */
+    fun peek(progress: Float, distance: Float): SheetPose {
+        val hidden = OUT_OF_SIGHT - abs(distance).coerceAtMost(1f)
+        return SheetPose(x = distance.sign * hidden * (1f - easeOut(progress)))
+    }
+
+    /** There is no page further on: this one holds back more and more. [pull] is a fraction of its width. */
+    fun resist(pull: Float): SheetPose {
+        val x = pull.sign * MAX_PULL * (1f - 1f / (1f + 2f * abs(pull)))
+        return SheetPose(x = x, swing = 9f * x)
+    }
+
+    /** How much of a finger's [delta] goes into letting go of [pull], before the pages can move again. */
+    fun release(pull: Float, delta: Float): Float =
+        if (pull * delta < 0f) delta.sign * minOf(abs(delta), abs(pull)) else 0f
 
     /** Without a finger on the screen, a section starts and stops gently. A detail keeps its own acceleration. */
     fun ease(role: SheetRole, progress: Float): Float = when (role) {

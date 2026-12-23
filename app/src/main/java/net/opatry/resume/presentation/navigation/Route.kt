@@ -35,11 +35,9 @@ sealed interface Route : NavKey {
     @Serializable
     sealed interface Section : Route
 
-    /** A screen opened from a section, above it. [index] is its position in the resume. */
+    /** A screen opened from a section, above it. */
     @Serializable
-    sealed interface Detail : Route {
-        val index: Int
-    }
+    sealed interface Detail : Route
 
     @Serializable
     data object Profile : Section
@@ -55,9 +53,9 @@ sealed interface Route : NavKey {
 
     /** A job of the [Work] section, by its position in the resume. */
     @Serializable
-    data class Job(override val index: Int) : Detail
+    data class Job(val index: Int) : Detail
 
     /** A project of the [Projects] section, by its position in the resume. */
     @Serializable
-    data class Project(override val index: Int) : Detail
+    data class Project(val index: Int) : Detail
 }

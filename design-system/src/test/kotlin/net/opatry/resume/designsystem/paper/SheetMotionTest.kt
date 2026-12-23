@@ -81,35 +81,6 @@ class SheetMotionTest {
     }
 
     @Test
-    fun `given a sibling detail, when it has been swapped in, then it should lie level in its place`() {
-        // When
-        val pose = SheetMotion.swapIn(progress = 1f, side = -1)
-
-        // Then
-        assertAtRest(pose)
-    }
-
-    @Test
-    fun `given a swipe to the next detail, when the swap starts, then the new one should come from the right`() {
-        // When
-        val incoming = SheetMotion.swapIn(progress = 0f, side = 1)
-        val outgoing = SheetMotion.swapOut(progress = 1f, side = 1)
-
-        // Then
-        assertEquals(1f, incoming.x, 0.001f)
-        assertEquals(-1f, outgoing.x, 0.001f)
-    }
-
-    @Test
-    fun `given a swipe to the previous detail, when the swap starts, then the new one should come from the left`() {
-        // When
-        val incoming = SheetMotion.swapIn(progress = 0f, side = -1)
-
-        // Then
-        assertEquals(-1f, incoming.x, 0.001f)
-    }
-
-    @Test
     fun `given a detail, when a back gesture is short, then it should barely drop`() {
         // When
         val pose = SheetMotion.leave(SheetRole.Detail, progress = 0.2f, side = 1)
@@ -122,6 +93,59 @@ class SheetMotionTest {
     fun `given a sheet below a moving one, when nothing moves any more, then it should be level`() {
         assertEquals(0f, SheetMotion.nudge(progress = 0f, side = 1).rotation, 0.001f)
         assertEquals(0f, SheetMotion.nudge(progress = 1f, side = 1).rotation, 0.001f)
+    }
+
+    @Test
+    fun `given sibling pages, when one is being read, then it should lie level and the others lean towards it`() {
+        assertAtRest(SheetMotion.turn(distance = 0f))
+        assertEquals(-0.3f, SheetMotion.turn(distance = 1f).swing, 0.001f)
+        assertEquals(0.3f, SheetMotion.turn(distance = -1f).swing, 0.001f)
+    }
+
+    @Test
+    fun `given two pages, when halfway from one to the other, then both should be lifted and lean apart`() {
+        // When
+        val left = SheetMotion.turn(distance = -0.5f)
+        val right = SheetMotion.turn(distance = 0.5f)
+
+        // Then
+        assertTrue(left.swing < -1.5f && right.swing > 1.5f)
+        assertTrue(left.y < 0f && right.y < 0f)
+        assertTrue(left.height > SheetPose.RestHeight && right.height > SheetPose.RestHeight)
+    }
+
+    @Test
+    fun `given a page being read, when a swipe has only started, then it should barely lean`() {
+        assertTrue(SheetMotion.turn(distance = -0.1f).swing in -0.2f..0f)
+        assertTrue(SheetMotion.turn(distance = 0.1f).swing in 0f..0.2f)
+    }
+
+    @Test
+    fun `given siblings that have not slipped in yet, when a page lands, then they should be out of sight`() {
+        assertEquals(0.06f, SheetMotion.peek(progress = 0f, distance = 1f).x, 0.001f)
+        assertEquals(-0.06f, SheetMotion.peek(progress = 0f, distance = -1f).x, 0.001f)
+        // Going back in the middle of a swipe: it has further to go.
+        assertEquals(0.66f, SheetMotion.peek(progress = 0f, distance = 0.4f).x, 0.001f)
+        assertEquals(0f, SheetMotion.peek(progress = 1f, distance = 1f).x, 0.001f)
+    }
+
+    @Test
+    fun `given the last page, when it is pulled further, then it should follow less and less, and never far`() {
+        // When
+        val short = SheetMotion.resist(pull = -0.1f)
+        val long = SheetMotion.resist(pull = -1f)
+
+        // Then
+        assertTrue("${short.x}", short.x < 0f && short.x > -0.1f)
+        assertTrue("${long.x}", long.x < short.x && long.x > -0.2f)
+        assertAtRest(SheetMotion.resist(pull = 0f))
+    }
+
+    @Test
+    fun `given a page pulled past the end, when the finger comes back, then the pull should be let go first`() {
+        assertEquals(-30f, SheetMotion.release(pull = 100f, delta = -30f), 0f)
+        assertEquals(-100f, SheetMotion.release(pull = 100f, delta = -130f), 0f)
+        assertEquals(0f, SheetMotion.release(pull = 100f, delta = 30f), 0f)
     }
 
     @Test
@@ -148,6 +172,7 @@ class SheetMotionTest {
         assertEquals(0f, pose.x, 0.001f)
         assertEquals(0f, pose.y, 0.001f)
         assertEquals(0f, pose.rotation, 0.001f)
+        assertEquals(0f, pose.swing, 0.001f)
         assertEquals(2.5f, pose.height.value, 0.001f)
     }
 }

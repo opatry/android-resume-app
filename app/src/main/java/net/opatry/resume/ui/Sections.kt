@@ -67,6 +67,10 @@ internal val SheetMargin = 22.dp
 internal val PrintMargin = 16.dp
 private val ListItemMargin = 16.dp
 
+/** What comes before the first job or project in its list: the title, and the introduction of the projects. */
+internal const val JobListHeaders = 1
+internal const val ProjectListHeaders = 2
+
 /**
  * The content of a section sheet: [header] is printed first, and a strip with [title] takes over once it has
  * scrolled away.
