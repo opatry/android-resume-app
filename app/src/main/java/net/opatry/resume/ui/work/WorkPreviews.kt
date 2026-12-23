@@ -3,7 +3,10 @@ package net.opatry.resume.ui.work
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import net.opatry.resume.designsystem.theme.MyResumeTheme
+import net.opatry.resume.model.Job
+import net.opatry.resume.ui.preview.JobProvider
 import net.opatry.resume.ui.preview.PreviewData
 
 @Preview(name = "Jobs", showBackground = true, widthDp = 390, heightDp = 844)
@@ -14,18 +17,10 @@ private fun JobListPreview() {
     }
 }
 
-@Preview(name = "Job, with details", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "Job", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
-private fun JobDetailPreview() {
+private fun JobDetailPreview(@PreviewParameter(JobProvider::class) job: Job) {
     MyResumeTheme {
-        JobDetail(job = PreviewData.jobs.first(), position = 0, onBack = {}, onOpenLink = {})
-    }
-}
-
-@Preview(name = "Job, without details", showBackground = true, widthDp = 390, heightDp = 844)
-@Composable
-private fun JobDetailSparsePreview() {
-    MyResumeTheme {
-        JobDetail(job = PreviewData.jobs.last(), position = 1, onBack = {}, onOpenLink = {})
+        JobDetail(job = job, position = 0, onBack = {}, onOpenLink = {})
     }
 }

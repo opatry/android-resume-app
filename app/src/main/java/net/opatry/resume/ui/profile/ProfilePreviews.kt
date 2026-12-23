@@ -3,29 +3,18 @@ package net.opatry.resume.ui.profile
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewParameter
 import net.opatry.resume.designsystem.theme.MyResumeTheme
+import net.opatry.resume.model.Profile
 import net.opatry.resume.ui.preview.PreviewData
+import net.opatry.resume.ui.preview.ProfileProvider
 
-@Preview(name = "Profile, without picture", showBackground = true, widthDp = 390, heightDp = 844)
+@Preview(name = "Profile", showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
-private fun ProfileWithoutPicturePreview() {
+private fun ProfileSectionPreview(@PreviewParameter(ProfileProvider::class) profile: Profile) {
     MyResumeTheme {
         ProfileSection(
-            profile = PreviewData.profile,
-            listState = rememberLazyListState(),
-            reveal = ProfileReveal(isDone = true),
-            onOpenLink = {},
-            onOpenAbout = {},
-        )
-    }
-}
-
-@Preview(name = "Profile, with picture", showBackground = true, widthDp = 390, heightDp = 844)
-@Composable
-private fun ProfileWithPicturePreview() {
-    MyResumeTheme {
-        ProfileSection(
-            profile = PreviewData.profileWithPicture,
+            profile = profile,
             listState = rememberLazyListState(),
             reveal = ProfileReveal(isDone = true),
             onOpenLink = {},
@@ -39,7 +28,7 @@ private fun ProfileWithPicturePreview() {
 private fun ProfileLargeFontPreview() {
     MyResumeTheme {
         ProfileSection(
-            profile = PreviewData.profile,
+            profile = PreviewData.profileWithPicture,
             listState = rememberLazyListState(),
             reveal = ProfileReveal(isDone = true),
             onOpenLink = {},
@@ -53,11 +42,28 @@ private fun ProfileLargeFontPreview() {
 private fun ProfileLandscapePreview() {
     MyResumeTheme {
         ProfileSection(
-            profile = PreviewData.profile,
+            profile = PreviewData.profileWithPicture,
             listState = rememberLazyListState(),
             reveal = ProfileReveal(isDone = true),
             onOpenLink = {},
             onOpenAbout = {},
         )
+    }
+}
+
+@Preview(name = "Profile photo", showBackground = true)
+@Composable
+private fun ProfilePhotoPreview() {
+    MyResumeTheme {
+        // Coil does not load in a preview: the placeholder stays on the print.
+        ProfilePhoto(pictureUrl = "https://example.com/picture.jpg")
+    }
+}
+
+@Preview(name = "Contact sheet", showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun ContactSheetPreview(@PreviewParameter(ProfileProvider::class) profile: Profile) {
+    MyResumeTheme {
+        ContactSheet(profile = profile, onOpenLink = {}, onDismiss = {})
     }
 }
