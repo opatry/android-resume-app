@@ -43,7 +43,6 @@
     <string name="about_open_source_intro">What this app is built with, fonts and icons included.</string>
     <string name="credits_other">Others</string>
     <string name="credits_error">The credits could not be read.</string>
-    <string name="developer_summary">Tools for the debug build only. Resets, mock answers and the design system catalogue come here.</string>
     <string name="contact_email_fallback" translatable="false">olivier.patry@gmail.com</string>
     <string name="highlights">Highlights</string>
     <string name="present">Present</string>
