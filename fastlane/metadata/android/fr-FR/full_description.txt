@@ -1,0 +1,23 @@
+Je suis Olivier Patry, tech lead Android et engineering manager. Cette app est mon CV, et aussi un échantillon de mon travail : plutôt que de décrire ma façon de créer des apps Android, je préfère vous en mettre une entre les mains.
+
+Chaque écran est une feuille de papier numérique posée sur un bureau. Les feuilles glissent, se tournent et tombent au fil de la lecture, et un coin plié indique que vous pouvez les écarter.
+
+CE QUE VOUS Y TROUVEREZ
+• Profil : qui je suis et ce que je fais, en quelques lignes
+• Parcours : les entreprises et les postes de ma carrière
+• Projets : les apps auxquelles j’ai contribué, avec des liens pour en savoir plus
+• Expertise : de Kotlin et Jetpack Compose au coaching et à la conduite d’équipe
+• Me contacter : mon site web et mes réseaux, à portée de doigt
+
+COMMENT ÇA MARCHE
+• Balayez pour passer d’un poste ou d’un projet au suivant, comme on tourne des pages
+• Toujours à jour : l’app charge la dernière version de mon CV, publié en ligne avec JSON Resume
+• Lisible hors ligne une fois chargé, et actualisé au retour de la connexion
+• Sans compte ni publicité
+
+L’app est en français, le contenu du CV est en anglais pour le moment.
+
+C’EST AUSSI MON LABO
+C’est ici que je teste des idées et que je suis les nouveautés d’Android : Kotlin, Jetpack Compose, Material 3, Navigation 3, un design system conçu pour l’app, des tests automatisés et une livraison continue sur Google Play. Le code source est sur GitHub, accessible depuis « À propos de l’app ».
+
+Une question, une idée ou une opportunité ? Écrivez-moi depuis « À propos de l’app ».

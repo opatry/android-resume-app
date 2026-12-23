@@ -1,0 +1,2 @@
+- Première version de l’app
+- Améliorations internes générales pour de meilleures performances.

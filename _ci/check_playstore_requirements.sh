@@ -7,7 +7,7 @@ origin=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit
 # shellcheck disable=SC1091
 . "${origin}/utils.sh"
 
-langs=("en-US")
+langs=("en-US" "fr-FR")
 
 # Play Store requirements: https://support.google.com/googleplay/android-developer/answer/113469?hl=en#details
 app_name_char_count_limit=30
