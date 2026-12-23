@@ -33,6 +33,7 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - `model/`: display and domain types the UI consumes.
 - `presentation/<screen>/`: the ViewModel and its `UiState`. Non-Compose, so it is unit-testable.
 - `ui/<screen>/`: `@Composable` screens only. A `presentation/` file must not import from `ui/`.
+- `ui/component/`: what several screens share. What a single screen uses stays in its package.
 - Rule that applies once it exists: one domain rule has one home (a `model/` property or function); consumers call it rather than re-deriving it.
 
 ## ViewModels
