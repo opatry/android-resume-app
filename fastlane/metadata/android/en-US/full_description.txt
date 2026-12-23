@@ -1,11 +1,11 @@
 I am Olivier Patry, Android tech lead and engineering manager. This app is my resume, and also a sample of my work: rather than describe how I build Android apps, I would like you to hold one.
 
-Every screen is a sheet of paper on a desk. Sheets slide, turn and fall off as you browse, and a folded corner means you can dismiss them.
+Every screen is a sheet of digital paper on a desk. Sheets slide, turn and fall off as you browse, and a folded corner means you can dismiss them.
 
 WHAT YOU WILL FIND
 • Profile: who I am and what I do, in a few lines
 • Work: the companies and roles of my career
-• Projects: the apps I helped build, with links to learn more
+• Projects: the apps I have been involved in, with links to learn more
 • Skills: from Kotlin and Jetpack Compose to coaching and team leadership
 • Get in touch: my website and social profiles, one tap away
 
