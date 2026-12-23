@@ -22,21 +22,31 @@
 
 package net.opatry.resume.designsystem.component
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.designsystem.paper.PaperDivider
 
 private val IndicatorHeight = 4.dp
+
+/** Room under the marker for its low end, which the row would cut. */
+private val IndicatorLift = 2.dp
+
+/** The lean of the slip of `PaperBar`, to one side then the other: two neighbouring tabs never lean the same way. */
+private const val IndicatorTilt = 1.2f
 
 /**
  * Tabs printed on a sheet: the Material tab row, without its container, over a line drawn by hand.
@@ -51,6 +61,11 @@ fun PaperTabs(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    // Rocks from one lean to the other while the marker slides.
+    val tilt by animateFloatAsState(
+        targetValue = if (selectedIndex % 2 == 0) -IndicatorTilt else IndicatorTilt,
+        label = "paper_tabs_tilt",
+    )
 
     SecondaryTabRow(
         selectedTabIndex = selectedIndex,
@@ -61,7 +76,9 @@ fun PaperTabs(
             Box(
                 Modifier
                     .tabIndicatorOffset(selectedIndex)
+                    .padding(bottom = IndicatorLift)
                     .height(IndicatorHeight)
+                    .graphicsLayer { rotationZ = tilt }
                     .background(colors.primary),
             )
         },
