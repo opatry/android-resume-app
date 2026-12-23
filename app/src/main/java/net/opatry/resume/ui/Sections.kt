@@ -23,7 +23,6 @@
 package net.opatry.resume.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +45,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -111,6 +111,9 @@ private fun SheetTitle(title: String) {
     )
 }
 
+/** The logo of a job or a project in its list. */
+private val ListLogoSize = 40.dp
+
 @Composable
 internal fun SheetRow(
     position: Int,
@@ -123,24 +126,24 @@ internal fun SheetRow(
 ) {
     Column {
         PaperDivider(position, Modifier.padding(horizontal = SheetMargin, vertical = 4.dp))
+        // This overload is the one that lets the logo be centred on rows of any height.
         ListItem(
-            headlineContent = {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            modifier = Modifier
-                .clickable(onClick = onClick)
-                .padding(horizontal = SheetMargin - ListItemMargin),
-            overlineContent = overline?.let { { Text(it) } },
-            supportingContent = supporting?.let { { Text(it) } },
+            onClick = onClick,
+            modifier = Modifier.padding(horizontal = SheetMargin - ListItemMargin),
             leadingContent = leading,
             trailingContent = trailing,
+            overlineContent = overline?.let { { Text(it) } },
+            supportingContent = supporting?.let { { Text(it) } },
+            verticalAlignment = Alignment.CenterVertically,
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -155,7 +158,7 @@ fun JobList(jobs: List<Job>, listState: LazyListState, onJob: (index: Int) -> Un
                 onClick = { onJob(index) },
                 overline = job.company,
                 supporting = job.period.label(),
-                leading = { CompanyLogo(job.company.orEmpty(), Modifier.size(24.dp)) },
+                leading = { CompanyLogo(job.company.orEmpty(), Modifier.size(ListLogoSize)) },
             )
         }
     }
@@ -177,7 +180,7 @@ fun ProjectList(projects: List<Project>, listState: LazyListState, onProject: (i
                 title = project.name ?: stringResource(R.string.untitled),
                 onClick = { onProject(index) },
                 supporting = project.period.label(),
-                leading = { ProjectLogo(project.name, Modifier.size(24.dp), fallbackToSpacer = true) },
+                leading = { ProjectLogo(project.name, Modifier.size(ListLogoSize), fallbackToSpacer = true) },
             )
         }
     }

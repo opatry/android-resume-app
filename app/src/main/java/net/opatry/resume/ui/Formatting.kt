@@ -31,9 +31,9 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** "Mar 2019", in the locale of the device. */
+/** "Mar 2019" in the locale of the device, or "2019" when the month is unknown. */
 fun MonthYear.format(locale: Locale = Locale.getDefault()): String =
-    YearMonth.of(year, month).format(DateTimeFormatter.ofPattern("MMM yyyy", locale))
+    month?.let { YearMonth.of(year, it).format(DateTimeFormatter.ofPattern("MMM yyyy", locale)) } ?: year.toString()
 
 /** "Mar 2019 - Sep 2024", or "Mar 2019 - Present" for a span that is still running. */
 @Composable
