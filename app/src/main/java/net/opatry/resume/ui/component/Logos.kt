@@ -73,6 +73,7 @@ private val AppIconShape = RoundedCornerShape(percent = 22)
 private fun ownAppLogo(name: String): Logo? = when {
     name.contains("taskfolio", ignoreCase = true) -> Logo(R.drawable.logo_taskfolio, isAppIcon = true)
     name.contains("h₂go", ignoreCase = true) -> Logo(R.drawable.logo_h2go, isAppIcon = true)
+    name.contains("nafix", ignoreCase = true) -> Logo(R.drawable.logo_nafix, isAppIcon = true)
     else -> null
 }
 
