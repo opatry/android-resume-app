@@ -48,7 +48,6 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
 import java.nio.channels.UnresolvedAddressException
-import java.time.format.DateTimeParseException
 
 class ResumeRepositoryTest {
 
@@ -138,17 +137,21 @@ class ResumeRepositoryTest {
     }
 
     @Test
-    fun `given the source answers a date that is not a date, when refreshing the resume, then the refresh fails as unreadable`() = runTest {
+    fun `given the source answers a date that is not a date, when refreshing the resume, then the resume is shown and the cause is logged`() = runTest {
         // Given
+        val logger = RecordingAppLogger()
         val repository = repository(
             clientAnswering("""{"work":[{"company":"Nowhere","startDate":"March 2019"}]}"""),
+            logger,
         )
 
         // When
         val refresh = repository.refresh()
 
         // Then
-        assertEquals(ResumeRefresh.Failed(ResumeFailure.Unreadable), refresh)
+        assertEquals(listOf("Nowhere"), (refresh as ResumeRefresh.Updated).resume.jobs.map { it.company })
+        assertEquals("resume.date", logger.nonFatals.single().second)
+        assertEquals(listOf("Nowhere"), repository.savedResume()?.jobs?.map { it.company })
     }
 
     @Test
@@ -176,18 +179,6 @@ class ResumeRepositoryTest {
         // Then
         assertEquals(ResumeRefresh.Failed(ResumeFailure.Unexpected), refresh)
         assertEquals("a bug in the loader", logger.nonFatals.single().first.message)
-    }
-
-    @Test
-    fun `given the client fails to parse a date, when refreshing the resume, then the refresh fails as unreadable`() = runTest {
-        // Given
-        val repository = repository(clientFailingWith(DateTimeParseException("unreadable", "March 2019", 0)))
-
-        // When
-        val refresh = repository.refresh()
-
-        // Then
-        assertEquals(ResumeRefresh.Failed(ResumeFailure.Unreadable), refresh)
     }
 
     @Test

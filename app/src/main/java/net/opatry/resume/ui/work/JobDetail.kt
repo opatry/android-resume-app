@@ -41,7 +41,7 @@ fun JobDetail(job: Job, position: Int, onBack: () -> Unit, onOpenLink: (String) 
     DetailContent(
         parent = stringResource(R.string.section_work),
         title = job.position ?: stringResource(R.string.untitled),
-        subtitle = listOfNotNull(job.company, job.period.label()).joinToString("\n"),
+        subtitle = listOfNotNull(job.company, job.period?.label()).joinToString("\n"),
         logo = { CompanyLogo(job.company.orEmpty(), position, DetailLogoSize) },
         summary = job.summary,
         highlights = job.highlights,

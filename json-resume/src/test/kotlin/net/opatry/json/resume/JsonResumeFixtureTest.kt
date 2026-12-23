@@ -31,7 +31,7 @@ class JsonResumeFixtureTest {
     fun `fixture lock - given the anonymised snapshot of the live resume, when decoding it, then its sections keep their counts`() {
         // Given
         val json = checkNotNull(javaClass.getResourceAsStream("/resume.fixture.json")) {
-            "resume.fixture.json is missing from the test resources"
+            "resume.fixture.json is missing from the test fixtures"
         }.bufferedReader().use { it.readText() }
 
         // When

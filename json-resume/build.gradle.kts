@@ -1,6 +1,8 @@
 
 
 plugins {
+    // The fixture of the live resume is also read by the tests of :app, which map it.
+    `java-test-fixtures`
     alias(libs.plugins.jetbrains.kotlin.jvm)
     alias(libs.plugins.jetbrains.kotlin.serialization)
 }

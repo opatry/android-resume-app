@@ -31,15 +31,22 @@ import net.opatry.resume.model.ProfileLink
 import net.opatry.resume.model.Project
 import net.opatry.resume.model.Resume
 import net.opatry.resume.model.SkillGroup
+import java.time.DateTimeException
 import java.time.LocalDate
 import java.time.Year
 import java.time.YearMonth
 
-/** The only place that reads wire DTOs. */
-internal fun JsonResume.toResume(ownProjectUrl: OwnProjectUrl): Resume = Resume(
+/**
+ * The only place that reads wire DTOs. A job or a project with a date that cannot be read is kept without its dates,
+ * and [onUnreadableDate] gets the cause.
+ */
+internal fun JsonResume.toResume(
+    ownProjectUrl: OwnProjectUrl,
+    onUnreadableDate: (DateTimeException) -> Unit,
+): Resume = Resume(
     profile = basics?.toProfile(),
-    jobs = work.orEmpty().map { it.toJob() },
-    projects = projects.orEmpty().filterNot { it.linksTo(ownProjectUrl) }.map { it.toProject() },
+    jobs = work.orEmpty().map { it.toJob(onUnreadableDate) },
+    projects = projects.orEmpty().filterNot { it.linksTo(ownProjectUrl) }.map { it.toProject(onUnreadableDate) },
     skills = skills.orEmpty().map { SkillGroup(name = it.name, keywords = it.keywords.orEmpty()) },
 )
 
@@ -57,10 +64,10 @@ private fun JsonResume.Basics.toProfile() = Profile(
     },
 )
 
-private fun JsonResume.Work.toJob() = Job(
+private fun JsonResume.Work.toJob(onUnreadableDate: (DateTimeException) -> Unit) = Job(
     company = company,
     position = position,
-    period = Period(start = startDate?.toMonthYear(), end = endDate?.toMonthYear()),
+    period = periodOf(startDate, endDate, onUnreadableDate),
     summary = summary,
     highlights = highlights.orEmpty(),
     websiteUrl = website,
@@ -68,15 +75,26 @@ private fun JsonResume.Work.toJob() = Job(
 
 private fun JsonResume.Project.linksTo(project: OwnProjectUrl) = url?.trimEnd('/').equals(project.value, ignoreCase = true)
 
-private fun JsonResume.Project.toProject() = Project(
+private fun JsonResume.Project.toProject(onUnreadableDate: (DateTimeException) -> Unit) = Project(
     name = name,
     description = description,
     highlights = highlights.orEmpty(),
-    period = Period(start = startDate?.toMonthYear(), end = endDate?.toMonthYear()),
+    period = periodOf(startDate, endDate, onUnreadableDate),
     url = url,
 )
 
-/** JSON Resume allows "2025", "2025-03" and "2025-03-17". Anything else fails the whole document. */
+/** Both dates or none: an unreadable end alone would pass for a job that is still running. */
+private fun periodOf(start: String?, end: String?, onUnreadableDate: (DateTimeException) -> Unit): Period? {
+    if (start == null && end == null) return null
+    return try {
+        Period(start = start?.toMonthYear(), end = end?.toMonthYear())
+    } catch (error: DateTimeException) {
+        onUnreadableDate(error)
+        null
+    }
+}
+
+/** JSON Resume allows "2025", "2025-03" and "2025-03-17". */
 private fun String.toMonthYear(): MonthYear = when (length) {
     4 -> MonthYear(year = Year.parse(this).value, month = null)
     7 -> YearMonth.parse(this).let { MonthYear(year = it.year, month = it.monthValue) }
