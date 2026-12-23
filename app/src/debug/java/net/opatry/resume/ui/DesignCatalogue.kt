@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.ButtonIcon
 import net.opatry.resume.designsystem.component.PaperButton
+import net.opatry.resume.designsystem.component.PaperInitial
 import net.opatry.resume.designsystem.component.PaperOutlinedButton
 import net.opatry.resume.designsystem.component.PaperProgressBar
 import net.opatry.resume.designsystem.component.PaperSnackbar
@@ -181,6 +183,18 @@ fun LazyListScope.designCatalogue() {
     item {
         CatalogueSection(stringResource(R.string.catalogue_dividers)) {
             repeat(3) { position -> PaperDivider(position) }
+        }
+    }
+
+    item {
+        CatalogueSection(stringResource(R.string.catalogue_initials)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                // Four cuts and three colours: every pair once.
+                repeat(12) { position -> PaperInitial(('A' + position).toString(), position, size = 40.dp) }
+            }
         }
     }
 }

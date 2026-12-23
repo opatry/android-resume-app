@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -59,13 +60,16 @@ import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.model.Job
 import net.opatry.resume.model.Project
 
+private val DetailLogoSize = 48.dp
+
+/** @param position the place of the job in the list, which shows the same logo or initial */
 @Composable
-fun JobDetail(job: Job, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
+fun JobDetail(job: Job, position: Int, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
     DetailContent(
         parent = stringResource(R.string.section_work),
         title = job.position ?: stringResource(R.string.untitled),
         subtitle = listOfNotNull(job.company, job.period.label()).joinToString("\n"),
-        logo = { CompanyLogo(job.company.orEmpty(), Modifier.size(48.dp)) },
+        logo = { CompanyLogo(job.company.orEmpty(), position, DetailLogoSize) },
         summary = job.summary,
         highlights = job.highlights,
         onBack = onBack,
@@ -82,13 +86,14 @@ fun JobDetail(job: Job, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
     }
 }
 
+/** @param position the place of the project in the list, which shows the same logo or initial */
 @Composable
-fun ProjectDetail(project: Project, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
+fun ProjectDetail(project: Project, position: Int, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
     DetailContent(
         parent = stringResource(R.string.section_projects),
         title = project.name ?: stringResource(R.string.untitled),
         subtitle = project.period.label(),
-        logo = { ProjectLogo(project.name, Modifier.size(48.dp), fallbackToSpacer = false) },
+        logo = { ProjectLogo(project.name.orEmpty(), position, DetailLogoSize) },
         summary = project.description,
         highlights = project.highlights,
         onBack = onBack,
@@ -140,7 +145,11 @@ internal fun DetailContent(
     }
 }
 
-/** Like [DetailContent], for a detail made of rows: [content] spans the sheet and brings its own margins. */
+/**
+ * Like [DetailContent], for a detail made of rows: [content] spans the sheet and brings its own margins.
+ *
+ * @param titleModifier applied to the row of the logo, the title and the subtitle
+ */
 @Composable
 internal fun DetailList(
     parent: String,
@@ -148,6 +157,7 @@ internal fun DetailList(
     subtitle: String,
     logo: @Composable () -> Unit,
     onBack: () -> Unit,
+    titleModifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit,
 ) {
     LazyColumn(
@@ -159,7 +169,7 @@ internal fun DetailList(
                 Modifier.padding(horizontal = SheetMargin),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                DetailHeading(parent, title, subtitle, logo, onBack)
+                DetailHeading(parent, title, subtitle, logo, onBack, titleModifier)
             }
         }
         content()
@@ -174,6 +184,7 @@ private fun DetailHeading(
     subtitle: String,
     logo: @Composable () -> Unit,
     onBack: () -> Unit,
+    titleModifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
@@ -199,7 +210,11 @@ private fun DetailHeading(
             style = typography.labelLarge,
         )
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+    Row(
+        titleModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
         logo()
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, Modifier.semantics { heading() }, style = typography.headlineMedium)

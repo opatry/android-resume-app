@@ -1,1 +1,21 @@
-Olivier Patry's resume
+I am Olivier Patry, Android tech lead and engineering manager. This app is my resume, and also a sample of my work: rather than describe how I build Android apps, I would like you to hold one.
+
+Every screen is a sheet of digital paper on a desk. Sheets slide, turn and fall off as you browse, and a folded corner means you can dismiss them.
+
+WHAT YOU WILL FIND
+• Profile: who I am and what I do, in a few lines
+• Work: the companies and roles of my career
+• Projects: the apps I have been involved in, with links to learn more
+• Skills: from Kotlin and Jetpack Compose to coaching and team leadership
+• Get in touch: my website and social profiles, one tap away
+
+HOW IT WORKS
+• Swipe from one job or project to the next, like turning pages
+• Always current: the app loads the latest version of my resume, published online with JSON Resume
+• Readable offline once loaded, and refreshed when the connection is back
+• No account and no ads
+
+ALSO MY LAB
+This is where I test ideas and keep up with what is new in Android: Kotlin, Jetpack Compose, Material 3, Navigation 3, a design system made for the app, automated tests and continuous delivery to Google Play. The source code is on GitHub, linked from "About this app".
+
+A question, an idea or an opportunity? Drop me a line from "About this app".

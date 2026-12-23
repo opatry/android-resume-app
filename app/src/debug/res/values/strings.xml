@@ -32,6 +32,7 @@
     <string name="catalogue_tint_teal">Teal, debug</string>
     <string name="catalogue_icons">Icons</string>
     <string name="catalogue_dividers">Dividers</string>
+    <string name="catalogue_initials">Initials</string>
     <string name="developer_tab_tooling">Tooling</string>
     <string name="developer_tab_design_system">Design system</string>
     <string name="developer_answer_title">Next resume answer</string>

@@ -42,7 +42,7 @@ internal fun <T> DetailPager(
     opened: Int,
     listState: LazyListState,
     listHeaders: Int,
-    detail: @Composable (T) -> Unit,
+    detail: @Composable (position: Int, detail: T) -> Unit,
 ) {
     val pagerState = rememberPagerState(initialPage = opened) { details.size }
 
@@ -50,7 +50,7 @@ internal fun <T> DetailPager(
         // The list already shows the detail that was opened from it.
         snapshotFlow { pagerState.settledPage }.drop(1).collect { listState.keepInSight(it + listHeaders) }
     }
-    PaperPager(pagerState) { detail(details[it]) }
+    PaperPager(pagerState) { detail(it, details[it]) }
 }
 
 /** The list is not on screen meanwhile, so its layout is the one it was left with. */

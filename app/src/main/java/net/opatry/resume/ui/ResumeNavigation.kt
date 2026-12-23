@@ -205,8 +205,8 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                             opened = route.index,
                             listState = listStates.getValue(Route.Work),
                             listHeaders = JobListHeaders,
-                        ) {
-                            JobDetail(it, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
+                        ) { position, job ->
+                            JobDetail(job, position, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
                         }
                     }
 
@@ -216,8 +216,8 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                             opened = route.index,
                             listState = listStates.getValue(Route.Projects),
                             listHeaders = ProjectListHeaders,
-                        ) {
-                            ProjectDetail(it, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
+                        ) { position, project ->
+                            ProjectDetail(project, position, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
                         }
                     }
 
