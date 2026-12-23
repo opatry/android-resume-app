@@ -368,6 +368,23 @@ class ResumeViewModelTest {
     }
 
     @Test
+    fun `given a saved resume is shown, when the source answers with an error, then the resume is marked as not up to date because of that error`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        repositoryWith(clientAnswering(RESUME_JSON)).refresh()
+        val viewModel = ResumeViewModel(
+            repositoryWith(clientWith { respond("", HttpStatusCode.ServiceUnavailable) }),
+            connection,
+        )
+
+        // When
+        viewModel.loadResume()
+
+        // Then
+        val stale = viewModel.uiState.first { it is ResumeUiState.Ready && it.isStale } as ResumeUiState.Ready
+        assertEquals(ResumeFailure.Server(503), stale.staleFailure)
+    }
+
+    @Test
     fun `given a saved resume is marked as not up to date, when the connection comes back, then it is refreshed and no longer stale`() = runTest(mainDispatcher.dispatcher) {
         // Given
         repositoryWith(clientAnswering(RESUME_JSON)).refresh()

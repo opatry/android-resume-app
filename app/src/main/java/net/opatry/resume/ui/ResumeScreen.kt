@@ -47,6 +47,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,7 +73,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
+import net.opatry.resume.designsystem.component.PaperSnackbarHost
+import net.opatry.resume.designsystem.component.StatusMessage
 import net.opatry.resume.designsystem.component.PaperclipIndicator
+import net.opatry.resume.designsystem.component.showPaperSnackbar
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.PaperPile
 import net.opatry.resume.designsystem.paper.PaperSheet
@@ -93,10 +97,10 @@ fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
         viewModel.loadResume()
     }
 
-    val isLoaded = uiState is ResumeUiState.Ready
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(viewModel, lifecycle, isLoaded) {
-        if (!isLoaded) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.retryWhenBackOnline() }
+    // Runs for a shown resume too: a saved copy marked as not up to date is refreshed when the connection is back.
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.retryWhenBackOnline() }
     }
 
     ResumeContent(uiState = uiState, onRetry = viewModel::loadResume)
@@ -108,6 +112,16 @@ fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
     val reveal = remember { ProfileReveal(isDone = uiState is ResumeUiState.Ready) }
     var barHeight by remember { mutableStateOf(84.dp) }
     val message = uiState.takeIf { it is ResumeUiState.Error || it is ResumeUiState.Empty }
+    val snackbars = remember { SnackbarHostState() }
+    val staleFailure = (uiState as? ResumeUiState.Ready)?.staleFailure
+    val staleText = staleFailure?.let { staleMessage(it) }
+
+    // Each time the saved resume turns out not to be up to date: a quick note with its reason, nothing to tap.
+    LaunchedEffect(staleFailure) {
+        if (staleFailure != null && staleText != null) {
+            snackbars.showPaperSnackbar(staleText, icon = staleFailure.icon)
+        }
+    }
 
     LaunchedEffect(uiState is ResumeUiState.Ready, message != null) {
         when {
@@ -141,6 +155,9 @@ fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
                 }
             }
         }
+
+        // Above the bottom bar, where the sheet's own content ends.
+        PaperSnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight))
     }
 }
 
@@ -234,6 +251,14 @@ fun sheetPadding(bottom: Dp? = null): PaddingValues {
 }
 
 @Composable
+private fun staleMessage(failure: ResumeFailure): String = when (failure) {
+    ResumeFailure.Network -> stringResource(R.string.stale_network)
+    is ResumeFailure.Server -> stringResource(R.string.stale_server, failure.statusCode)
+    ResumeFailure.Unreadable -> stringResource(R.string.stale_unreadable)
+    ResumeFailure.Unexpected -> stringResource(R.string.stale_unexpected)
+}
+
+@Composable
 private fun failureMessage(failure: ResumeFailure): String = when (failure) {
     ResumeFailure.Network -> stringResource(R.string.error_network)
     is ResumeFailure.Server -> stringResource(R.string.error_server, failure.statusCode)
@@ -249,20 +274,3 @@ private val ResumeFailure.icon: ImageVector
         ResumeFailure.Unexpected -> LucideIcons.Bug
     }
 
-/** What a sheet says when it has no content to show. The [icon] is required: no such state goes without one. */
-@Composable
-internal fun StatusMessage(icon: ImageVector, message: String, action: @Composable () -> Unit = {}) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // The message says it all to a screen reader.
-        Icon(icon, contentDescription = null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-        action()
-    }
-}

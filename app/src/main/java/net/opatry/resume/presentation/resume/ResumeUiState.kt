@@ -31,8 +31,13 @@ sealed interface ResumeUiState {
 
     data object Loading : ResumeUiState
 
-    /** The resume on screen. [isStale] is set when a refresh failed after it was shown: it is not up to date. */
-    data class Ready(val resume: Resume, val isStale: Boolean = false) : ResumeUiState
+    /**
+     * The resume on screen. [staleFailure] is set when a refresh failed after it was shown: it is not up to date,
+     * and says why.
+     */
+    data class Ready(val resume: Resume, val staleFailure: ResumeFailure? = null) : ResumeUiState {
+        val isStale: Boolean get() = staleFailure != null
+    }
 
     data object Empty : ResumeUiState
 

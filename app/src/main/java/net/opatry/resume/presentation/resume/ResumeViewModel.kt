@@ -109,16 +109,17 @@ class ResumeViewModel(
     private suspend fun refresh() {
         val next = when (val result = repository.refresh()) {
             is ResumeRefresh.Updated -> ResumeUiState.Ready(result.resume)
-            ResumeRefresh.Empty -> keepingSavedOr(ResumeUiState.Empty)
-            is ResumeRefresh.Failed -> keepingSavedOr(ResumeUiState.Error(result.failure))
+            // An answer without a resume is read as an unreadable one, for the saved copy's sake.
+            ResumeRefresh.Empty -> keepingSavedOr(ResumeFailure.Unreadable, ResumeUiState.Empty)
+            is ResumeRefresh.Failed -> keepingSavedOr(result.failure, ResumeUiState.Error(result.failure))
         }
         _uiState.update { next }
     }
 
-    /** A refresh that fails or answers nothing keeps the saved resume on screen, marked as not up to date. */
-    private fun keepingSavedOr(otherwise: ResumeUiState): ResumeUiState {
+    /** A refresh that fails or answers nothing keeps the saved resume on screen, marked as not up to date and why. */
+    private fun keepingSavedOr(failure: ResumeFailure, otherwise: ResumeUiState): ResumeUiState {
         val shown = _uiState.value
-        return if (shown is ResumeUiState.Ready) shown.copy(isStale = true) else otherwise
+        return if (shown is ResumeUiState.Ready) shown.copy(staleFailure = failure) else otherwise
     }
 }
 
