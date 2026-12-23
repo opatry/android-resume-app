@@ -54,6 +54,7 @@ import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperOutlinedButton
 import net.opatry.resume.designsystem.component.PaperclipIndicator
+import net.opatry.resume.designsystem.component.StatusMessage
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.model.OpenSourceLibrary
 import net.opatry.resume.presentation.credits.CreditsUiState

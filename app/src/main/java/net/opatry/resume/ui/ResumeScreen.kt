@@ -74,6 +74,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperSnackbarHost
+import net.opatry.resume.designsystem.component.StatusMessage
 import net.opatry.resume.designsystem.component.PaperclipIndicator
 import net.opatry.resume.designsystem.component.showPaperSnackbar
 import net.opatry.resume.designsystem.icon.LucideIcons
@@ -273,20 +274,3 @@ private val ResumeFailure.icon: ImageVector
         ResumeFailure.Unexpected -> LucideIcons.Bug
     }
 
-/** What a sheet says when it has no content to show. The [icon] is required: no such state goes without one. */
-@Composable
-internal fun StatusMessage(icon: ImageVector, message: String, action: @Composable () -> Unit = {}) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // The message says it all to a screen reader.
-        Icon(icon, contentDescription = null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-        action()
-    }
-}
