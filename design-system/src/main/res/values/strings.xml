@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Announced by screen readers when a snackbar appears. -->
+    <string name="snackbar_pane_title">Message</string>
+</resources>
