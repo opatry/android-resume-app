@@ -28,7 +28,7 @@
     <string name="section_projects">Projects</string>
     <string name="section_skills">Skills</string>
     <string name="back">Back to</string>
-    <string name="dismiss">Dismiss</string>
+    <string name="close">Close</string>
     <string name="get_in_touch">Get in touch</string>
     <string name="profile_website">Website</string>
     <string name="about_app">About this app</string>
