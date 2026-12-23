@@ -25,7 +25,6 @@ package net.opatry.json.resume.model
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
-import java.util.Date
 
 /**
  * JSON Resume
@@ -191,12 +190,10 @@ data class JsonResume(
 //        val url: String? = null,
         @SerialName("website")
         val website: String? = null, // FIXME not part of schema, but this is what is used by JSON Resume website
-        @Serializable(with = DateSerializer::class)
         @SerialName("startDate")
-        val startDate: Date? = null,
-        @Serializable(with = DateSerializer::class)
+        val startDate: String? = null,
         @SerialName("endDate")
-        val endDate: Date? = null,
+        val endDate: String? = null,
         @SerialName("summary")
         val summary: String? = null,
         @SerialName("highlights")
@@ -222,12 +219,10 @@ data class JsonResume(
         val position: String? = null,
         @SerialName("url")
         val url: String? = null,
-        @Serializable(with = DateSerializer::class)
         @SerialName("startDate")
-        val startDate: Date? = null,
-        @Serializable(with = DateSerializer::class)
+        val startDate: String? = null,
         @SerialName("endDate")
-        val endDate: Date? = null,
+        val endDate: String? = null,
         @SerialName("summary")
         val summary: String? = null,
         @SerialName("highlights")
@@ -261,12 +256,10 @@ data class JsonResume(
         /** e.g. Bachelor */
         @SerialName("studyType")
         val studyType: String? = null,
-        @Serializable(with = DateSerializer::class)
         @SerialName("startDate")
-        val startDate: Date? = null,
-        @Serializable(with = DateSerializer::class)
+        val startDate: String? = null,
         @SerialName("endDate")
-        val endDate: Date? = null,
+        val endDate: String? = null,
         /** grade point average, e.g. 3.67/4.0 */
 //        @SerialName("score")
 //        val score: String? = null,
@@ -289,9 +282,8 @@ data class JsonResume(
     data class Award(
         @SerialName("title")
         val title: String? = null,
-        @Serializable(with = DateSerializer::class)
         @SerialName("date")
-        val date: Date? = null,
+        val date: String? = null,
         @SerialName("awarder")
         val awarder: String? = null,
         @SerialName("summary")
@@ -310,9 +302,8 @@ data class JsonResume(
     data class Certificate(
         @SerialName("name")
         val name: String? = null,
-        @Serializable(with = DateSerializer::class)
         @SerialName("date")
-        val date: Date? = null,
+        val date: String? = null,
         @SerialName("url")
         val url: String? = null,
         @SerialName("issuer")
@@ -336,9 +327,8 @@ data class JsonResume(
         /** e.g. IEEE, Computer Magazine */
         @SerialName("publisher")
         val publisher: String? = null,
-        @Serializable(with = DateSerializer::class)
         @SerialName("releaseDate")
-        val releaseDate: Date? = null,
+        val releaseDate: String? = null,
         /** e.g. http://www.computer.org.example.com/csdl/mags/co/1996/10/rx069-abs.html */
         @SerialName("url")
         val url: String? = null,
@@ -430,12 +420,10 @@ data class JsonResume(
         val highlights: List<String>? = null,
         @SerialName("keywords")
         val keywords: List<String>? = null,
-        @Serializable(with = DateSerializer::class)
         @SerialName("startDate")
-        val startDate: Date? = null,
-        @Serializable(with = DateSerializer::class)
+        val startDate: String? = null,
         @SerialName("endDate")
-        val endDate: Date? = null,
+        val endDate: String? = null,
         @SerialName("url")
         val url: String? = null,
         @SerialName("roles")
