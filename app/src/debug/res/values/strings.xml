@@ -16,6 +16,7 @@
     <string name="catalogue_bar_profile">Profile</string>
     <string name="catalogue_bar_work">Work</string>
     <string name="catalogue_bar_skills">Skills</string>
+    <string name="catalogue_tabs">Tabs</string>
     <string name="catalogue_typography">Typography</string>
     <string name="catalogue_type_title">Title large</string>
     <string name="catalogue_type_body">Body large</string>

@@ -55,6 +55,7 @@ import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperOutlinedButton
 import net.opatry.resume.designsystem.component.PaperProgressBar
 import net.opatry.resume.designsystem.component.PaperSnackbar
+import net.opatry.resume.designsystem.component.PaperTabs
 import net.opatry.resume.designsystem.component.PaperclipIndicator
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.PaperBar
@@ -107,6 +108,20 @@ fun LazyListScope.designCatalogue() {
                     PaperBarItem(stringResource(R.string.catalogue_bar_profile), LucideIcons.Info),
                     PaperBarItem(stringResource(R.string.catalogue_bar_work), LucideIcons.Briefcase),
                     PaperBarItem(stringResource(R.string.catalogue_bar_skills), LucideIcons.Wrench),
+                ),
+                selectedIndex = selected,
+                onSelect = { selected = it },
+            )
+        }
+    }
+
+    item {
+        CatalogueSection(stringResource(R.string.catalogue_tabs)) {
+            var selected by remember { mutableIntStateOf(0) }
+            PaperTabs(
+                titles = listOf(
+                    stringResource(R.string.catalogue_bar_profile),
+                    stringResource(R.string.catalogue_bar_work),
                 ),
                 selectedIndex = selected,
                 onSelect = { selected = it },
