@@ -27,7 +27,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -168,8 +170,13 @@ private fun LanguageChoice(selected: AppLanguage, onSelect: (AppLanguage) -> Uni
                     position = index,
                     title = stringResource(languageLabel(option)),
                     onClick = { onSelect(option) },
-                    trailing = {
-                        if (option == selected) Icon(LucideIcons.CircleCheck, contentDescription = null)
+                    // A spacer keeps the titles aligned on the rows that are not selected.
+                    leading = {
+                        if (option == selected) {
+                            Icon(LucideIcons.CircleCheck, contentDescription = null)
+                        } else {
+                            Spacer(Modifier.size(24.dp))
+                        }
                     },
                 )
             }
