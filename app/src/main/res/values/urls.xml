@@ -22,4 +22,5 @@
 
 <resources>
     <string name="privacy_policy_url" translatable="false">https://opatry.net/legal/privacy-policy-resume-app.html</string>
+    <string name="resume_source_url" translatable="false">https://jsonresume.org/@opatry.json</string>
 </resources>
