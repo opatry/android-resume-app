@@ -10,7 +10,7 @@ This repository is self-contained: it never assumes any other checkout exists on
 - `:app` — the application: `MainActivity` (Compose), `ResumeApp`, the resume screen, Play Store identity (`net.opatry.resume`).
 - `:design-system` — Compose theme, fonts, Lucide icons and shared components (`net.opatry.resume.designsystem`). Every Compose UI module depends on it.
 - `:json-resume` — JSON Resume wire model and Ktor loader (pure JVM, package `net.opatry.json.resume`). DTOs live here and never reach the UI.
-- `:diagnostics` — `AppLogger` interface (screens, breadcrumb events, caught errors), pure JVM (package `net.opatry.resume.diagnostics`). The implementations live in `:app`: release sends to Crashlytics, debug to Logcat.
+- `:diagnostics` — `AppLogger` interface (screens, breadcrumb events, caught errors), pure JVM (package `net.opatry.resume.diagnostics`). The implementations live in `:app`: release sends to Crashlytics, debug to Logcat. Only published builds, the ones given `ci.version.code`, report crashes and upload their mapping file.
 
 The legacy View/XML modules (`:profile`, `:profile-ui`, `:work-project`, `:work-project-ui`, `:kravatar`, `:utils`) were removed. Do not reintroduce XML layouts.
 
@@ -31,7 +31,7 @@ Debug builds only, under About: resume answer mocks (`MockAnswer`, applied by an
 
 - The app version name lives in `gradle/libs.versions.toml`, key `app`. `app/build.gradle` reads it; the release tag is `v<app>`.
 - The version code is computed by the Play Store workflow (`.github/workflows/play-store-publish.yml`) as `9 + run number` and passed as `-Pci.version.code`. Play rejects a code not above the last published one (9). Off CI the code is `1`, so a dev-machine bundle can never duplicate or regress a published code.
-- Publishing: the workflow builds the AAB, uploads it as an artifact, and runs `_ci/playstore.sh` (fastlane `supply` from `fastlane/`). Options: track, binary, store assets, in-app update level, and tagging the release.
+- Publishing: the workflow builds the AAB and runs `_ci/playstore.sh` (fastlane `supply` from `fastlane/`). Options: track, binary, store assets, in-app update level, and tagging the release.
 
 ## Checking the UI
 
@@ -102,15 +102,11 @@ Every screen is a sheet of paper on the desk (`design-system/.../paper/`, protot
 
 ## Tech stack
 
-Current (in use now):
 - Kotlin 2.4, Jetpack Compose (BOM) with Material 3, `activity-compose`, `core-splashscreen`. No XML views.
 - Navigation: Navigation 3 through `PaperNavDisplay`. Keys are in `presentation/navigation/Route.kt`: `Route.Section` (tab roots) and `Route.Detail`. `TopLevelBackStack` keeps the start section below the others, so back returns to it without a `BackHandler`.
 - Network: Ktor client (CIO engine, `ktor-client-content-negotiation` with kotlinx.serialization JSON). Coil 3 for images.
-- Dependency injection: Koin 4 with the Compiler Plugin (`di/`).
-
-Target (not yet done):
-- Koin 4 with the Koin Compiler Plugin for DI, and the Koin v4 migration. See the DI rules below.
-- Firebase Crashlytics.
+- Dependency injection: Koin 4 with the Compiler Plugin (`di/`). See the DI rules below.
+- Crash reporting: Firebase Crashlytics, release builds only.
 
 ## Architecture
 
@@ -128,7 +124,7 @@ Layer chain, one direction only:
 - If a cache is added, it is the single source of truth: screens observe the cache, and the network only writes through it. Until then, the repository owns the network call directly.
 - Network: one Ktor `HttpClient` per app, injected, never created inside a composable.
 
-DI rules, for when Koin lands:
+DI rules:
 - Koin 4 Compiler Plugin DSL only: plugin `io.insert-koin.compiler.plugin`, BOM `koin-bom`, `koin-core` + `koin-android`. No Hilt, no Dagger, no Koin annotations, no KSP.
 - One module per feature file in `di/`, composed into `appModule` via `includes()`. Declare modules leaf-first: top-level vals initialize in order and `includes()` captures eagerly.
 - Required collaborators must be real constructor parameters: defaulted parameters are invisible to the graph.
@@ -147,7 +143,7 @@ Fixed under this architecture (were crashes): leaving the app from an open pane 
 - Behavior-first: a test drives a realistic scenario through the seam the app uses (ViewModel, repository, mapper) and asserts an outcome the product depends on. Per-function unit tests only for branchy pure logic or to localize a failure.
 - No tautological assertions: expected values are independent literals, never recomputed from the input the code under test received.
 - "Nothing happens" claims need a trip wire (a fake that throws once the limit is passed), not a counter read at one instant.
-- Fixture lock: a committed snapshot of the live resume JSON is decoded by a test; its name says so (prefix `fixture lock - …`).
+- Fixture lock: a committed snapshot of the live resume JSON is decoded by a test; its name says so (prefix `fixture lock - …`). The snapshot is anonymised: when refreshing it, replace every personal detail, company, school and project with fictional ones.
 - Coroutine tests use `kotlinx-coroutines-test` (`runTest`), never `runBlocking`.
 - Every behavior change ships its test in the same change; a bug fix starts with a test that fails without the fix.
 - Test names are backtick sentences in Given/When/Then form (`` given A, when B, then C should D ``), with `// Given`, `// When`, `// Then` comments in the body.
@@ -173,6 +169,8 @@ Every task starts in a git worktree under `.claude/worktrees/` on its own branch
 - Check `git worktree list` and `git branch` at the start of a session, so you know which branches are yours.
 
 ## Attribution
+
+- The copyright years of `LICENSE` and `README.md` stay identical, from 2018 to the current year. A change made in a new year updates both.
 
 - Do not add Claude co-author or attribution trailers to git commits.
 - Do not add a "Generated with Claude Code" or similar footer to pull request bodies.
