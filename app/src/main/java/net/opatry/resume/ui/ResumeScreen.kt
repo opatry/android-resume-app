@@ -281,11 +281,11 @@ internal fun StatusMessage(icon: ImageVector, message: String, action: @Composab
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // The message says it all to a screen reader.
-        Icon(icon, contentDescription = null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(icon, contentDescription = null, Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(message, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         action()
     }
