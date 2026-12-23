@@ -64,6 +64,8 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - Buttons: `PaperButton` for the main action (hard shadow, pushed flat while pressed, its left side a little shorter, top and bottom edges slanted), `PaperOutlinedButton` for the secondary one (square, 1.75 dp border). The folded corner is reserved for sheets. Action buttons wrap their content and are centred on the sheet.
 - An empty or error state always has an icon: `StatusMessage` requires one. A section without content gets no tab, and a resume with a single section gets no bottom bar.
 - The first load shows `ProfileSkeleton`, then `ProfileReveal` cross-fades each item in reading order; its strips must keep the layout of `ProfileSection`. Other unknown waits use `PaperclipIndicator`, never a Material progress indicator. A known progress uses `PaperProgressBar`; no screen shows one yet, only the design system catalogue of the developer tools. Prototype of the loading states and the photo placeholder: `design/loading-and-photo.html`.
+- Logos of other companies are off (`SHOW_THIRD_PARTY_LOGOS` in `Logos.kt`): a `PaperInitial` stands for them, its cut and colour picked from the position in the list. My own apps keep their icon.
+- The store screenshots come from `tools/store/generate-store-screenshots.mjs`, fed with captures of the release build that stay out of the repository.
 - The APK drop page is built from `design/drop-template.html`.
 
 ## Paper sheets
