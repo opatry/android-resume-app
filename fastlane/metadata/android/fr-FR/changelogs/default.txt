@@ -1,2 +1,2 @@
-- Première version de l’app
+- Choix de la langue de l’application depuis l’écran À propos, indépendamment de la langue du système (Android 13 et versions ultérieures).
 - Améliorations internes générales pour de meilleures performances.

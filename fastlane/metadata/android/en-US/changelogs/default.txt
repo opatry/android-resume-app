@@ -1,2 +1,2 @@
-- Initial release of the app
+- Choose the app language from the About screen, independently of the system language (Android 13 and later).
 - General under-the-hood improvements for enhanced performance.
