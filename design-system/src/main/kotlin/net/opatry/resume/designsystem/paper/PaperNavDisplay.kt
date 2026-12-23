@@ -63,7 +63,7 @@ private data object RoleKey : NavMetadataKey<SheetRole>
 
 private data object OrderKey : NavMetadataKey<Int>
 
-private data object DetailOrderKey : NavMetadataKey<Int>
+private data object PagedKey : NavMetadataKey<Boolean>
 
 /** Metadata of an entry that is a peer of others, such as a tab. [order] is its place among them, from the left. */
 fun sectionSheet(order: Int): Map<String, Any> = metadata {
@@ -71,13 +71,13 @@ fun sectionSheet(order: Int): Map<String, Any> = metadata {
     put(OrderKey, order)
 }
 
-/**
- * Metadata of an entry opened from a section. [order] is its place among the details of its kind, so that a swipe
- * from one detail to a sibling knows which side it comes from.
- */
-fun detailSheet(order: Int): Map<String, Any> = metadata {
+/** Metadata of an entry opened from a section. */
+fun detailSheet(): Map<String, Any> = metadata { put(RoleKey, SheetRole.Detail) }
+
+/** Metadata of a detail with siblings to swipe to. Its content is a [PaperPager], which draws one sheet per page. */
+fun pagedDetailSheet(): Map<String, Any> = metadata {
     put(RoleKey, SheetRole.Detail)
-    put(DetailOrderKey, order)
+    put(PagedKey, true)
 }
 
 /** The rest of the pile: two blank sheets whose edges show around the section. Only drawn, never composed screens. */
@@ -131,13 +131,12 @@ internal fun weightedPosition(presences: List<Pair<Int, Float>>, default: Int): 
 private data class Travel(
     val isPop: Boolean = false,
     val isGesture: Boolean = false,
-    val isSwap: Boolean = false,
     val side: Int = 1,
 )
 
 /**
  * A [NavDisplay] where every entry is a sheet of paper. Entries only state what they are, with [sectionSheet] or
- * [detailSheet]; the movements, the folded corner and predictive back follow from that.
+ * [detailSheet] or [pagedDetailSheet]; the movements, the folded corner and predictive back follow from that.
  *
  * @param pile drawn over the blank edges and under every screen, for what sticks out of a covered section
  */
@@ -193,32 +192,56 @@ fun <T : Any> PaperNavDisplay(
         if (role == SheetRole.Detail) {
             BlankSheet(Modifier.fillMaxSize().padding(sectionPadding), isVisible = { away.value == 0f })
         }
-        PaperSheet(
-            role = role,
-            dismissLabel = dismissLabel,
-            onDismiss = onBack,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(if (role == SheetRole.Section) sectionPadding else detailPadding),
-            pose = {
-                val progress = away.value
-                when {
-                    travel.isSwap -> if (isLeaving) {
-                        SheetMotion.swapOut(progress, travel.side)
+        val pose = {
+            val progress = away.value
+            when {
+                !isOnTop() -> SheetMotion.nudge(progress, travel.side)
+                !isLeaving -> SheetMotion.arrive(role, 1f - progress, travel.side)
+                travel.isGesture -> SheetMotion.leave(role, progress, travel.side)
+                else -> SheetMotion.leave(role, SheetMotion.ease(role, progress), travel.side)
+            }
+        }
+        if (entry.metadata[PagedKey] == true) {
+            val peek = transition.animateFloat(
+                transitionSpec = {
+                    if (targetState == EnterExitState.Visible) {
+                        // The page that was asked for lands first, alone.
+                        tween(Motion.PEEK_MS, delayMillis = Motion.SHEET_MS * 4 / 5, easing = LinearEasing)
                     } else {
-                        SheetMotion.swapIn(1f - progress, travel.side)
+                        // On the way back they are gone before the page falls for good.
+                        tween(Motion.SHEET_MS / 3, easing = LinearEasing)
                     }
-
-                    !isOnTop() -> SheetMotion.nudge(progress, travel.side)
-                    !isLeaving -> SheetMotion.arrive(role, 1f - progress, travel.side)
-                    travel.isGesture -> SheetMotion.leave(role, progress, travel.side)
-                    else -> SheetMotion.leave(role, SheetMotion.ease(role, progress), travel.side)
+                },
+                label = "sheet_peek",
+            ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
+            val hasLanded = transition.currentState == EnterExitState.Visible
+            CompositionLocalProvider(
+                LocalSheetCover provides cover,
+                LocalPagedSheet provides PagedSheet(
+                    padding = detailPadding,
+                    dismissLabel = dismissLabel,
+                    onDismiss = onBack,
+                    pose = pose,
+                    peek = { peek.value },
+                    hasLanded = hasLanded,
+                ),
+            ) {
+                entry.Content()
+            }
+        } else {
+            PaperSheet(
+                role = role,
+                dismissLabel = dismissLabel,
+                onDismiss = onBack,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(if (role == SheetRole.Section) sectionPadding else detailPadding),
+                pose = pose,
+                cover = cover,
+            ) {
+                CompositionLocalProvider(LocalSheetCover provides cover) {
+                    Box(Modifier.fillMaxSize()) { entry.Content() }
                 }
-            },
-            cover = cover,
-        ) {
-            CompositionLocalProvider(LocalSheetCover provides cover) {
-                Box(Modifier.fillMaxSize()) { entry.Content() }
             }
         }
     }
@@ -231,12 +254,7 @@ fun <T : Any> PaperNavDisplay(
             onBack = onBack,
             entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), sheetDecorator),
             transitionSpec = {
-                val swapSide = siblingSide(from = initialState, to = targetState)
-                if (swapSide != null) {
-                    move(Travel(isSwap = true, side = swapSide))
-                } else {
-                    move(Travel(side = if (targetState.sectionOrder() >= initialState.sectionOrder()) 1 else -1))
-                }
+                move(Travel(side = if (targetState.sectionOrder() >= initialState.sectionOrder()) 1 else -1))
             },
             popTransitionSpec = { move(Travel(isPop = true)) },
             predictivePopTransitionSpec = { edge ->
@@ -250,13 +268,3 @@ fun <T : Any> PaperNavDisplay(
 /** The place of the section shown by this scene, or of the one below it for a detail. */
 private fun <T : Any> Scene<T>.sectionOrder(): Int =
     (previousEntries + entries).mapNotNull { it.metadata[OrderKey] }.lastOrNull() ?: 0
-
-/**
- * The side a swipe between two sibling details comes from, 1 for the right and -1 for the left, or null when the change
- * of screen is not between two details.
- */
-private fun <T : Any> siblingSide(from: Scene<T>, to: Scene<T>): Int? {
-    val fromOrder = from.entries.lastOrNull()?.metadata?.get(DetailOrderKey) ?: return null
-    val toOrder = to.entries.lastOrNull()?.metadata?.get(DetailOrderKey) ?: return null
-    return if (toOrder > fromOrder) 1 else -1
-}

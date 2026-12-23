@@ -137,9 +137,11 @@ internal fun BlankSheet(
 }
 
 private fun GraphicsLayerScope.place(pose: SheetPose) {
-    translationX = pose.x * size.width
-    translationY = pose.y * size.height
-    rotationZ = pose.rotation
+    // A swing turns around the middle of the bottom edge: the same as turning around the centre, then moving it.
+    val swing = pose.swing * PI.toFloat() / 180f
+    translationX = pose.x * size.width + size.height / 2 * sin(swing)
+    translationY = pose.y * size.height + size.height / 2 * (1f - cos(swing))
+    rotationZ = pose.rotation + pose.swing
 }
 
 private object FoldedShape : Shape {
@@ -164,7 +166,7 @@ private fun DrawScope.drawPaper(
 ) {
     val outline = sheetPath(size.copy(height = size.height + bleed.toPx()), fold.toPx())
     // The light does not turn with the sheet: undo the rotation, so that the shadow always falls down and right.
-    val angle = -pose.rotation * PI.toFloat() / 180f
+    val angle = -(pose.rotation + pose.swing) * PI.toFloat() / 180f
     val x = pose.height.toPx() / 2
     val y = pose.height.toPx()
     translate(left = x * cos(angle) - y * sin(angle), top = x * sin(angle) + y * cos(angle)) {
