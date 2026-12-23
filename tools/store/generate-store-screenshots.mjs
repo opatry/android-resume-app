@@ -1,5 +1,5 @@
-// Draws the phone screenshots of the Play Store listing: seven pictures cut from one long desk, on which the sheets of
-// the app lie. The sheets are real captures of the RELEASE build (orange tie), which stay out of the repository:
+// Draws the pictures of the Play Store listing: the phone screenshots, seven pictures cut from one long desk on which the
+// sheets of the app lie, and the feature graphic, which also opens the README. The sheets are real captures of the RELEASE build (orange tie), which stay out of the repository:
 //   ./gradlew :app:assembleRelease -Pstore.screenshots=true      initials instead of the logos of other companies
 //
 //   node tools/store/generate-store-screenshots.mjs <captures folder> [locale, en-US by default]
@@ -22,6 +22,7 @@ const CAPTURES = [
 /** The captions, line by line. Their size, and for a slip its left side and its width, follow the length of the words. */
 const CAPTIONS = {
   "en-US": {
+    feature: { lines: ["Resume", "& Lab"], size: 112 },
     profile: { lines: ["My resume", "is an app"], size: 150 },
     work: { lines: ["My career", "so far"], size: 150, x: 130, width: 810 },
     projects: { lines: ["Apps I’ve been", "involved in"], size: 122 },
@@ -31,6 +32,7 @@ const CAPTIONS = {
     about: { lines: ["It’s also my", "Android lab"], size: 140 },
   },
   "fr-FR": {
+    feature: { lines: ["CV", "& Labo"], size: 112 },
     profile: { lines: ["Mon CV est", "une app"], size: 150 },
     work: { lines: ["Mon parcours", "jusqu’ici"], size: 128, x: 120, width: 880 },
     projects: { lines: ["J’ai contribué", "à ces apps"], size: 122 },
@@ -55,9 +57,9 @@ if (!captions) {
   console.error(`No captions for ${locale}: add them to CAPTIONS.`);
   process.exit(1);
 }
-const out = join(root, `fastlane/metadata/android/${locale}/images/phoneScreenshots`);
-if (!existsSync(out)) {
-  console.error(`No such folder: ${out}`);
+const images = join(root, `fastlane/metadata/android/${locale}/images`);
+if (!existsSync(join(images, "phoneScreenshots"))) {
+  console.error(`No such folder: ${join(images, "phoneScreenshots")}`);
   process.exit(1);
 }
 
@@ -71,12 +73,13 @@ const MODAL = [[18, 1311], [957, 1298], [1048, 1384], [1060, 2322], [32, 2346]];
 let uid = 0;
 // A sheet in picture n: x is its middle, y its top, k its scale, r its angle.
 const at = (n, x, y, k, r, dx = 0, dy = 0) => `translate(${n * 1080 + x + dx} ${y + dy}) rotate(${r}) translate(${-540 * k} 0) scale(${k})`;
-function sheet(id, shape, n, x, y, k, r, shade = CAST) {
+function sheet(id, shape, n, x, y, k, r, shade = CAST, [dx, dy] = [16, 26]) {
   const c = `k${uid++}`;
-  return `<g transform="${at(n, x, y, k, r, 16, 26)}">${path(shape, shade)}</g><g transform="${at(n, x, y, k, r)}"><clipPath id="${c}">${path(shape, "#000")}</clipPath><use href="#c-${id}" clip-path="url(#${c})"/></g>`;
+  return `<g transform="${at(n, x, y, k, r, dx, dy)}">${path(shape, shade)}</g><g transform="${at(n, x, y, k, r)}"><clipPath id="${c}">${path(shape, "#000")}</clipPath><use href="#c-${id}" clip-path="url(#${c})"/></g>`;
 }
 const blank = (n, x, y, k, r, shade = CAST, fill = "#ecdff8") => `<g transform="${at(n, x, y, k, r, 12, 18)}">${path(SHEET, shade)}</g><g transform="${at(n, x, y, k, r)}">${path(SHEET, fill, 'stroke="#d6bcf3" stroke-width="3"')}</g>`;
 const words = ({ lines, size }, x, y, fill, anchor = "start") => lines.map((t, i) => `<text x="${x}" y="${y + i * size * 1.04}" fill="${fill}" text-anchor="${anchor}" style="font:700 ${size}px Familjen,sans-serif;letter-spacing:${-size * .028}px">${t}</text>`).join("");
+const tie = (x, y, k) => `<g transform="translate(${x} ${y}) rotate(8) scale(${k}) translate(-54 -54)"><use href="#tie"/></g>`;
 // A caption on a slip of paper, cut a little off square.
 function slip({ lines, size, x, width: w }, n, y, r, fill, shade) {
   const h = lines.length * size * 1.04 + size * .72;
@@ -109,27 +112,41 @@ const world = [
   dark([[0, 0], [1112, 0], [1048, 1920], [0, 1920]]), dark([[6450, 0], [7560, 0], [7560, 1920], [6512, 1920]]),
   blank(0, 560, 560, .86, -8.5, NIGHT, "#c9b0e6"), sheet("profile", SHEET, 0, 570, 580, .84, -4.5, NIGHT),
   words(captions.profile, 80, 230, "#fff"),
-  `<g transform="translate(925 262) rotate(8) scale(8) translate(-54 -54)"><use href="#tie"/></g>`,
+  tie(925, 262, 8),
   blank(6, 680, 560, .9, 8, NIGHT, "#c9b0e6"), sheet("about", FOLDED, 6, 610, 560, .9, 5, NIGHT),
   words(captions.about, 6 * 1080 + 90, 230, "#fff"),
+].join("\n");
+
+// The feature graphic: the name of the app on dark paper, and the profile on the desk beside it.
+const FEATURE_PANEL = [[0, 0], [668, 0], [590, 500], [0, 500]];
+const feature = [
+  path([[0, 0], [1024, 0], [1024, 500], [0, 500]], "#c9b0e6"),
+  sheet("projects", SHEET, 0, 975, 36, .33, 9, CAST, [6, 10]), sheet("profile", SHEET, 0, 838, 56, .33, -4, CAST, [6, 10]),
+  `<g transform="translate(7 10)">${path(FEATURE_PANEL, CAST)}</g>`, path(FEATURE_PANEL, "url(#ground)"),
+  tie(545, 250, 5.2),
+  `<text x="60" y="152" fill="#c9b0e6" style="font:400 40px Atkinson,sans-serif">Olivier Patry</text>`,
+  words(captions.feature, 56, 262, "#fff"),
 ].join("\n");
 
 const url = (path) => pathToFileURL(resolve(path)).href;
 const defs = `${CAPTURES.map((name) => `<image id="c-${name}" width="1080" height="2400" href="${url(join(folder, `${name}.png`))}"/>`).join("\n")}
 <g id="tie">${readFileSync(join(root, "design/icon/icon-foreground.svg"), "utf8").replace(/<\/?svg[^>]*>/g, "")}</g>
 <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#52216f"/><stop offset=".9" stop-color="#100219"/></linearGradient>`;
-const page = (picture) => `<!DOCTYPE html><meta charset="utf-8"><style>
+const page = (body, x, width, height) => `<!DOCTYPE html><meta charset="utf-8"><style>
 @font-face{font-family:Familjen;font-weight:700;src:url(${url(join(root, "design-system/src/main/res/font/familjen_grotesk_bold.ttf"))})}
+@font-face{font-family:Atkinson;src:url(${url(join(root, "design-system/src/main/res/font/atkinson_hyperlegible_next_regular.ttf"))})}
 body{margin:0}svg{display:block}</style>
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="${picture * 1080} 0 1080 1920"><defs>${defs}</defs>${world}</svg>`;
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${x} 0 ${width} ${height}"><defs>${defs}</defs>${body}</svg>`;
 
 const chrome = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const work = mkdtempSync(join(tmpdir(), "store-"));
-PICTURES.forEach((name, picture) => {
-  const source = join(work, `${name}.html`);
-  writeFileSync(source, page(picture));
+function draw(file, body, x, width, height) {
+  const source = join(work, "page.html");
+  writeFileSync(source, page(body, x, width, height));
   execFileSync(chrome, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", "--allow-file-access-from-files",
-    `--user-data-dir=${join(work, "profile")}`, "--window-size=1080,1920", "--virtual-time-budget=2000", `--screenshot=${join(out, `${name}.png`)}`, url(source)], { stdio: "ignore" });
-  console.log(`${locale}/${name}.png`);
-});
+    `--user-data-dir=${join(work, "profile")}`, `--window-size=${width},${height}`, "--virtual-time-budget=2000", `--screenshot=${join(images, file)}`, url(source)], { stdio: "ignore" });
+  console.log(`${locale}/${file}`);
+}
+PICTURES.forEach((name, picture) => draw(`phoneScreenshots/${name}.png`, world, picture * 1080, 1080, 1920));
+draw("featureGraphic.png", feature, 0, 1024, 500);
 rmSync(work, { recursive: true, force: true });
