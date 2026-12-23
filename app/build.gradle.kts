@@ -36,6 +36,10 @@ android {
         versionName = libs.versions.app.get()
         manifestPlaceholders["crashlyticsCollectionEnabled"] = isPublishedBuild
         buildConfigField("boolean", "SHOW_THIRD_PARTY_LOGOS", "${!storeScreenshots}")
+        // Only the languages the app is written in: no library translation ships for any other locale.
+        androidResources {
+            localeFilters += listOf("en", "fr")
+        }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
