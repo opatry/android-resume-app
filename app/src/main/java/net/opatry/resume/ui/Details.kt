@@ -59,13 +59,16 @@ import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.model.Job
 import net.opatry.resume.model.Project
 
+private val DetailLogoSize = 48.dp
+
+/** @param position the place of the job in the list, which shows the same logo or initial */
 @Composable
-fun JobDetail(job: Job, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
+fun JobDetail(job: Job, position: Int, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
     DetailContent(
         parent = stringResource(R.string.section_work),
         title = job.position ?: stringResource(R.string.untitled),
         subtitle = listOfNotNull(job.company, job.period.label()).joinToString("\n"),
-        logo = { CompanyLogo(job.company.orEmpty(), Modifier.size(48.dp)) },
+        logo = { CompanyLogo(job.company.orEmpty(), position, DetailLogoSize) },
         summary = job.summary,
         highlights = job.highlights,
         onBack = onBack,
@@ -82,13 +85,14 @@ fun JobDetail(job: Job, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
     }
 }
 
+/** @param position the place of the project in the list, which shows the same logo or initial */
 @Composable
-fun ProjectDetail(project: Project, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
+fun ProjectDetail(project: Project, position: Int, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
     DetailContent(
         parent = stringResource(R.string.section_projects),
         title = project.name ?: stringResource(R.string.untitled),
         subtitle = project.period.label(),
-        logo = { ProjectLogo(project.name, Modifier.size(48.dp), fallbackToSpacer = false) },
+        logo = { ProjectLogo(project.name.orEmpty(), position, DetailLogoSize) },
         summary = project.description,
         highlights = project.highlights,
         onBack = onBack,

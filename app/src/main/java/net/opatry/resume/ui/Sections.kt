@@ -158,7 +158,7 @@ fun JobList(jobs: List<Job>, listState: LazyListState, onJob: (index: Int) -> Un
                 onClick = { onJob(index) },
                 overline = job.company,
                 supporting = job.period.label(),
-                leading = { CompanyLogo(job.company.orEmpty(), Modifier.size(ListLogoSize)) },
+                leading = { CompanyLogo(job.company.orEmpty(), index, ListLogoSize) },
             )
         }
     }
@@ -180,7 +180,7 @@ fun ProjectList(projects: List<Project>, listState: LazyListState, onProject: (i
                 title = project.name ?: stringResource(R.string.untitled),
                 onClick = { onProject(index) },
                 supporting = project.period.label(),
-                leading = { ProjectLogo(project.name, Modifier.size(ListLogoSize), fallbackToSpacer = true) },
+                leading = { ProjectLogo(project.name.orEmpty(), index, ListLogoSize) },
             )
         }
     }
