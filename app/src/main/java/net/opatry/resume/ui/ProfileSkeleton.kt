@@ -78,7 +78,6 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(bottom = PrintMargin)
                 .clipToBounds()
                 .wrapContentHeight(Alignment.Top, unbounded = true)
                 .padding(horizontal = SheetMargin),
