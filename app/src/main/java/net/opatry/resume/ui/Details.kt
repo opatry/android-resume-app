@@ -119,8 +119,9 @@ private fun DetailContent(
     Column(
         Modifier
             .fillMaxSize()
+            .padding(bottom = PrintMargin)
             .verticalScroll(rememberScrollState())
-            .padding(start = SheetMargin, top = 10.dp, end = SheetMargin, bottom = 32.dp),
+            .padding(start = SheetMargin, top = 10.dp, end = SheetMargin, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(
@@ -144,7 +145,7 @@ private fun DetailContent(
                 style = typography.labelLarge,
             )
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             logo()
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, Modifier.semantics { heading() }, style = typography.headlineMedium)

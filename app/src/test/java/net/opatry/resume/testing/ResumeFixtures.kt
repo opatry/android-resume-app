@@ -75,7 +75,7 @@ fun clientAnswering(
 }))
 
 /** A client whose source answers each request with whatever [answer] responds. */
-fun clientWith(answer: MockRequestHandleScope.(HttpRequestData) -> HttpResponseData): JsonResumeClient =
+fun clientWith(answer: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData): JsonResumeClient =
     JsonResumeClient(HttpClient(MockEngine { request -> answer(request) }))
 
 /** A client whose source fails the request with [error], as a dead network would. */

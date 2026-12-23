@@ -81,6 +81,7 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.ktor.client.mock)
+    testImplementation(libs.mockk)
     androidTestImplementation(libs.androidx.testRunner)
 
     implementation(libs.bundles.kotlinx.coroutines)

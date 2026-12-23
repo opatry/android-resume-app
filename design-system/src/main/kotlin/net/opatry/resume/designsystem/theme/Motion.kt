@@ -27,5 +27,9 @@ object Motion {
     const val PRESS_MS = 90
     const val SHEET_MS = 320
     const val STRIP_MS = 220
+    const val PROGRESS_MS = 300
+    const val STATE_FADE_MS = 300
+    const val REVEAL_MS = 550
+    const val PHOTO_FADE_MS = 700
     const val SPLASH_EXIT_MS = 180
 }

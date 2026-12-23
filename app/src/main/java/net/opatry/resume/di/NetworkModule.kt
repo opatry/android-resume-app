@@ -26,11 +26,14 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.CurlUserAgent
 import io.ktor.client.plugins.HttpTimeout
+import net.opatry.resume.data.AndroidConnectionMonitor
+import net.opatry.resume.data.ConnectionMonitor
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 
 val networkModule = module {
     single<HttpClient> { create(::buildHttpClient) }
+    single<ConnectionMonitor> { create(::AndroidConnectionMonitor) }
 }
 
 /** One client for the app. Every request has timeouts, so a dead network fails instead of hanging. */
