@@ -327,7 +327,7 @@ private fun DrawScope.clipBend() = Path().apply {
 
 @Composable
 private fun ContactSheet(profile: Profile, onOpenLink: (String) -> Unit, onDismiss: () -> Unit) {
-    ModalPaperSheet(onDismiss = onDismiss, dismissLabel = stringResource(R.string.dismiss)) {
+    ModalPaperSheet(onDismiss = onDismiss, dismissLabel = stringResource(R.string.close)) {
         Text(
             stringResource(R.string.get_in_touch),
             Modifier

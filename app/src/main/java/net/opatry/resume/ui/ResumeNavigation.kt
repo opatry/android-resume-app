@@ -168,7 +168,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
             onBack = backStack::goBack,
             sectionPadding = sheetPadding(bottom = sectionBottom),
             detailPadding = sheetPadding(),
-            dismissLabel = stringResource(R.string.dismiss),
+            dismissLabel = stringResource(R.string.close),
             presence = presence,
             pile = {
                 // The clip sticks out of the profile sheet, so it stays in sight while another sheet covers that one.
