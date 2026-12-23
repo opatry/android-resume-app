@@ -114,6 +114,9 @@ kotlin {
 }
 
 dependencies {
+    // developer tools: canned answers of the resume source
+    debugImplementation(libs.ktor.client.mock)
+
     testImplementation(libs.junit)
     // The AboutLibraries core reads its blob with org.json: the JVM one, since the Android stub throws in unit tests.
     testImplementation(libs.org.json)

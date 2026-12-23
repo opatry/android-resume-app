@@ -46,6 +46,13 @@ class ResumeCache(private val file: File) {
         if (file.exists()) Json.decodeFromString<SavedResume>(file.readText()) else null
     }
 
+    suspend fun isSaved(): Boolean = withContext(Dispatchers.IO) { file.exists() }
+
+    /** Forgets the saved copy, so that the next start is a first load. */
+    suspend fun clear() {
+        withContext(Dispatchers.IO) { file.delete() }
+    }
+
     suspend fun write(saved: SavedResume) = withContext(Dispatchers.IO) {
         file.writeText(Json.encodeToString(SavedResume.serializer(), saved))
     }

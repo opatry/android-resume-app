@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,13 +34,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperTabs
 import net.opatry.resume.designsystem.icon.LucideIcons
+import net.opatry.resume.presentation.developer.DeveloperViewModel
+import org.koin.androidx.compose.koinViewModel
 
 /** The developer tools, in debug builds only: the release build never opens this sheet. */
 @Composable
-fun DeveloperDetail(onBack: () -> Unit) {
+fun DeveloperDetail(onBack: () -> Unit, viewModel: DeveloperViewModel = koinViewModel()) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) { viewModel.loadTools() }
     var tab by rememberSaveable { mutableIntStateOf(TOOLING) }
 
     DetailList(
@@ -61,13 +67,7 @@ fun DeveloperDetail(onBack: () -> Unit) {
             )
         }
         if (tab == TOOLING) {
-            item {
-                Text(
-                    stringResource(R.string.developer_tooling_empty),
-                    Modifier.padding(start = SheetMargin, top = 28.dp, end = SheetMargin),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
+            developerTooling(uiState, viewModel::selectAnswer, viewModel::resetSavedResume)
         } else {
             designCatalogue()
         }
