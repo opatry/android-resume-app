@@ -37,7 +37,7 @@ import kotlinx.coroutines.delay
 private const val SLOW_ANSWER_MS = 5_000L
 
 /**
- * Answers the requests for JSON the way [answers] says. It sits on the client, so the app handles a mocked answer
+ * Answers a request for JSON the way [answers] says, once. It sits on the client, so the app handles a mocked answer
  * with the code it uses for a real one. Other requests, such as images, are left alone.
  */
 fun HttpClient.withMockAnswers(answers: MockAnswerStore): HttpClient = apply {
@@ -46,7 +46,7 @@ fun HttpClient.withMockAnswers(answers: MockAnswerStore): HttpClient = apply {
             return@intercept execute(request)
         }
         val url = request.url.buildString()
-        when (answers.takeForThisRun()) {
+        when (answers.take()) {
             MockAnswer.Real -> execute(request)
             MockAnswer.Slow -> {
                 delay(SLOW_ANSWER_MS)

@@ -25,7 +25,7 @@ The legacy View/XML modules (`:profile`, `:profile-ui`, `:work-project`, `:work-
 
 ## Developer tools
 
-Debug builds only, under About: resume answer mocks (`MockAnswer`, applied by an interceptor on the app's `HttpClient` to the next start only, so an error screen can never trap the app), reset of the saved resume, and the design system catalogue. Their code is in `app/src/debug` and their tests in `app/src/testDebug`; `app/src/release` holds the empty stand-ins.
+Debug builds only, under About: resume answer mocks (`MockAnswer`, applied by an interceptor on the app's `HttpClient` to one request only, so the retry of an error screen always reaches the source), reset of the saved resume, and the design system catalogue. Their code is in `app/src/debug` and their tests in `app/src/testDebug`; `app/src/release` holds the empty stand-ins.
 
 ## Versioning and release
 

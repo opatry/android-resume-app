@@ -38,20 +38,16 @@ enum class MockAnswer {
 }
 
 /**
- * The [MockAnswer] chosen for the next start of the app, kept in a file until then. It is used for one run only:
- * an error screen has no way to the developer tools, so restarting the app again must bring the real answer back.
+ * The [MockAnswer] chosen for the next request, kept in a file until that request so that it survives the restart of
+ * the app. It answers once: an error screen has no way to the developer tools, so its retry must get the real answer.
  */
 class MockAnswerStore(private val file: File) {
 
     private val mutex = Mutex()
-    private var ofThisRun: MockAnswer? = null
 
-    /** The answer of this run of the app: the one chosen before it started. The choice is then forgotten. */
-    suspend fun takeForThisRun(): MockAnswer = mutex.withLock {
-        ofThisRun ?: read().also { answer ->
-            ofThisRun = answer
-            withContext(Dispatchers.IO) { file.delete() }
-        }
+    /** The answer of the request being made. The choice is then forgotten. */
+    suspend fun take(): MockAnswer = mutex.withLock {
+        read().also { withContext(Dispatchers.IO) { file.delete() } }
     }
 
     suspend fun read(): MockAnswer = withContext(Dispatchers.IO) {

@@ -34,7 +34,7 @@
     <string name="catalogue_dividers">Dividers</string>
     <string name="developer_tab_tooling">Tooling</string>
     <string name="developer_tab_design_system">Design system</string>
-    <string name="developer_answer_title">Resume answer on next start</string>
+    <string name="developer_answer_title">Next resume answer</string>
     <string name="developer_answer_real">Real</string>
     <string name="developer_answer_slow">Slow, 5 seconds</string>
     <string name="developer_answer_no_network">Network error</string>
@@ -44,6 +44,6 @@
     <string name="developer_saved_yes">A copy is saved on this device.</string>
     <string name="developer_saved_no">No copy is saved.</string>
     <string name="developer_saved_reset">Reset saved resume</string>
-    <string name="developer_restart_hint">A mocked answer lasts until the app is closed. A saved copy stays on screen when the answer fails.</string>
+    <string name="developer_restart_hint">A mock answers once: retry to get the real answer. A saved copy stays on screen when the answer fails.</string>
     <string name="developer_restart">Restart the app</string>
 </resources>
