@@ -22,6 +22,8 @@ const ICONS = {
   github: { name: "Github" },
   globe: { name: "Globe" },
   "globe-off": { name: "GlobeOff" },
+  info: { name: "Info" },
+  mail: { name: "Mail" },
   linkedin: { name: "Linkedin" },
   mastodon: { name: "Mastodon", custom: true },
   package: { name: "Package" },

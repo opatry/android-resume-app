@@ -28,7 +28,8 @@ import kotlinx.serialization.json.Json
 import net.opatry.resume.model.Resume
 
 /**
- * The start section, then the current section when it is another one, then at most one detail.
+ * The start section, then the current section when it is another one, then the details opened from it, one above
+ * the other.
  * The start section stays below the others, so going back from any tab returns to it before leaving the app.
  */
 class TopLevelBackStack private constructor(initial: List<Route>) {
@@ -51,9 +52,9 @@ class TopLevelBackStack private constructor(initial: List<Route>) {
         return false
     }
 
-    /** Opens [detail] above the current section, in place of a detail already open. */
+    /** Opens [detail] above what is on screen. A job or a project replaces the one of its kind already open. */
     fun open(detail: Route.Detail) {
-        stack.removeAll { it is Route.Detail }
+        stack.removeAll { it::class == detail::class }
         stack.add(detail)
     }
 
@@ -80,6 +81,7 @@ private fun List<Route>.availableIn(resume: Resume): List<Route> {
         when (detail) {
             is Route.Job -> detail.index in resume.jobs.indices
             is Route.Project -> detail.index in resume.projects.indices
+            Route.About, Route.Credits, Route.Developer -> true
         }
     }
 }

@@ -42,6 +42,7 @@ data class Profile(
     val websiteUrl: String?,
     /** Only links with both a network and an address. */
     val links: List<ProfileLink>,
+    val email: String? = null,
 )
 
 data class ProfileLink(

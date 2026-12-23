@@ -53,12 +53,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.navigation3.runtime.NavEntry
 import kotlinx.coroutines.launch
+import net.opatry.resume.BuildConfig
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.PaperBar
 import net.opatry.resume.designsystem.paper.PaperBarItem
 import net.opatry.resume.designsystem.paper.PaperNavDisplay
 import net.opatry.resume.designsystem.paper.SectionPresence
+import net.opatry.resume.designsystem.paper.detailSheet
 import net.opatry.resume.designsystem.paper.pagedDetailSheet
 import net.opatry.resume.designsystem.paper.sectionSheet
 import net.opatry.resume.model.Resume
@@ -177,16 +179,24 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                 is Route.Section -> NavEntry(route, metadata = sectionSheet(order = sections.indexOf(route))) {
                     val listState = listStates.getValue(route)
                     when (route) {
-                        Route.Profile -> resume.profile?.let { ProfileSection(it, listState, reveal, uriHandler::openUri) }
+                        Route.Profile -> resume.profile?.let {
+                            ProfileSection(
+                                profile = it,
+                                listState = listState,
+                                reveal = reveal,
+                                onOpenLink = uriHandler::openUri,
+                                onOpenAbout = { backStack.open(Route.About) },
+                            )
+                        }
                         Route.Work -> JobList(resume.jobs, listState) { backStack.open(Route.Job(it)) }
                         Route.Projects -> ProjectList(resume.projects, listState) { backStack.open(Route.Project(it)) }
                         Route.Skills -> SkillList(resume.skills, listState)
                     }
                 }
 
-                is Route.Detail -> NavEntry(route, metadata = pagedDetailSheet()) {
-                    when (route) {
-                        is Route.Job -> DetailPager(
+                is Route.Detail -> when (route) {
+                    is Route.Job -> NavEntry(route, metadata = pagedDetailSheet()) {
+                        DetailPager(
                             details = resume.jobs,
                             opened = route.index,
                             listState = listStates.getValue(Route.Work),
@@ -194,8 +204,10 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                         ) {
                             JobDetail(it, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
                         }
+                    }
 
-                        is Route.Project -> DetailPager(
+                    is Route.Project -> NavEntry(route, metadata = pagedDetailSheet()) {
+                        DetailPager(
                             details = resume.projects,
                             opened = route.index,
                             listState = listStates.getValue(Route.Projects),
@@ -203,6 +215,24 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                         ) {
                             ProjectDetail(it, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
                         }
+                    }
+
+                    Route.About -> NavEntry(route, metadata = detailSheet()) {
+                        AboutDetail(
+                            email = resume.profile?.email ?: stringResource(R.string.contact_email_fallback),
+                            onBack = backStack::goBack,
+                            onOpenLink = uriHandler::openUri,
+                            onCredits = { backStack.open(Route.Credits) },
+                            onDeveloper = if (BuildConfig.DEBUG) ({ backStack.open(Route.Developer) }) else null,
+                        )
+                    }
+
+                    Route.Credits -> NavEntry(route, metadata = detailSheet()) {
+                        CreditsDetail(onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
+                    }
+
+                    Route.Developer -> NavEntry(route, metadata = detailSheet()) {
+                        DeveloperDetail(onBack = backStack::goBack)
                     }
                 }
             }

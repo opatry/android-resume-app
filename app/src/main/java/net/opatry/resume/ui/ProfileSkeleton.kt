@@ -131,6 +131,18 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
                     .width(ButtonWidth)
                     .height(52.dp),
             )
+            // The About button of the profile, under the contact one.
+            Strip(
+                reveal,
+                index = 3 + JobTitleLines.size + DescriptionLines.size,
+                item = ProfileItem.Button,
+                grey = Grey.Light,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = 4.dp, bottom = 8.dp, end = 3.dp)
+                    .width(ButtonWidth)
+                    .height(52.dp),
+            )
         }
         if (!isPictureShown) {
             ClipLoop(Modifier.fadeWithOverhang(printAlpha))

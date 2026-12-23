@@ -35,7 +35,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import net.opatry.resume.designsystem.theme.Desk
 import net.opatry.resume.designsystem.theme.MyResumeTheme
 import net.opatry.resume.diagnostics.AppLogger
-import net.opatry.resume.ui.CustomTabUriHandler
+import net.opatry.resume.ui.LinkUriHandler
 import net.opatry.resume.ui.ResumeScreen
 import org.koin.android.ext.android.inject
 
@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
         val barStyle = SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
 
-        val linkOpener = CustomTabUriHandler(context = this, logger = appLogger)
+        val linkOpener = LinkUriHandler(context = this, logger = appLogger)
         setContent {
             MyResumeTheme {
                 CompositionLocalProvider(LocalUriHandler provides linkOpener) {
