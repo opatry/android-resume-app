@@ -95,7 +95,7 @@ object SheetMotion {
     private val ModalRest = SheetPose(rotation = -0.84f, height = 4.5.dp)
 
     /** How far a page leans while it is turned, and how far a page at rest leans back towards the one being read. */
-    private const val TURN_SWING = 1.8f
+    private const val TURN_SWING = 1.3f
     private const val PEEK_LEAN = 0.3f
 
     /** How far past its neighbour's place a page must be for nothing of it to show, as a fraction of its width. */
@@ -171,7 +171,7 @@ object SheetMotion {
     /** There is no page further on: this one holds back more and more. [pull] is a fraction of its width. */
     fun resist(pull: Float): SheetPose {
         val x = pull.sign * MAX_PULL * (1f - 1f / (1f + 2f * abs(pull)))
-        return SheetPose(x = x, swing = 9f * x)
+        return SheetPose(x = x, swing = 6.5f * x)
     }
 
     /** How much of a finger's [delta] goes into letting go of [pull], before the pages can move again. */

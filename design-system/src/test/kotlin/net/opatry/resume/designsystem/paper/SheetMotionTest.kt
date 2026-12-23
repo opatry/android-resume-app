@@ -109,7 +109,7 @@ class SheetMotionTest {
         val right = SheetMotion.turn(distance = 0.5f)
 
         // Then
-        assertTrue(left.swing < -1.5f && right.swing > 1.5f)
+        assertTrue(left.swing < -1f && right.swing > 1f)
         assertTrue(left.y < 0f && right.y < 0f)
         assertTrue(left.height > SheetPose.RestHeight && right.height > SheetPose.RestHeight)
     }
