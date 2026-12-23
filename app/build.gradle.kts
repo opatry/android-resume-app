@@ -16,6 +16,8 @@ plugins {
 // Play Store needs versionCode to climb on every upload. The publish workflow computes it from its run
 // counter and hands it over via ci.version.code; off-CI builds stay at the minimum 1, so a stray
 // dev-machine bundle cannot duplicate or regress a published code.
+// Only published builds, the ones carrying that code, report to Crashlytics.
+val isPublishedBuild = findProperty("ci.version.code") != null
 val versionCodeValue = ((findProperty("ci.version.code") as? String)?.toIntOrNull() ?: 1).coerceAtLeast(1)
 
 android {
@@ -29,6 +31,7 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = versionCodeValue
         versionName = libs.versions.app.get()
+        manifestPlaceholders["crashlyticsCollectionEnabled"] = isPublishedBuild
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -72,9 +75,8 @@ android {
                 signingConfigs.getByName("prod")
             }
 
-            // Only published builds, the ones carrying a CI version code, send their mapping file to Firebase.
             configure<CrashlyticsExtension> {
-                mappingFileUploadEnabled = findProperty("ci.version.code") != null
+                mappingFileUploadEnabled = isPublishedBuild
             }
 
             isMinifyEnabled = true
