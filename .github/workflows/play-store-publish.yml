@@ -80,13 +80,6 @@ jobs:
           -Pplaystore.keystore.password="${KEYSTORE_PASSWORD}" \
           -Pplaystore.keystore.key_password="${KEYSTORE_KEY_PASSWORD}"
 
-    - name: 📦 Upload AAB artifact
-      uses: actions/upload-artifact@v7
-      with:
-        name: release-aab
-        path: app/build/outputs/bundle/release/app-release.aab
-        if-no-files-found: error
-
     # allows Bundler gem installation (used for fastlane gem)
     - name: 💎 Setup Ruby 4.0
       uses: ruby/setup-ruby@v1

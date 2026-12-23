@@ -14,6 +14,26 @@ This is a toy project used as a lab to test bleeding edge things.
 It's also used to showcase the way I work as a software engineer (Android, Kotlin, Git, Test, CI...).
 The resulting app (if any, anytime) should present my resume (experiences, skills, projects...).
 
+## Build and run
+
+Requirements:
+
+- A recent Android Studio (the project uses Android Gradle Plugin 9.5), with Android SDK platform 37.2.
+- JDK 21. Android Studio bundles one; on the command line, install it yourself.
+
+In Android Studio, open the project, pick the `app` configuration and run it on a device or emulator (Android 8.0 or later).
+
+From the command line, tell Gradle where the SDK is (`ANDROID_HOME`, or `sdk.dir` in `local.properties`), connect a device or start an emulator, then:
+
+```sh
+./gradlew :app:installDebug
+```
+
+Run the unit tests with `./gradlew test`.
+
+No account or secret is needed: debug builds use a placeholder Firebase configuration and the committed development keystore.
+The resume is downloaded at launch, so the device needs a network connection.
+
 ## Branding
 
 Icon, colours, type and icons are described in the [brand reference](design/brand.html) (open it in a browser from a local checkout).
@@ -56,8 +76,10 @@ Locally, build a bundle with `./gradlew :app:bundleRelease`; publishing from a d
 
 # License
 
+The MIT license below covers the source code. It does not cover company and product logos, which belong to their owners.
+
 ```
-Copyright 2024 Olivier Patry
+Copyright 2018-2026 Olivier Patry
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the "Software"),
