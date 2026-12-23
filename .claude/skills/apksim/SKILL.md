@@ -1,6 +1,6 @@
 ---
 name: apksim
-description: Reference for running a debug APK in apksim, a native emulator-free Android runtime launched through the android CLI. Covers what it can and cannot do, launch flags, driving a running instance (screenshot, tap, key, view dump, logcat), and running several instances in parallel without collisions. Use for a quick device-free check of a debug build.
+description: Reference for running a debug APK in apksim, a native emulator-free Android runtime launched through the android CLI. Covers what it can and cannot do, launch flags, driving a running instance (screenshot, tap, key, view dump, logcat), and running several instances in parallel without collisions. Use first whenever the app has to be looked at or driven (screens, navigation, tap flows, loading states), before starting an emulator.
 ---
 
 # apksim
@@ -12,10 +12,30 @@ Invoke it through the `android` CLI as `android apksim`. Examples set `ANDROID_C
 
 ## When to use it
 
-Good for a quick, device-free check of a debug build: first screens, onboarding, and multi-step tap flows.
+The default for looking at the app: see "Checking the UI" in `CLAUDE.md`.
 
-Not for: home screen widgets, notifications, intents, the IME, system UI, and real-device performance. Use an
-emulator or a device for those.
+Seen working on this app's debug build (December 2026):
+
+- Launch to the first screen, with the resume fetched over the host network.
+- Tabs, opening a job sheet, `key BACK`, the contact modal, About and the developer tools.
+- A page turn held half way: `input down`, `move`, `move`, `screenshot`, `up`.
+- Rotation with `rotate left|right`: landscape, activity recreated.
+- The "Slow, 5 seconds" resume mock and the loading skeleton. "Restart the app" ends the run: launch the same
+  instance again without `--fresh`, the armed mock is still there.
+
+Not shown, use an emulator or a device:
+
+- Splash: a screenshot before the first frame is black.
+- Predictive back: a swipe from the edge is a plain drag. Use `key BACK`.
+- Animation timing and smoothness: a screenshot takes about half a second, so a burst catches a movement only by
+  chance.
+- Notifications, system UI, the on-screen keyboard, performance.
+- Links and intents into other apps (see below).
+
+Not tried: the other resume mocks, connectivity loss, font scale, `mailto` links, `adbd`, parallel runs.
+
+**Links leave the sandbox.** An `https` link tapped in the app is opened on the host machine, in the user's own
+browser. Do not tap a link; check the logcat line `startActivity:` if one was tapped.
 
 ## Build
 

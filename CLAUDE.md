@@ -33,6 +33,16 @@ Debug builds only, under About: resume answer mocks (`MockAnswer`, applied by an
 - The version code is computed by the Play Store workflow (`.github/workflows/play-store-publish.yml`) as `9 + run number` and passed as `-Pci.version.code`. Play rejects a code not above the last published one (9). Off CI the code is `1`, so a dev-machine bundle can never duplicate or regress a published code.
 - Publishing: the workflow builds the AAB, uploads it as an artifact, and runs `_ci/playstore.sh` (fastlane `supply` from `fastlane/`). Options: track, binary, store assets, in-app update level, and tagging the release.
 
+## Checking the UI
+
+Take the first of these that can show what changed, and load the `apksim` skill before the second:
+
+1. JVM tests, for logic and state.
+2. apksim, the default for looking at the app: layout, navigation, tap and swipe flows, rotation, loading states. No emulator, one command to launch.
+3. An emulator or a device, only for what apksim cannot show: splash, predictive back, animation timing, notifications, links and intents into other apps, system bars and IME, connectivity loss, performance.
+
+Say which one you used, and what was left unchecked. An `https` link tapped in apksim opens in the browser of the host machine: do not tap links.
+
 ## Android CLI
 
 Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of raw `adb` or ad hoc scripts:
@@ -41,7 +51,7 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - Emulators: `android emulator list`, then `android emulator start <name>`; it returns once the device is ready, as `emulator-5554`.
 - Inspect a running app: `android layout --device=<serial>` dumps the UI tree as JSON; `android screen capture --device=<serial> -o <file>` saves a PNG. Look at the PNG before acting on it. `--annotate` numbers the elements, and `android screen resolve --screenshot <png> --string "#<n>"` gives the coordinates of element n.
 - Docs: `android docs search "<keywords>"`, then `android docs fetch kb://...`. The first search downloads the knowledge base.
-- Device-free check of a debug build: the `apksim` skill (`.claude/skills/apksim/`).
+- The emulator and inspection commands below are for step 3 of "Checking the UI".
 - Keep captures out of the repository.
 
 ## Branding
