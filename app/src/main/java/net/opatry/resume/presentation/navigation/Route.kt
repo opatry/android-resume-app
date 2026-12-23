@@ -35,7 +35,7 @@ sealed interface Route : NavKey {
     @Serializable
     sealed interface Section : Route
 
-    /** A screen opened from a section, above it. */
+    /** A screen opened from a section, above it. Details stack: each one opens above the previous. */
     @Serializable
     sealed interface Detail : Route
 
@@ -58,4 +58,16 @@ sealed interface Route : NavKey {
     /** A project of the [Projects] section, by its position in the resume. */
     @Serializable
     data class Project(val index: Int) : Detail
+
+    /** The app itself: what it is, where its code lives, how to reach me. Opened from the profile. */
+    @Serializable
+    data object About : Detail
+
+    /** The open source libraries and fonts the app is built with, opened from [About]. */
+    @Serializable
+    data object Credits : Detail
+
+    /** Tools for developers, opened from [About]. Its screen exists in debug builds only. */
+    @Serializable
+    data object Developer : Detail
 }

@@ -77,6 +77,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
+import net.opatry.resume.designsystem.component.PaperOutlinedButton
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.ModalPaperSheet
 import net.opatry.resume.designsystem.theme.Motion
@@ -100,6 +101,7 @@ internal fun ProfileSection(
     listState: LazyListState,
     reveal: ProfileReveal,
     onOpenLink: (String) -> Unit,
+    onOpenAbout: () -> Unit,
 ) {
     var isContactOpen by rememberSaveable { mutableStateOf(false) }
     val hasContacts = profile.websiteUrl != null || profile.links.isNotEmpty()
@@ -122,18 +124,22 @@ internal fun ProfileSection(
                     )
                 }
             }
-            if (hasContacts) {
-                item {
-                    Box(
-                        Modifier
-                            .graphicsLayer { alpha = reveal.item(ProfileItem.Button) }
-                            .fillMaxWidth()
-                            .padding(start = SheetMargin, top = 4.dp, end = SheetMargin, bottom = 8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
+            item {
+                Column(
+                    Modifier
+                        .graphicsLayer { alpha = reveal.item(ProfileItem.Button) }
+                        .fillMaxWidth()
+                        .padding(start = SheetMargin, top = ActionSpacing, end = SheetMargin, bottom = ActionSpacing),
+                    verticalArrangement = Arrangement.spacedBy(ActionSpacing),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (hasContacts) {
                         PaperButton(onClick = { isContactOpen = true }) {
                             Text(stringResource(R.string.get_in_touch))
                         }
+                    }
+                    PaperOutlinedButton(onClick = onOpenAbout) {
+                        IconLabel(LucideIcons.Info, stringResource(R.string.about_app))
                     }
                 }
             }

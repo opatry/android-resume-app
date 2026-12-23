@@ -54,13 +54,12 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import net.opatry.resume.designsystem.icon.HEAVY_STROKE
 import net.opatry.resume.designsystem.icon.withStrokeWidth
 import kotlin.math.abs
 
 private const val SlipTilt = -1.2f
 
-/** Light lines on the coloured slip look thinner than dark ones on the desk. */
-private const val SELECTED_STROKE = 2.25f
 private val FocusBorder = 1.75.dp
 
 data class PaperBarItem(
@@ -107,7 +106,7 @@ fun PaperBar(
             // The label takes its colour from the slip itself, so that both always move together.
             val covered = { 1f - ((abs(slipPosition() - index) - 0.25f) / 0.5f).coerceIn(0f, 1f) }
             val color = ColorProducer { lerp(colors.onSurface, colors.onPrimary, covered()) }
-            val boldIcon = remember(item.icon) { item.icon.withStrokeWidth(SELECTED_STROKE) }
+            val boldIcon = remember(item.icon) { item.icon.withStrokeWidth(HEAVY_STROKE) }
             Column(
                 Modifier
                     .weight(1f)

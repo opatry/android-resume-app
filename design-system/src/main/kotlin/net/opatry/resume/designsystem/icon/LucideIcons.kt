@@ -58,6 +58,15 @@ object LucideIcons {
         )
     }
 
+    val Copyright: ImageVector by lazy {
+        lucideIcon(
+            name = "Copyright",
+            autoMirror = false,
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z",
+            "M14.83 14.83a4 4 0 1 1 0-5.66",
+        )
+    }
+
     val ExternalLink: ImageVector by lazy {
         lucideIcon(
             name = "ExternalLink",
@@ -119,6 +128,25 @@ object LucideIcons {
             "M19.071 19.071A10 10 0 0 1 12 22 14.5 14.5 0 0 1 8.44 8.45",
             "M2 12h10",
             "m2 2 20 20",
+        )
+    }
+
+    val Info: ImageVector by lazy {
+        lucideIcon(
+            name = "Info",
+            autoMirror = false,
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z",
+            "M12 16v-4",
+            "M12 8h.01",
+        )
+    }
+
+    val Mail: ImageVector by lazy {
+        lucideIcon(
+            name = "Mail",
+            autoMirror = false,
+            "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7",
+            "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z",
         )
     }
 

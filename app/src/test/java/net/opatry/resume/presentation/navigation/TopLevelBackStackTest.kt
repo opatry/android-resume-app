@@ -196,6 +196,83 @@ class TopLevelBackStackTest {
         assertEquals(listOf(Route.Work, Route.Job(1)), restored)
     }
 
+    @Test
+    fun `given the about sheet is open, when credits are opened above it, then both stay in the stack`() {
+        // Given
+        backStack.open(Route.About)
+
+        // When
+        backStack.open(Route.Credits)
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.About, Route.Credits), backStack.entries)
+        assertFalse(backStack.isAtSectionRoot)
+    }
+
+    @Test
+    fun `given credits above the about sheet, when going back, then the about sheet comes back before the profile`() {
+        // Given
+        backStack.open(Route.About)
+        backStack.open(Route.Credits)
+
+        // When
+        backStack.goBack()
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.About), backStack.entries)
+    }
+
+    @Test
+    fun `given the about sheet and credits are open, when the work tab is picked, then they are both gone`() {
+        // Given
+        backStack.open(Route.About)
+        backStack.open(Route.Credits)
+
+        // When
+        backStack.select(Route.Work)
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.Work), backStack.entries)
+    }
+
+    @Test
+    fun `given the about sheet and credits are open, when the app is restored, then both are open again`() {
+        // Given
+        backStack.open(Route.About)
+        backStack.open(Route.Credits)
+
+        // When
+        val restored = restoreWith(resume(jobs = 2, projects = 5))
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.About, Route.Credits), restored)
+    }
+
+    @Test
+    fun `given the developer tools are open above the about sheet, when the app is restored, then both are open again`() {
+        // Given
+        backStack.open(Route.About)
+        backStack.open(Route.Developer)
+
+        // When
+        val restored = restoreWith(resume(jobs = 2, projects = 5))
+
+        // Then
+        assertEquals(listOf(Route.Profile, Route.About, Route.Developer), restored)
+    }
+
+    @Test
+    fun `given the about sheet is open, when the app is restored without a profile, then work is the start tab`() {
+        // Given
+        backStack.open(Route.About)
+
+        // When
+        val restored = restoreWith(resume(jobs = 2, projects = 5).copy(profile = null))
+
+        // Then
+        assertEquals(listOf(Route.Work), restored)
+    }
+
     private fun restoreWith(resume: Resume): List<Route>? {
         val saver = TopLevelBackStack.saver(resume)
         val saved = with(saver) { SaverScope { true }.save(backStack) }
