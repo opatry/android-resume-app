@@ -23,6 +23,10 @@ The legacy View/XML modules (`:profile`, `:profile-ui`, `:work-project`, `:work-
 ./gradlew :app:bundleRelease                     # release AAB (signed with the dev key off CI)
 ```
 
+## Developer tools
+
+Debug builds only, under About: resume answer mocks (`MockAnswer`, applied by an interceptor on the app's `HttpClient` to the next start only, so an error screen can never trap the app), reset of the saved resume, and the design system catalogue. Their code is in `app/src/debug` and their tests in `app/src/testDebug`; `app/src/release` holds the empty stand-ins.
+
 ## Versioning and release
 
 - The app version name lives in `gradle/libs.versions.toml`, key `app`. `app/build.gradle` reads it; the release tag is `v<app>`.
