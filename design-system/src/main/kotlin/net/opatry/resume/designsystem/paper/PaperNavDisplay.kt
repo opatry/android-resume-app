@@ -63,6 +63,8 @@ private data object RoleKey : NavMetadataKey<SheetRole>
 
 private data object OrderKey : NavMetadataKey<Int>
 
+private data object PagedKey : NavMetadataKey<Boolean>
+
 /** Metadata of an entry that is a peer of others, such as a tab. [order] is its place among them, from the left. */
 fun sectionSheet(order: Int): Map<String, Any> = metadata {
     put(RoleKey, SheetRole.Section)
@@ -71,6 +73,12 @@ fun sectionSheet(order: Int): Map<String, Any> = metadata {
 
 /** Metadata of an entry opened from a section. */
 fun detailSheet(): Map<String, Any> = metadata { put(RoleKey, SheetRole.Detail) }
+
+/** Metadata of a detail with siblings to swipe to. Its content is a [PaperPager], which draws one sheet per page. */
+fun pagedDetailSheet(): Map<String, Any> = metadata {
+    put(RoleKey, SheetRole.Detail)
+    put(PagedKey, true)
+}
 
 /** The rest of the pile: two blank sheets whose edges show around the section. Only drawn, never composed screens. */
 private val PileEdges = listOf(
@@ -128,7 +136,7 @@ private data class Travel(
 
 /**
  * A [NavDisplay] where every entry is a sheet of paper. Entries only state what they are, with [sectionSheet] or
- * [detailSheet]; the movements, the folded corner and predictive back follow from that.
+ * [detailSheet] or [pagedDetailSheet]; the movements, the folded corner and predictive back follow from that.
  *
  * @param pile drawn over the blank edges and under every screen, for what sticks out of a covered section
  */
@@ -184,26 +192,56 @@ fun <T : Any> PaperNavDisplay(
         if (role == SheetRole.Detail) {
             BlankSheet(Modifier.fillMaxSize().padding(sectionPadding), isVisible = { away.value == 0f })
         }
-        PaperSheet(
-            role = role,
-            dismissLabel = dismissLabel,
-            onDismiss = onBack,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(if (role == SheetRole.Section) sectionPadding else detailPadding),
-            pose = {
-                val progress = away.value
-                when {
-                    !isOnTop() -> SheetMotion.nudge(progress, travel.side)
-                    !isLeaving -> SheetMotion.arrive(role, 1f - progress, travel.side)
-                    travel.isGesture -> SheetMotion.leave(role, progress, travel.side)
-                    else -> SheetMotion.leave(role, SheetMotion.ease(role, progress), travel.side)
+        val pose = {
+            val progress = away.value
+            when {
+                !isOnTop() -> SheetMotion.nudge(progress, travel.side)
+                !isLeaving -> SheetMotion.arrive(role, 1f - progress, travel.side)
+                travel.isGesture -> SheetMotion.leave(role, progress, travel.side)
+                else -> SheetMotion.leave(role, SheetMotion.ease(role, progress), travel.side)
+            }
+        }
+        if (entry.metadata[PagedKey] == true) {
+            val peek = transition.animateFloat(
+                transitionSpec = {
+                    if (targetState == EnterExitState.Visible) {
+                        // The page that was asked for lands first, alone.
+                        tween(Motion.PEEK_MS, delayMillis = Motion.SHEET_MS * 4 / 5, easing = LinearEasing)
+                    } else {
+                        // On the way back they are gone before the page falls for good.
+                        tween(Motion.SHEET_MS / 3, easing = LinearEasing)
+                    }
+                },
+                label = "sheet_peek",
+            ) { state -> if (state == EnterExitState.Visible) 1f else 0f }
+            val hasLanded = transition.currentState == EnterExitState.Visible
+            CompositionLocalProvider(
+                LocalSheetCover provides cover,
+                LocalPagedSheet provides PagedSheet(
+                    padding = detailPadding,
+                    dismissLabel = dismissLabel,
+                    onDismiss = onBack,
+                    pose = pose,
+                    peek = { peek.value },
+                    hasLanded = hasLanded,
+                ),
+            ) {
+                entry.Content()
+            }
+        } else {
+            PaperSheet(
+                role = role,
+                dismissLabel = dismissLabel,
+                onDismiss = onBack,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(if (role == SheetRole.Section) sectionPadding else detailPadding),
+                pose = pose,
+                cover = cover,
+            ) {
+                CompositionLocalProvider(LocalSheetCover provides cover) {
+                    Box(Modifier.fillMaxSize()) { entry.Content() }
                 }
-            },
-            cover = cover,
-        ) {
-            CompositionLocalProvider(LocalSheetCover provides cover) {
-                Box(Modifier.fillMaxSize()) { entry.Content() }
             }
         }
     }
