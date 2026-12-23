@@ -84,6 +84,21 @@ class ResumeMapperTest {
         assertTrue(resume.isEmpty)
     }
 
+    @Test
+    fun `given a resume listing this app as a project, when mapping the resume, then only the other projects are kept`() {
+        // Given
+        val wire = decode(
+            """{"projects":[{"name":"This app","url":"https://github.com/opatry/android-resume-app/"},""" +
+                """{"name":"Note G","url":"https://github.com/opatry/note-g"}]}""",
+        )
+
+        // When
+        val projects = wire.toResume().projects
+
+        // Then
+        assertEquals(listOf("Note G"), projects.map { it.name })
+    }
+
     private fun decode(json: String): JsonResume = JsonResumeJson.decodeFromString(json)
 
 

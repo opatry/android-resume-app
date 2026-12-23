@@ -34,11 +34,14 @@ import net.opatry.resume.model.SkillGroup
 import java.util.Calendar
 import java.util.Date
 
+/** How the resume links to this app: listing it inside itself would be redundant. */
+private const val OWN_PROJECT_URL = "https://github.com/opatry/android-resume-app"
+
 /** The only place that reads wire DTOs. Dates were parsed by the wire layer in the default time zone, so they are read back the same way. */
 internal fun JsonResume.toResume(): Resume = Resume(
     profile = basics?.toProfile(),
     jobs = work.orEmpty().map { it.toJob() },
-    projects = projects.orEmpty().map { it.toProject() },
+    projects = projects.orEmpty().filterNot { it.isThisApp() }.map { it.toProject() },
     skills = skills.orEmpty().map { SkillGroup(name = it.name, keywords = it.keywords.orEmpty()) },
 )
 
@@ -64,6 +67,8 @@ private fun JsonResume.Work.toJob() = Job(
     highlights = highlights.orEmpty(),
     websiteUrl = website,
 )
+
+private fun JsonResume.Project.isThisApp() = url?.trimEnd('/').equals(OWN_PROJECT_URL, ignoreCase = true)
 
 private fun JsonResume.Project.toProject() = Project(
     name = name,
