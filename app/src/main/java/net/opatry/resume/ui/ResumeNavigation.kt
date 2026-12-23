@@ -59,7 +59,7 @@ import net.opatry.resume.designsystem.paper.PaperBar
 import net.opatry.resume.designsystem.paper.PaperBarItem
 import net.opatry.resume.designsystem.paper.PaperNavDisplay
 import net.opatry.resume.designsystem.paper.SectionPresence
-import net.opatry.resume.designsystem.paper.detailSheet
+import net.opatry.resume.designsystem.paper.pagedDetailSheet
 import net.opatry.resume.designsystem.paper.sectionSheet
 import net.opatry.resume.model.Resume
 import net.opatry.resume.presentation.navigation.Route
@@ -184,13 +184,23 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                     }
                 }
 
-                is Route.Detail -> NavEntry(route, metadata = detailSheet()) {
+                is Route.Detail -> NavEntry(route, metadata = pagedDetailSheet()) {
                     when (route) {
-                        is Route.Job -> resume.jobs.getOrNull(route.index)?.let {
+                        is Route.Job -> DetailPager(
+                            details = resume.jobs,
+                            opened = route.index,
+                            listState = listStates.getValue(Route.Work),
+                            listHeaders = JobListHeaders,
+                        ) {
                             JobDetail(it, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
                         }
 
-                        is Route.Project -> resume.projects.getOrNull(route.index)?.let {
+                        is Route.Project -> DetailPager(
+                            details = resume.projects,
+                            opened = route.index,
+                            listState = listStates.getValue(Route.Projects),
+                            listHeaders = ProjectListHeaders,
+                        ) {
                             ProjectDetail(it, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
                         }
                     }
