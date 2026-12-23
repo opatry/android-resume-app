@@ -6,6 +6,8 @@
 <img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="My Resume, Olivier Patry" width="640">
 </div>
 
+[![My Resume on Play Store](assets/GetItOnGooglePlay_Badge_Web_color_English.png)](https://play.google.com/store/apps/details?id=net.opatry.resume)
+
 # My Resume App for Android
 
 This is a toy project used as a lab to test bleeding edge things.
