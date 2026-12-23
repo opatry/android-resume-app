@@ -52,4 +52,16 @@ class FormattingTest {
         // Then
         assertEquals("Mar 2019", text)
     }
+
+    @Test
+    fun `given a phone in French, when formatting a date, then the month is in French`() {
+        // Given
+        val date = MonthYear(2019, 3)
+
+        // When
+        val text = date.format(Locale.FRENCH)
+
+        // Then
+        assertEquals("mars 2019", text)
+    }
 }
