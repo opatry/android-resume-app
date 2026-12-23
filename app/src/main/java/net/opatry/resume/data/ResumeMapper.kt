@@ -48,6 +48,7 @@ private fun JsonResume.Basics.toProfile() = Profile(
     summary = summary,
     pictureUrl = picture,
     websiteUrl = website,
+    email = email,
     links = profiles.orEmpty().mapNotNull { profile ->
         val network = profile.network
         val url = profile.url

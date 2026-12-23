@@ -61,7 +61,7 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - Previews: one per meaningful `UiState` variant, in light and dark, through a `PreviewParameterProvider`.
 - Extract sub-composables into a `component` package when a screen gets large enough that its tests or previews become hard.
 - All user-facing text goes through string resources.
-- Icons: Lucide only (`LucideIcons`). No `androidx.compose.material.icons` imports.
+- Icons: Lucide only (`LucideIcons`). No `androidx.compose.material.icons` imports. In a button, use `ButtonIcon`, never a plain `Icon`: it draws the icon heavier, to match the label.
 - Use Material 3 components and `MaterialTheme` roles rather than literal colors, shapes, and sizes where a token fits.
 - Snackbar, not Toast, for in-app feedback.
 - Every screen stays usable in landscape and with the largest font: what does not fit scrolls.

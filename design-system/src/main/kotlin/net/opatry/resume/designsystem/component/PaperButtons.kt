@@ -31,10 +31,12 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -48,10 +50,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import net.opatry.resume.designsystem.icon.HEAVY_STROKE
+import net.opatry.resume.designsystem.icon.withStrokeWidth
 import net.opatry.resume.designsystem.theme.ButtonTextStyle
 import net.opatry.resume.designsystem.theme.Motion
 import kotlin.math.roundToInt
@@ -60,7 +65,7 @@ private val MinHeight = 52.dp
 private val ShadowX = 3.dp
 private val ShadowY = 4.dp
 
-/** Same thickness as the Lucide icons. */
+/** Same thickness as the Lucide icons outside buttons. */
 private val BorderWidth = 1.75.dp
 
 /** The movement already shows the press: the ripple is kept for focus and hover only. */
@@ -144,4 +149,11 @@ fun PaperOutlinedButton(
 @Composable
 private fun RowScope.ButtonContent(content: @Composable RowScope.() -> Unit) {
     ProvideTextStyle(ButtonTextStyle) { content() }
+}
+
+/** An icon beside the label of a button, drawn heavier to match the weight of that label, which says it all. */
+@Composable
+fun ButtonIcon(icon: ImageVector, modifier: Modifier = Modifier) {
+    val heavyIcon = remember(icon) { icon.withStrokeWidth(HEAVY_STROKE) }
+    Icon(heavyIcon, contentDescription = null, modifier.size(24.dp))
 }
