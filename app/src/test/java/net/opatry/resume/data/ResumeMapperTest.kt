@@ -33,13 +33,15 @@ import org.junit.Test
 
 class ResumeMapperTest {
 
+    private val ownProjectUrl = OwnProjectUrl("https://github.com/opatry/android-resume-app")
+
     @Test
     fun `given a profile link without an address, when mapping the resume, then that link is left out`() {
         // Given
         val wire = decode("""{"basics":{"name":"Ada","profiles":[{"network":"GitHub","url":"https://gh.test/ada"},{"network":"X"}]}}""")
 
         // When
-        val profile = wire.toResume().profile
+        val profile = wire.toResume(ownProjectUrl).profile
 
         // Then
         assertEquals(listOf(ProfileLink("GitHub", "https://gh.test/ada")), profile?.links)
@@ -51,7 +53,7 @@ class ResumeMapperTest {
         val wire = decode("""{"work":[{"company":"Analytical Engine Co","startDate":"2019-03-01"}]}""")
 
         // When
-        val job = wire.toResume().jobs.single()
+        val job = wire.toResume(ownProjectUrl).jobs.single()
 
         // Then
         assertEquals(MonthYear(2019, 3), job.period.start)
@@ -64,7 +66,7 @@ class ResumeMapperTest {
         val wire = decode("""{"projects":[{"name":"Note G","startDate":"2015-06-01","endDate":"2016-02-28"}]}""")
 
         // When
-        val project = wire.toResume().projects.single()
+        val project = wire.toResume(ownProjectUrl).projects.single()
 
         // Then
         assertEquals(MonthYear(2015, 6), project.period.start)
@@ -77,7 +79,7 @@ class ResumeMapperTest {
         val wire = decode("""{"meta":{"theme":"elegant"}}""")
 
         // When
-        val resume = wire.toResume()
+        val resume = wire.toResume(ownProjectUrl)
 
         // Then
         assertNull(resume.profile)
@@ -93,7 +95,7 @@ class ResumeMapperTest {
         )
 
         // When
-        val projects = wire.toResume().projects
+        val projects = wire.toResume(ownProjectUrl).projects
 
         // Then
         assertEquals(listOf("Note G"), projects.map { it.name })
@@ -105,7 +107,7 @@ class ResumeMapperTest {
         val wire = decode("""{"work":[{"company":"Analytical Engine Co","startDate":"2025","endDate":"2026-04"}]}""")
 
         // When
-        val period = wire.toResume().jobs.single().period
+        val period = wire.toResume(ownProjectUrl).jobs.single().period
 
         // Then
         assertEquals(MonthYear(2025, null), period.start)
@@ -124,7 +126,7 @@ class ResumeMapperTest {
         )
 
         // When
-        val resume = wire.toResume()
+        val resume = wire.toResume(ownProjectUrl)
 
         // Then
         assertEquals("Ada", resume.profile?.name)
@@ -145,7 +147,7 @@ class ResumeMapperTest {
         val wire = decode("""{"basics":{"profiles":[{"url":"https://gh.test/ada"},{"network":"GitHub","url":"https://gh.test/ada"}]}}""")
 
         // When
-        val links = wire.toResume().profile?.links
+        val links = wire.toResume(ownProjectUrl).profile?.links
 
         // Then
         assertEquals(listOf(ProfileLink("GitHub", "https://gh.test/ada")), links)
@@ -162,7 +164,7 @@ class ResumeMapperTest {
         )
 
         // When
-        val resume = wire.toResume()
+        val resume = wire.toResume(ownProjectUrl)
 
         // Then
         val job = resume.jobs.single()
