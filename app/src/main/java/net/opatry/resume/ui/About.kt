@@ -23,6 +23,7 @@
 package net.opatry.resume.ui
 
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -70,12 +74,23 @@ fun AboutDetail(
     onCredits: () -> Unit,
     onDeveloper: (() -> Unit)?,
 ) {
+    var isVersionCodeShown by rememberSaveable { mutableStateOf(false) }
     DetailList(
         parent = stringResource(R.string.section_profile),
         title = stringResource(R.string.about_app),
-        subtitle = stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+        subtitle = if (isVersionCodeShown) {
+            stringResource(R.string.about_version_with_code, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+        } else {
+            stringResource(R.string.about_version, BuildConfig.VERSION_NAME)
+        },
         logo = { DetailIcon(LucideIcons.Info) },
         onBack = onBack,
+        // No ripple: the version code is a detail for me, nothing should invite a reader to tap here.
+        titleModifier = Modifier.clickable(
+            interactionSource = null,
+            indication = null,
+            onClickLabel = stringResource(R.string.about_version_toggle),
+        ) { isVersionCodeShown = !isVersionCodeShown },
     ) {
         item { Purpose() }
         item { AboutActions(email, onOpenLink) }

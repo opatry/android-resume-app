@@ -24,73 +24,74 @@ package net.opatry.resume.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
+import net.opatry.resume.BuildConfig
 import net.opatry.resume.R
+import net.opatry.resume.designsystem.component.PaperInitial
 import net.opatry.resume.designsystem.icon.LucideIcons
 
-/** Logo of a company, matched on its name. Nothing is drawn for an unknown company. */
+/** Logo of a company, matched on its name, or its initial on a slip of paper that depends on its [position]. */
 @Composable
-fun CompanyLogo(company: String, modifier: Modifier = Modifier) {
-    when {
-        company.contains("myscript", ignoreCase = true) ->
-            Image(painterResource(R.drawable.logo_myscript), null, modifier)
+fun CompanyLogo(company: String, position: Int, size: Dp) {
+    LogoOrInitial(if (BuildConfig.SHOW_THIRD_PARTY_LOGOS) thirdPartyCompanyLogo(company) else null, company, position, size)
+}
 
-        company.contains("microej", ignoreCase = true) ->
-            Image(painterResource(R.drawable.microej), null, modifier)
+/** Logo of a project, matched on its name, or its initial on a slip of paper that depends on its [position]. */
+@Composable
+fun ProjectLogo(name: String, position: Int, size: Dp) {
+    val logo = ownAppLogo(name) ?: if (BuildConfig.SHOW_THIRD_PARTY_LOGOS) thirdPartyProjectLogo(name) else null
+    LogoOrInitial(logo, name, position, size)
+}
 
-        company.contains("bnp", ignoreCase = true) ->
-            Image(painterResource(R.drawable.logo_bnp_paribas), null, modifier)
-
-        else -> Spacer(modifier)
+@Composable
+private fun LogoOrInitial(logo: Logo?, name: String, position: Int, size: Dp) {
+    if (logo == null) {
+        PaperInitial(name, position, size)
+    } else {
+        val modifier = Modifier.size(size)
+        Image(
+            painterResource(logo.image),
+            contentDescription = null,
+            modifier = if (logo.isAppIcon) modifier.clip(AppIconShape) else modifier,
+        )
     }
 }
 
-/** Logo of a project, matched on its name. A project without a known logo gets a spacer, or nothing when [fallbackToSpacer] is false. */
-@Composable
-fun ProjectLogo(name: String?, modifier: Modifier = Modifier, fallbackToSpacer: Boolean = true) {
-    val fallback: @Composable () -> Unit = {
-        if (fallbackToSpacer) Spacer(modifier)
-    }
-    when {
-        name == null -> fallback()
-        name.contains("nebo", ignoreCase = true) ->
-            Image(painterResource(R.drawable.logo_nebo), null, modifier)
+/** @property isAppIcon a square image, whose corners are to be rounded */
+private class Logo(@param:DrawableRes val image: Int, val isAppIcon: Boolean = false)
 
-        name.contains("calculator", ignoreCase = true) ->
-            Image(painterResource(R.drawable.logo_calculator2), null, modifier)
+/** In proportion to the size of the icon. */
+private val AppIconShape = RoundedCornerShape(percent = 22)
 
-        name.contains("delta dore", ignoreCase = true) ->
-            Image(painterResource(R.drawable.logo_delta_dore), null, modifier)
-
-        name.contains("microej", ignoreCase = true) ->
-            Image(painterResource(R.drawable.microej), null, modifier)
-
-        name.contains("dell", ignoreCase = true) ->
-            Image(painterResource(R.drawable.logo_dell), null, modifier)
-
-        name.contains("taskfolio", ignoreCase = true) -> AppIcon(R.drawable.logo_taskfolio, modifier)
-
-        name.contains("mes comptes", ignoreCase = true) -> AppIcon(R.drawable.logo_mes_comptes, modifier)
-
-        name.contains("hello bank", ignoreCase = true) -> AppIcon(R.drawable.logo_hello_bank, modifier)
-
-        name.contains("h₂go", ignoreCase = true) -> AppIcon(R.drawable.logo_h2go, modifier)
-
-        else -> fallback()
-    }
+private fun ownAppLogo(name: String): Logo? = when {
+    name.contains("taskfolio", ignoreCase = true) -> Logo(R.drawable.logo_taskfolio, isAppIcon = true)
+    name.contains("h₂go", ignoreCase = true) -> Logo(R.drawable.logo_h2go, isAppIcon = true)
+    else -> null
 }
 
-/** A square app icon, its corners rounded in proportion to its size. */
-@Composable
-private fun AppIcon(@DrawableRes icon: Int, modifier: Modifier) {
-    Image(painterResource(icon), null, modifier.clip(RoundedCornerShape(percent = 22)))
+private fun thirdPartyCompanyLogo(company: String): Logo? = when {
+    company.contains("myscript", ignoreCase = true) -> Logo(R.drawable.logo_myscript)
+    company.contains("microej", ignoreCase = true) -> Logo(R.drawable.microej)
+    company.contains("bnp", ignoreCase = true) -> Logo(R.drawable.logo_bnp_paribas)
+    else -> null
+}
+
+private fun thirdPartyProjectLogo(name: String): Logo? = when {
+    name.contains("nebo", ignoreCase = true) -> Logo(R.drawable.logo_nebo)
+    name.contains("calculator", ignoreCase = true) -> Logo(R.drawable.logo_calculator2)
+    name.contains("delta dore", ignoreCase = true) -> Logo(R.drawable.logo_delta_dore)
+    name.contains("microej", ignoreCase = true) -> Logo(R.drawable.microej)
+    name.contains("dell", ignoreCase = true) -> Logo(R.drawable.logo_dell)
+    name.contains("mes comptes", ignoreCase = true) -> Logo(R.drawable.logo_mes_comptes, isAppIcon = true)
+    name.contains("hello bank", ignoreCase = true) -> Logo(R.drawable.logo_hello_bank, isAppIcon = true)
+    else -> null
 }
 
 /** Icon of a social network, matched on its name. */
