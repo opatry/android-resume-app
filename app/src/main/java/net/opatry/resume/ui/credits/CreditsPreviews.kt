@@ -12,6 +12,8 @@ internal class CreditsStateProvider : PreviewParameterProvider<CreditsUiState> {
     override val values: Sequence<CreditsUiState> = sequenceOf(
         CreditsUiState.Loading,
         CreditsUiState.Ready(PreviewData.credits),
+        // Only libraries without an author: the group has no heading.
+        CreditsUiState.Ready(listOf(PreviewData.credits.last())),
         CreditsUiState.Error,
     )
 }
