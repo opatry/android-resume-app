@@ -22,6 +22,7 @@
 
 package net.opatry.resume.ui
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -70,8 +71,9 @@ fun AboutDetail(
         onBack = onBack,
         onOpenLink = onOpenLink,
     ) {
+        val mailSubject = stringResource(R.string.about_mail_subject)
         PaperButton(
-            onClick = { onOpenLink("mailto:$email") },
+            onClick = { onOpenLink("mailto:$email?subject=${Uri.encode(mailSubject)}") },
             modifier = Modifier.align(Alignment.CenterHorizontally),
         ) {
             Icon(LucideIcons.Mail, contentDescription = null, Modifier.size(18.dp))
