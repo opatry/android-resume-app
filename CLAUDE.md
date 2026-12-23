@@ -78,8 +78,7 @@ Every screen is a sheet of paper on the desk (`design-system/.../paper/`, protot
 - minSdk is 26, the minimum for adaptive launcher icons. Launcher icons are adaptive XML only (`mipmap-anydpi-v26`); no bitmap launcher icons.
 - Local (non-CI) builds always have versionCode 1: only the CI-computed code is ever uploaded.
 - Serialization is kotlinx-serialization only (no Gson, no Moshi). Every wire DTO property carries an explicit `@SerialName`, even when it matches the Kotlin name: the annotation is the contract. The shared `Json` mapper uses `ignoreUnknownKeys = true`.
-- The resume is fetched at runtime, not bundled. The current source is a GitHub gist (`json_resume_github_*` in `values/strings.xml`).
-- Target source: the hosted JSON Resume at `https://jsonresume.org/@opatry.json` (HTTP 200, `application/json`, same content as the registry profile). It replaces the gist; no new code should depend on the gist. The `jsonresume.org/api` docs were not confirmed, so the endpoint is not a documented, stable API yet. Keep the URL in one place and handle failures.
+- The resume is fetched at runtime, not bundled. The source is the hosted JSON Resume at `https://jsonresume.org/@opatry.json` (HTTP 200, `application/json`, same content as the registry profile), kept in the `resume_source_url` string (`res/values/urls.xml`), wrapped as `ResumeSourceUrl` and injected into the repository. The `jsonresume.org/api` docs were not confirmed, so the endpoint is not a documented, stable API yet. Handle failures.
 - The fetch must handle loading, error and empty states. After a network failure, it runs again when `ConnectionMonitor` says the connection is back, while the app is visible.
 - A new module with tests is added to `koverProjects` in the root `build.gradle.kts`, or its coverage is not checked.
 - Build, tests and coverage checks run in CI (`.github/workflows/`); keep them green.

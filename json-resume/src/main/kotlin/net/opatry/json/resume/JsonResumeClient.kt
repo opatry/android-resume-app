@@ -70,7 +70,7 @@ class JsonResumeClient(private val httpClient: HttpClient) {
         if (!response.status.isSuccess()) {
             throw JsonResumeHttpException(response.status.value)
         }
-        // The gist answers text/plain, so the body is read whatever its declared content type.
+        // The body is read whatever its declared content type: the source's header is not part of the contract.
         return FetchResult.Fetched(
             body = response.bodyAsText(),
             etag = response.headers[HttpHeaders.ETag],
