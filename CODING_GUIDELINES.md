@@ -23,7 +23,7 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 
 - Code states *what*; a comment exists only to state *why*.
 - No comment excusing a poor implementation or documenting a workaround: fix the implementation.
-- Comments are legitimate for behavior outside our control (platform quirks, external contracts such as the gist payload) and for non-obvious intent in custom code.
+- Comments are legitimate for behavior outside our control (platform quirks, external contracts such as the JSON Resume payload) and for non-obvious intent in custom code.
 - KDoc only on public APIs where the signature does not tell the story.
 
 ## Package layout

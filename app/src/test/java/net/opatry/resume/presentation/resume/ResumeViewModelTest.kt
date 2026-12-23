@@ -79,7 +79,7 @@ class ResumeViewModelTest {
     fun `given the source has no connection, when loading the resume, then the screen shows the network error`() = runTest(mainDispatcher.dispatcher) {
         // Given
         val viewModel = ResumeViewModel(
-            repositoryWith(clientWith { throw UnknownHostException("gist.githubusercontent.com") }, RecordingAppLogger()),
+            repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }, RecordingAppLogger()),
             connection,
         )
 
@@ -98,7 +98,7 @@ class ResumeViewModelTest {
         val viewModel = ResumeViewModel(
             repositoryWith(
                 clientWith {
-                    if (!online) throw UnknownHostException("gist.githubusercontent.com")
+                    if (!online) throw UnknownHostException("jsonresume.org")
                     respond(RESUME_JSON, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
                 },
                 RecordingAppLogger(),
@@ -195,7 +195,7 @@ class ResumeViewModelTest {
                     if (++requests > 2) {
                         respond(RESUME_JSON, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
                     } else {
-                        throw UnknownHostException("gist.githubusercontent.com")
+                        throw UnknownHostException("jsonresume.org")
                     }
                 },
                 RecordingAppLogger(),
@@ -260,7 +260,7 @@ class ResumeViewModelTest {
                 clientWith {
                     if (++requests == 1) {
                         firstAnswer.await()
-                        throw UnknownHostException("gist.githubusercontent.com")
+                        throw UnknownHostException("jsonresume.org")
                     }
                     respond(RESUME_JSON, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
                 },
@@ -304,7 +304,7 @@ class ResumeViewModelTest {
     fun `given the connection never dropped, when the source cannot be reached, then it is not asked in a loop`() = runTest(mainDispatcher.dispatcher) {
         // Given
         val viewModel = ResumeViewModel(
-            repositoryWith(clientWith { throw UnknownHostException("gist.githubusercontent.com") }, RecordingAppLogger()),
+            repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }, RecordingAppLogger()),
             connection,
         )
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
@@ -349,7 +349,7 @@ class ResumeViewModelTest {
         // Given
         repositoryWith(clientAnswering(RESUME_JSON)).refresh()
         val viewModel = ResumeViewModel(
-            repositoryWith(clientWith { throw UnknownHostException("gist.githubusercontent.com") }),
+            repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }),
             connection,
         )
 
@@ -368,7 +368,7 @@ class ResumeViewModelTest {
         isOnline.value = false
         val viewModel = ResumeViewModel(
             repositoryWith(clientWith {
-                if (!isOnline.value) throw UnknownHostException("gist.githubusercontent.com")
+                if (!isOnline.value) throw UnknownHostException("jsonresume.org")
                 respond(RESUME_JSON.replace("Ada Lovelace", "Ada Byron"), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
             }),
             connection,
@@ -469,7 +469,7 @@ class ResumeViewModelTest {
     private fun viewModelFollowingTheConnection() = ResumeViewModel(
         repositoryWith(
             clientWith {
-                if (!isOnline.value) throw UnknownHostException("gist.githubusercontent.com")
+                if (!isOnline.value) throw UnknownHostException("jsonresume.org")
                 respond(RESUME_JSON, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
             },
             RecordingAppLogger(),
