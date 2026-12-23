@@ -111,6 +111,9 @@ private fun SheetTitle(title: String) {
     )
 }
 
+/** The logo of a job or a project in its list. */
+private val ListLogoSize = 40.dp
+
 @Composable
 internal fun SheetRow(
     position: Int,
@@ -155,7 +158,7 @@ fun JobList(jobs: List<Job>, listState: LazyListState, onJob: (index: Int) -> Un
                 onClick = { onJob(index) },
                 overline = job.company,
                 supporting = job.period.label(),
-                leading = { CompanyLogo(job.company.orEmpty(), Modifier.size(24.dp)) },
+                leading = { CompanyLogo(job.company.orEmpty(), Modifier.size(ListLogoSize)) },
             )
         }
     }
@@ -177,7 +180,7 @@ fun ProjectList(projects: List<Project>, listState: LazyListState, onProject: (i
                 title = project.name ?: stringResource(R.string.untitled),
                 onClick = { onProject(index) },
                 supporting = project.period.label(),
-                leading = { ProjectLogo(project.name, Modifier.size(24.dp), fallbackToSpacer = true) },
+                leading = { ProjectLogo(project.name, Modifier.size(ListLogoSize), fallbackToSpacer = true) },
             )
         }
     }
