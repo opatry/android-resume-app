@@ -23,14 +23,20 @@
 package net.opatry.resume.di
 
 import net.opatry.json.resume.JsonResumeClient
+import net.opatry.resume.data.ResumeCache
 import net.opatry.resume.data.ResumeRepository
 import net.opatry.resume.presentation.resume.ResumeViewModel
+import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
+import java.io.File
 
 val resumeModule = module {
     single { create(::JsonResumeClient) }
+    single { ResumeCache(File(androidContext().filesDir, RESUME_CACHE_FILE)) }
     single { create(::ResumeRepository) }
     viewModel { create(::ResumeViewModel) }
 }
+
+private const val RESUME_CACHE_FILE = "resume.json"
