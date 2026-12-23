@@ -35,8 +35,8 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import net.opatry.resume.designsystem.theme.Desk
 import net.opatry.resume.designsystem.theme.MyResumeTheme
 import net.opatry.resume.diagnostics.AppLogger
-import net.opatry.resume.ui.LinkUriHandler
-import net.opatry.resume.ui.ResumeScreen
+import net.opatry.resume.ui.links.LinkUriHandler
+import net.opatry.resume.ui.resume.ResumeScreen
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
