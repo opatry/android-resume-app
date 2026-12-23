@@ -112,12 +112,14 @@ fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
     var barHeight by remember { mutableStateOf(84.dp) }
     val message = uiState.takeIf { it is ResumeUiState.Error || it is ResumeUiState.Empty }
     val snackbars = remember { SnackbarHostState() }
-    val staleMessage = stringResource(R.string.stale_offline)
-    val isStale = (uiState as? ResumeUiState.Ready)?.isStale == true
+    val staleFailure = (uiState as? ResumeUiState.Ready)?.staleFailure
+    val staleText = staleFailure?.let { staleMessage(it) }
 
-    // Each time the saved resume turns out not to be up to date: a quick note, with nothing to tap.
-    LaunchedEffect(isStale) {
-        if (isStale) snackbars.showPaperSnackbar(staleMessage, icon = LucideIcons.WifiOff)
+    // Each time the saved resume turns out not to be up to date: a quick note with its reason, nothing to tap.
+    LaunchedEffect(staleFailure) {
+        if (staleFailure != null && staleText != null) {
+            snackbars.showPaperSnackbar(staleText, icon = staleFailure.icon)
+        }
     }
 
     LaunchedEffect(uiState is ResumeUiState.Ready, message != null) {
@@ -245,6 +247,14 @@ fun sheetPadding(bottom: Dp? = null): PaddingValues {
         end = insets.calculateEndPadding(direction) + 14.dp,
         bottom = bottom ?: (insets.calculateBottomPadding() + 4.dp),
     )
+}
+
+@Composable
+private fun staleMessage(failure: ResumeFailure): String = when (failure) {
+    ResumeFailure.Network -> stringResource(R.string.stale_network)
+    is ResumeFailure.Server -> stringResource(R.string.stale_server, failure.statusCode)
+    ResumeFailure.Unreadable -> stringResource(R.string.stale_unreadable)
+    ResumeFailure.Unexpected -> stringResource(R.string.stale_unexpected)
 }
 
 @Composable
