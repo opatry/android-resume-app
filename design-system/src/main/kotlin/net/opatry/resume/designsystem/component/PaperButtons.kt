@@ -48,12 +48,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.designsystem.icon.HEAVY_STROKE
 import net.opatry.resume.designsystem.icon.withStrokeWidth
@@ -64,6 +71,24 @@ import kotlin.math.roundToInt
 private val MinHeight = 52.dp
 private val ShadowX = 3.dp
 private val ShadowY = 4.dp
+
+/** How much the main action is cut at its left, at the top and at the bottom, as if by hand. */
+private val CutTop = 3.dp
+private val CutBottom = 1.5.dp
+
+/** A rectangle lower at its left side than at its right: both its top and bottom edges slant towards it. */
+private val PrimaryShape = object : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val path = Path().apply {
+            moveTo(0f, with(density) { CutTop.toPx() })
+            lineTo(size.width, 0f)
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height - with(density) { CutBottom.toPx() })
+            close()
+        }
+        return Outline.Generic(path)
+    }
+}
 
 /** Same thickness as the Lucide icons outside buttons. */
 private val BorderWidth = 1.75.dp
@@ -109,13 +134,14 @@ fun PaperButton(
                 .padding(end = ShadowX, bottom = ShadowY)
                 .drawBehind {
                     if (enabled) {
-                        drawRect(shadowColor, topLeft = Offset(ShadowX.toPx(), ShadowY.toPx()), size = size)
+                        val outline = PrimaryShape.createOutline(size, layoutDirection, this)
+                        translate(ShadowX.toPx(), ShadowY.toPx()) { drawOutline(outline, shadowColor) }
                     }
                 }
                 .offset { IntOffset((ShadowX.toPx() * press).roundToInt(), (ShadowY.toPx() * press).roundToInt()) }
                 .heightIn(min = MinHeight),
             enabled = enabled,
-            shape = RectangleShape,
+            shape = PrimaryShape,
             elevation = null,
             interactionSource = interactionSource,
             content = { ButtonContent(content) },

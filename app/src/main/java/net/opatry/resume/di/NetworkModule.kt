@@ -32,7 +32,7 @@ import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 
 val networkModule = module {
-    single<HttpClient> { create(::buildHttpClient) }
+    single<HttpClient> { create(::buildAppHttpClient) }
     single<ConnectionMonitor> { create(::AndroidConnectionMonitor) }
 }
 

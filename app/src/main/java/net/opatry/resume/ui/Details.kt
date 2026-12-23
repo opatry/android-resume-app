@@ -123,9 +123,8 @@ internal fun DetailContent(
     Column(
         Modifier
             .fillMaxSize()
-            .padding(bottom = PrintMargin)
             .verticalScroll(rememberScrollState())
-            .padding(start = SheetMargin, top = 10.dp, end = SheetMargin, bottom = 16.dp),
+            .padding(start = SheetMargin, top = 10.dp, end = SheetMargin, bottom = PrintMargin + 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         DetailHeading(parent, title, subtitle, logo, onBack)
@@ -152,10 +151,8 @@ internal fun DetailList(
     content: LazyListScope.() -> Unit,
 ) {
     LazyColumn(
-        Modifier
-            .fillMaxSize()
-            .padding(bottom = PrintMargin),
-        contentPadding = PaddingValues(top = 10.dp, bottom = 16.dp),
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(top = 10.dp, bottom = PrintMargin + 16.dp),
     ) {
         item {
             Column(

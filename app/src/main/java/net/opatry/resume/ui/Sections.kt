@@ -63,7 +63,7 @@ import net.opatry.resume.model.SkillGroup
 /** Text margin inside a sheet. The items of Material lists bring 16 dp of their own. */
 internal val SheetMargin = 22.dp
 
-/** Like the margin of a printed page: what scrolls stops short of the bottom edge of the sheet. */
+/** Like the margin of a printed page: the room left under the last line, once scrolled to the end. */
 internal val PrintMargin = 16.dp
 private val ListItemMargin = 16.dp
 
@@ -89,11 +89,9 @@ internal fun SectionContent(
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier
-                .fillMaxSize()
-                .padding(bottom = PrintMargin),
+            Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = PaddingValues(bottom = 8.dp),
+            contentPadding = PaddingValues(bottom = PrintMargin + 8.dp),
         ) {
             item { header() }
             content()
