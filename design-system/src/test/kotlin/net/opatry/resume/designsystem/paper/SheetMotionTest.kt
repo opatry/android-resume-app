@@ -81,6 +81,35 @@ class SheetMotionTest {
     }
 
     @Test
+    fun `given a sibling detail, when it has been swapped in, then it should lie level in its place`() {
+        // When
+        val pose = SheetMotion.swapIn(progress = 1f, side = -1)
+
+        // Then
+        assertAtRest(pose)
+    }
+
+    @Test
+    fun `given a swipe to the next detail, when the swap starts, then the new one should come from the right`() {
+        // When
+        val incoming = SheetMotion.swapIn(progress = 0f, side = 1)
+        val outgoing = SheetMotion.swapOut(progress = 1f, side = 1)
+
+        // Then
+        assertEquals(1f, incoming.x, 0.001f)
+        assertEquals(-1f, outgoing.x, 0.001f)
+    }
+
+    @Test
+    fun `given a swipe to the previous detail, when the swap starts, then the new one should come from the left`() {
+        // When
+        val incoming = SheetMotion.swapIn(progress = 0f, side = -1)
+
+        // Then
+        assertEquals(-1f, incoming.x, 0.001f)
+    }
+
+    @Test
     fun `given a detail, when a back gesture is short, then it should barely drop`() {
         // When
         val pose = SheetMotion.leave(SheetRole.Detail, progress = 0.2f, side = 1)

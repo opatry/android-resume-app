@@ -63,14 +63,22 @@ private data object RoleKey : NavMetadataKey<SheetRole>
 
 private data object OrderKey : NavMetadataKey<Int>
 
+private data object DetailOrderKey : NavMetadataKey<Int>
+
 /** Metadata of an entry that is a peer of others, such as a tab. [order] is its place among them, from the left. */
 fun sectionSheet(order: Int): Map<String, Any> = metadata {
     put(RoleKey, SheetRole.Section)
     put(OrderKey, order)
 }
 
-/** Metadata of an entry opened from a section. */
-fun detailSheet(): Map<String, Any> = metadata { put(RoleKey, SheetRole.Detail) }
+/**
+ * Metadata of an entry opened from a section. [order] is its place among the details of its kind, so that a swipe
+ * from one detail to a sibling knows which side it comes from.
+ */
+fun detailSheet(order: Int): Map<String, Any> = metadata {
+    put(RoleKey, SheetRole.Detail)
+    put(DetailOrderKey, order)
+}
 
 /** The rest of the pile: two blank sheets whose edges show around the section. Only drawn, never composed screens. */
 private val PileEdges = listOf(
@@ -123,6 +131,7 @@ internal fun weightedPosition(presences: List<Pair<Int, Float>>, default: Int): 
 private data class Travel(
     val isPop: Boolean = false,
     val isGesture: Boolean = false,
+    val isSwap: Boolean = false,
     val side: Int = 1,
 )
 
@@ -194,6 +203,12 @@ fun <T : Any> PaperNavDisplay(
             pose = {
                 val progress = away.value
                 when {
+                    travel.isSwap -> if (isLeaving) {
+                        SheetMotion.swapOut(progress, travel.side)
+                    } else {
+                        SheetMotion.swapIn(1f - progress, travel.side)
+                    }
+
                     !isOnTop() -> SheetMotion.nudge(progress, travel.side)
                     !isLeaving -> SheetMotion.arrive(role, 1f - progress, travel.side)
                     travel.isGesture -> SheetMotion.leave(role, progress, travel.side)
@@ -216,7 +231,12 @@ fun <T : Any> PaperNavDisplay(
             onBack = onBack,
             entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), sheetDecorator),
             transitionSpec = {
-                move(Travel(side = if (targetState.sectionOrder() >= initialState.sectionOrder()) 1 else -1))
+                val swapSide = siblingSide(from = initialState, to = targetState)
+                if (swapSide != null) {
+                    move(Travel(isSwap = true, side = swapSide))
+                } else {
+                    move(Travel(side = if (targetState.sectionOrder() >= initialState.sectionOrder()) 1 else -1))
+                }
             },
             popTransitionSpec = { move(Travel(isPop = true)) },
             predictivePopTransitionSpec = { edge ->
@@ -230,3 +250,13 @@ fun <T : Any> PaperNavDisplay(
 /** The place of the section shown by this scene, or of the one below it for a detail. */
 private fun <T : Any> Scene<T>.sectionOrder(): Int =
     (previousEntries + entries).mapNotNull { it.metadata[OrderKey] }.lastOrNull() ?: 0
+
+/**
+ * The side a swipe between two sibling details comes from, 1 for the right and -1 for the left, or null when the change
+ * of screen is not between two details.
+ */
+private fun <T : Any> siblingSide(from: Scene<T>, to: Scene<T>): Int? {
+    val fromOrder = from.entries.lastOrNull()?.metadata?.get(DetailOrderKey) ?: return null
+    val toOrder = to.entries.lastOrNull()?.metadata?.get(DetailOrderKey) ?: return null
+    return if (toOrder > fromOrder) 1 else -1
+}

@@ -119,6 +119,14 @@ object SheetMotion {
         SheetRole.Modal -> leave(role, progress = 1f - progress, side = side)
     }
 
+    /**
+     * A sibling detail swapped in by a swipe: from beside its place (0) to rest (1), coming from the side of the swipe.
+     */
+    fun swapIn(progress: Float, side: Int): SheetPose = SheetPose(x = side * (1f - progress))
+
+    /** The detail it replaces: from rest (0) to beside its place (1), going out on the other side. */
+    fun swapOut(progress: Float, side: Int): SheetPose = SheetPose(x = -side * progress)
+
     /** The sheet below is nudged by the one that moves over it, and is level again once it is still. */
     fun nudge(progress: Float, side: Int): SheetPose =
         SheetPose(rotation = side * 0.84f * sin(PI.toFloat() * progress))
