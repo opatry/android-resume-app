@@ -57,5 +57,6 @@ explains what changed, it does not decorate.
 
 ## Check
 
-- Look at it on a device in both directions: appearing and disappearing, forward and back.
+- Look at it on a device in both directions: appearing and disappearing, forward and back. apksim shows the end
+  states and a held drag, not timing or predictive back ("Checking the UI" in `CLAUDE.md`).
 - Tap fast during the animation: the final state must be the last one asked for.

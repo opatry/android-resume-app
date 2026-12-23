@@ -102,7 +102,8 @@ adb -s <serial> exec-out screencap -p > "$DROP/proof.png"
 ```
 
 Tap targets from a fresh `android layout --device=<serial>` dump, not from eyeballing a screenshot.
-No device? Use the `android emulator` commands from CLAUDE.md. If adb will not start, another tool
+No device? For what apksim can show ("Checking the UI" in CLAUDE.md), prove it there and say so; else use the
+`android emulator` commands from CLAUDE.md. If adb will not start, another tool
 owns the adb server: use the device that tool already has, or wait.
 
 ## 6. Teardown, and say so
