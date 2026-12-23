@@ -67,7 +67,7 @@ fun CreditsDetail(
 }
 
 @Composable
-private fun CreditsContent(
+internal fun CreditsContent(
     uiState: CreditsUiState,
     onBack: () -> Unit,
     onOpenLink: (String) -> Unit,
