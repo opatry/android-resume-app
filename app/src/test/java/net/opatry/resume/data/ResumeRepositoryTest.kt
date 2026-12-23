@@ -72,19 +72,19 @@ class ResumeRepositoryTest {
     }
 
     @Test
-    fun `given the resume source is the hosted JSON Resume, when refreshing the resume, then the request goes to that source`() = runTest {
+    fun `given a configured source URL, when refreshing the resume, then the request goes to that URL`() = runTest {
         // Given
         var requestedUrl: String? = null
-        val repository = repository(clientAnswering(RESUME_JSON) { requestedUrl = it.url.toString() })
+        val repository = repository(
+            clientAnswering(RESUME_JSON) { requestedUrl = it.url.toString() },
+            sourceUrl = ResumeSourceUrl("https://source.test/resume.json"),
+        )
 
         // When
         repository.refresh()
 
         // Then
-        assertEquals(
-            "https://jsonresume.org/@opatry.json",
-            requestedUrl,
-        )
+        assertEquals("https://source.test/resume.json", requestedUrl)
     }
 
     @Test
@@ -366,8 +366,11 @@ class ResumeRepositoryTest {
         assertTrue(logger.nonFatals.any { it.second == "resume.cache.write" })
     }
 
-    private fun repository(client: JsonResumeClient, logger: AppLogger = RecordingAppLogger()) =
-        ResumeRepository(client, ResumeCache(File(folder.root, RESUME_FILE)), logger)
+    private fun repository(
+        client: JsonResumeClient,
+        logger: AppLogger = RecordingAppLogger(),
+        sourceUrl: ResumeSourceUrl = ResumeSourceUrl(SOURCE_URL),
+    ) = ResumeRepository(client, sourceUrl, ResumeCache(File(folder.root, RESUME_FILE)), logger)
 
     private val validators = headersOf(
         HttpHeaders.ContentType to listOf("text/plain"),
@@ -377,6 +380,7 @@ class ResumeRepositoryTest {
 
     private companion object {
         const val RESUME_FILE = "resume.json"
+        const val SOURCE_URL = "https://jsonresume.org/@opatry.json"
         const val LAST_MODIFIED = "Wed, 01 Jul 2026 10:00:00 GMT"
     }
 }
