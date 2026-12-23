@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -144,7 +145,11 @@ internal fun DetailContent(
     }
 }
 
-/** Like [DetailContent], for a detail made of rows: [content] spans the sheet and brings its own margins. */
+/**
+ * Like [DetailContent], for a detail made of rows: [content] spans the sheet and brings its own margins.
+ *
+ * @param titleModifier applied to the row of the logo, the title and the subtitle
+ */
 @Composable
 internal fun DetailList(
     parent: String,
@@ -152,6 +157,7 @@ internal fun DetailList(
     subtitle: String,
     logo: @Composable () -> Unit,
     onBack: () -> Unit,
+    titleModifier: Modifier = Modifier,
     content: LazyListScope.() -> Unit,
 ) {
     LazyColumn(
@@ -163,7 +169,7 @@ internal fun DetailList(
                 Modifier.padding(horizontal = SheetMargin),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                DetailHeading(parent, title, subtitle, logo, onBack)
+                DetailHeading(parent, title, subtitle, logo, onBack, titleModifier)
             }
         }
         content()
@@ -178,6 +184,7 @@ private fun DetailHeading(
     subtitle: String,
     logo: @Composable () -> Unit,
     onBack: () -> Unit,
+    titleModifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
@@ -203,7 +210,11 @@ private fun DetailHeading(
             style = typography.labelLarge,
         )
     }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+    Row(
+        titleModifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
         logo()
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, Modifier.semantics { heading() }, style = typography.headlineMedium)
