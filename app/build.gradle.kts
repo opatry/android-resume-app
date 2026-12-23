@@ -125,14 +125,19 @@ kotlin {
     }
 }
 
+configurations.matching { it.name.startsWith("debugUnitTest") }.configureEach {
+    exclude(group = "com.mikepenz", module = "aboutlibraries-core-android")
+}
+
 dependencies {
     // developer tools: canned answers of the resume source
     debugImplementation(libs.ktor.client.mock)
 
     testImplementation(libs.junit)
     testImplementation(testFixtures(projects.jsonResume))
-    // The AboutLibraries core reads its blob with org.json: the JVM one, since the Android stub throws in unit tests.
-    testImplementation(libs.org.json)
+    // The Android variant of AboutLibraries reads its blob with org.json, which the Android stub throws on in unit
+    // tests: the JVM variant reads it with kotlinx.serialization instead.
+    testImplementation(libs.about.libraries.core.jvm)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.ktor.client.mock)
     testImplementation(libs.mockk)
