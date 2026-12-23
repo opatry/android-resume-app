@@ -3,7 +3,7 @@ org-json = "20240303"
 about-libraries = "15.3.0"
 
 # App version name, the release tag is `v<app>`. The version code comes from CI.
-app = "0.1.0"
+app = "1.0.0"
 
 agp = "9.5.3"
 compileSdk = "37"
