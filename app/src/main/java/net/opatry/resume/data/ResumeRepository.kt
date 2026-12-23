@@ -40,6 +40,7 @@ import net.opatry.resume.model.ResumeRefresh
  */
 class ResumeRepository(
     private val client: JsonResumeClient,
+    private val sourceUrl: ResumeSourceUrl,
     private val cache: ResumeCache,
     private val logger: AppLogger,
 ) {
@@ -52,7 +53,7 @@ class ResumeRepository(
      */
     suspend fun refresh(): ResumeRefresh = try {
         val saved = readSaved()
-        when (val answer = client.fetch(RESUME_SOURCE_URL, saved?.etag, saved?.lastModified)) {
+        when (val answer = client.fetch(sourceUrl.value, saved?.etag, saved?.lastModified)) {
             // A 304 confirms the saved copy. Without one to confirm, the answer is a server failure.
             FetchResult.NotModified -> if (saved == null) {
                 ResumeRefresh.Failed(ResumeFailure.Server(HttpStatusCode.NotModified.value))
