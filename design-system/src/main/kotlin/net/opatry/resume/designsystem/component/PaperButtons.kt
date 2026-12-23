@@ -48,12 +48,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.designsystem.icon.HEAVY_STROKE
 import net.opatry.resume.designsystem.icon.withStrokeWidth
@@ -64,6 +71,27 @@ import kotlin.math.roundToInt
 private val MinHeight = 52.dp
 private val ShadowX = 3.dp
 private val ShadowY = 4.dp
+
+/** How much shorter one side of a button is than the other, as if the strip had been cut by hand. */
+private val Cut = 3.dp
+
+/** The main action is lower at its left, the secondary one at its right. */
+private val PrimaryShape = cutShape(left = Cut, right = 0.dp)
+private val SecondaryShape = cutShape(left = 0.dp, right = Cut)
+
+/** A rectangle whose top edge slants, from [left] under the top at one side to [right] under it at the other. */
+private fun cutShape(left: Dp, right: Dp): Shape = object : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val path = Path().apply {
+            moveTo(0f, with(density) { left.toPx() })
+            lineTo(size.width, with(density) { right.toPx() })
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height)
+            close()
+        }
+        return Outline.Generic(path)
+    }
+}
 
 /** Same thickness as the Lucide icons outside buttons. */
 private val BorderWidth = 1.75.dp
@@ -109,13 +137,14 @@ fun PaperButton(
                 .padding(end = ShadowX, bottom = ShadowY)
                 .drawBehind {
                     if (enabled) {
-                        drawRect(shadowColor, topLeft = Offset(ShadowX.toPx(), ShadowY.toPx()), size = size)
+                        val outline = PrimaryShape.createOutline(size, layoutDirection, this)
+                        translate(ShadowX.toPx(), ShadowY.toPx()) { drawOutline(outline, shadowColor) }
                     }
                 }
                 .offset { IntOffset((ShadowX.toPx() * press).roundToInt(), (ShadowY.toPx() * press).roundToInt()) }
                 .heightIn(min = MinHeight),
             enabled = enabled,
-            shape = RectangleShape,
+            shape = PrimaryShape,
             elevation = null,
             interactionSource = interactionSource,
             content = { ButtonContent(content) },
@@ -136,7 +165,7 @@ fun PaperOutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = MinHeight),
         enabled = enabled,
-        shape = RectangleShape,
+        shape = SecondaryShape,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = colorScheme.primary),
         border = BorderStroke(
             width = BorderWidth,
