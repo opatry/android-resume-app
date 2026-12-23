@@ -40,6 +40,10 @@
     <string name="about_write">Drop me a line</string>
     <string name="about_mail_subject">About your resume app</string>
     <string name="about_source">Source code on GitHub</string>
+    <string name="about_language">App language</string>
+    <string name="about_language_system">System default</string>
+    <string name="about_language_english">English</string>
+    <string name="about_language_french">Français</string>
     <string name="about_developer">Developer tools</string>
     <string name="about_open_source">Open source libraries</string>
     <string name="about_open_source_intro">What this app is built with, fonts and icons included.</string>

@@ -24,13 +24,18 @@ package net.opatry.resume.ui.about
 
 import android.net.Uri
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -50,6 +56,7 @@ import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperOutlinedButton
 import net.opatry.resume.designsystem.icon.LucideIcons
+import net.opatry.resume.model.AppLanguage
 import net.opatry.resume.ui.component.ActionSpacing
 import net.opatry.resume.ui.component.DetailIcon
 import net.opatry.resume.ui.component.DetailList
@@ -58,18 +65,23 @@ import net.opatry.resume.ui.component.SheetMargin
 import net.opatry.resume.ui.component.SheetRow
 
 /**
- * The app itself: what it is for, how to write to me, where its code is, then the credits, the privacy policy
- * and the developer tools.
+ * The app itself: what it is for, how to write to me, where its code is, then the language, the credits, the privacy
+ * policy and the developer tools.
+ *
+ * [language] is null when the system cannot keep a language for this app, so the choice is not offered.
  */
 @Composable
 fun AboutDetail(
     email: String,
+    language: AppLanguage?,
     onBack: () -> Unit,
     onOpenLink: (String) -> Unit,
+    onLanguageSelected: (AppLanguage) -> Unit,
     onCredits: () -> Unit,
     onDeveloper: (() -> Unit)?,
 ) {
     var isVersionCodeShown by rememberSaveable { mutableStateOf(false) }
+    var isLanguageChoiceShown by rememberSaveable { mutableStateOf(false) }
     val privacyPolicyUrl = stringResource(R.string.privacy_policy_url)
     DetailList(
         parent = stringResource(R.string.section_profile),
@@ -90,9 +102,20 @@ fun AboutDetail(
     ) {
         item { Purpose() }
         item { AboutActions(email, onOpenLink) }
+        if (language != null) {
+            item {
+                SheetRow(
+                    position = 0,
+                    title = stringResource(R.string.about_language),
+                    onClick = { isLanguageChoiceShown = true },
+                    leading = { Icon(LucideIcons.Globe, contentDescription = null) },
+                    trailing = { Text(stringResource(languageLabel(language))) },
+                )
+            }
+        }
         item {
             SheetRow(
-                position = 0,
+                position = 1,
                 title = stringResource(R.string.about_open_source),
                 onClick = onCredits,
                 leading = { Icon(LucideIcons.Copyright, contentDescription = null) },
@@ -100,7 +123,7 @@ fun AboutDetail(
         }
         item {
             SheetRow(
-                position = 1,
+                position = 2,
                 title = stringResource(R.string.about_privacy_policy),
                 onClick = { onOpenLink(privacyPolicyUrl) },
                 leading = { Icon(LucideIcons.ShieldCheck, contentDescription = null) },
@@ -110,7 +133,7 @@ fun AboutDetail(
         if (onDeveloper != null) {
             item {
                 SheetRow(
-                    position = 2,
+                    position = 3,
                     title = stringResource(R.string.about_developer),
                     onClick = onDeveloper,
                     leading = { Icon(LucideIcons.Wrench, contentDescription = null) },
@@ -118,6 +141,54 @@ fun AboutDetail(
             }
         }
     }
+
+    if (isLanguageChoiceShown && language != null) {
+        LanguageChoice(
+            selected = language,
+            onSelect = {
+                isLanguageChoiceShown = false
+                onLanguageSelected(it)
+            },
+            onDismiss = { isLanguageChoiceShown = false },
+        )
+    }
+}
+
+@Composable
+private fun LanguageChoice(selected: AppLanguage, onSelect: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.about_language)) },
+        text = {
+            Column {
+                AppLanguage.entries.forEach { option ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = option == selected,
+                                onClick = { onSelect(option) },
+                                role = Role.RadioButton,
+                            )
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = option == selected, onClick = null)
+                        Text(stringResource(languageLabel(option)), Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
+        },
+    )
+}
+
+private fun languageLabel(language: AppLanguage): Int = when (language) {
+    AppLanguage.FollowSystem -> R.string.about_language_system
+    AppLanguage.English -> R.string.about_language_english
+    AppLanguage.French -> R.string.about_language_french
 }
 
 @Composable

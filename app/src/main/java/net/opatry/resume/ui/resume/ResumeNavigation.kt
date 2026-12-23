@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -41,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import kotlinx.coroutines.launch
 import net.opatry.resume.BuildConfig
@@ -51,6 +53,7 @@ import net.opatry.resume.designsystem.paper.detailSheet
 import net.opatry.resume.designsystem.paper.pagedDetailSheet
 import net.opatry.resume.designsystem.paper.sectionSheet
 import net.opatry.resume.model.Resume
+import net.opatry.resume.presentation.language.AppLanguageViewModel
 import net.opatry.resume.presentation.navigation.Route
 import net.opatry.resume.presentation.navigation.TopLevelBackStack
 import net.opatry.resume.presentation.navigation.visibleSections
@@ -68,6 +71,7 @@ import net.opatry.resume.ui.skills.SkillList
 import net.opatry.resume.ui.work.JobDetail
 import net.opatry.resume.ui.work.JobList
 import net.opatry.resume.ui.work.JobListHeaders
+import org.koin.androidx.compose.koinViewModel
 
 /** Under a sheet without a bar: as much desk as on its sides, clear of the system bar. */
 @Composable
@@ -174,10 +178,15 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                     }
 
                     Route.About -> NavEntry(route, metadata = detailSheet()) {
+                        val languageViewModel: AppLanguageViewModel = koinViewModel()
+                        LaunchedEffect(languageViewModel) { languageViewModel.loadLanguage() }
+                        val language by languageViewModel.language.collectAsStateWithLifecycle()
                         AboutDetail(
                             email = latest.profile?.email ?: stringResource(R.string.contact_email_fallback),
+                            language = language.takeIf { languageViewModel.isSupported },
                             onBack = backStack::goBack,
                             onOpenLink = uriHandler::openUri,
+                            onLanguageSelected = languageViewModel::selectLanguage,
                             onCredits = { backStack.open(Route.Credits) },
                             onDeveloper = if (BuildConfig.DEBUG) ({ backStack.open(Route.Developer) }) else null,
                         )
