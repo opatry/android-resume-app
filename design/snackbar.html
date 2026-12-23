@@ -10,17 +10,20 @@
 :root[data-tint=teal]{--p:#006a61;--ip:#66d9ca}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Atkinson,system-ui,sans-serif}
-main{max-width:1180px;margin:auto;padding:28px 16px 64px}
-h1,h2{font-family:Familjen,system-ui,sans-serif;line-height:1.1;margin:0 0 12px}h1{font-size:44px}h2{margin-top:56px;font-size:30px}
+main{max-width:1180px;margin:auto;padding:12px 16px 64px}
+h1,h2{font-family:Familjen,system-ui,sans-serif;line-height:1.1;margin:0 0 12px}h1{font-size:28px;margin-bottom:4px}h2{margin-top:56px;font-size:30px}
 p{max-width:72ch}
 button,select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:0;cursor:pointer}
 select{border:1px solid var(--line);padding:4px 6px}
 .act{min-height:44px;padding:0 16px;box-shadow:inset 0 0 0 1.75px var(--p);color:var(--p);font-weight:600}
-.cols{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;margin-top:24px}
-form{flex:1 1 340px;display:grid;gap:8px}
-form label{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--line);padding-bottom:8px}
-.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
-.phone{--w:360px;--h:640px;width:var(--w);height:var(--h);margin:8px;border-radius:36px;box-shadow:0 0 0 7px var(--suit);background:var(--desk);position:relative;overflow:hidden;font-size:calc(16px*var(--fs,1));line-height:1.4}
+.cols{display:flex;gap:24px;align-items:flex-start;margin-top:8px}
+.demo{position:sticky;top:8px;z-index:10;flex:none;background:#fff}
+form{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px;align-content:start}
+form label{display:grid;gap:2px;font-size:13px;color:var(--soft)}
+form select{width:100%;min-height:32px}
+.go{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}
+.cols.stack{flex-direction:column}.stack .demo{align-self:stretch;display:flex;justify-content:center}.stack form{align-self:stretch}
+.phone{--w:360px;--h:640px;width:var(--w);height:var(--h);flex:none;margin:8px;border-radius:36px;box-shadow:0 0 0 7px var(--suit);background:var(--desk);position:relative;overflow:hidden;font-size:calc(16px*var(--fs,1));line-height:1.4}
 .phone.land{--w:640px;--h:360px}
 .clock{position:absolute;left:24px;top:10px;font:600 13px Atkinson,sans-serif}
 .sheet{position:absolute;background:#fff;box-shadow:1.5px 3px 0 var(--cast);padding:24px 22px;overflow:hidden}
@@ -50,9 +53,9 @@ td:nth-child(2){white-space:nowrap;font-weight:600}
 code{font-size:.9em}pre{background:#f7effd;padding:14px;overflow:auto;font-size:14px}
 </style></head><body><main>
 <h1>The paper slip</h1>
-<p>Issue 63. Every setting below can be built on the Material 3 <code>Snackbar</code>, except where it says otherwise. The defaults are the recommendation.</p>
+<p style="margin:0">Issue 63. Built on the Material 3 <code>Snackbar</code>; the defaults are the recommendation. Limits are in the table below.</p>
 <div class="cols">
-<div class="phone" id="phone">
+<div class="demo" id="demo"><div class="phone" id="phone">
   <div class="clock">9:41</div>
   <div class="sheet" id="section"><h3>Olivier Patry</h3><div>Engineering Manager &amp; Senior software engineer</div><div class="mark" id="mark"></div><p>Engineering Manager with 15 years of experience, including 9 years leading mobile development teams. Proven track record in delivering high-quality software, and fostering team growth.</p><p>Expertise in Android development, domain and business logic integration, and release management.</p></div>
   <div class="bar" id="bar"><b>Profile</b><span>Work</span><span>Projects</span><span>Skills</span></div>
@@ -60,8 +63,9 @@ code{font-size:.9em}pre{background:#f7effd;padding:14px;overflow:auto;font-size:
   <div id="scrim" hidden></div>
   <div class="sheet" id="modal" hidden><h3>Get in touch</h3><p>Email<br>LinkedIn<br>GitHub</p></div>
   <div class="host" id="host" role="status"></div>
-</div>
+</div></div>
 <form id="f" onsubmit="return false">
+  <div class="go"><button class="act" id="show">Show</button><button class="act" id="hide">Dismiss</button></div>
   <label>Screen<select name="screen"><option value="section">Section</option><option value="detail">Detail sheet</option><option value="modal">Modal sheet</option></select></label>
   <label>Paper<select name="paper"><option value="">White slip</option><option value="suit">Dark slip (suit)</option></select></label>
   <label>Shadow<select name="shadow"><option value="hard">Hard, as the sheets</option><option value="soft">Material default</option></select></label>
@@ -78,8 +82,7 @@ code{font-size:.9em}pre{background:#f7effd;padding:14px;overflow:auto;font-size:
   <label>Lasting mark on the sheet<select name="mark"><option value="1">“Not up to date” line</option><option value="">None</option></select></label>
   <label>Tie colour<select name="tint"><option value="orange">Orange</option><option value="teal">Teal</option></select></label>
   <label>Speed<select name="speed"><option value="1">Normal</option><option value="4">4× slower</option><option value="0">Animations off</option></select></label>
-  <div class="go"><button class="act" id="show">Show</button><button class="act" id="hide">Dismiss</button></div>
-  <p>With an action it stays 10 s, without one 4 s.</p>
+  <label>Stays<select name="stay"><option value="1">Until dismissed, to tweak</option><option value="">Real: 10 s, or 4 s without action</option></select></label>
 </form>
 </div>
 
@@ -132,13 +135,17 @@ function hide(){clearTimeout(timer);const s=$('slip');if(!s||s.dataset.gone)retu
 function show(){clearTimeout(timer);const tone=v('tone'),long=v('text')=='long',act=v('action');
  $('host').innerHTML=`<div id="slip" class="slip ${v('paper')} ${v('shadow')} ${tone} ${act&&(+v('fs')>1.3||long)?'stack':''}"><span class="msg">${v('icon')?(tone=='problem'?warn:info):''}<span>${TEXT[tone][long?1:0]}</span></span>${act?'<button type="button">Retry</button>':''}</div>`;
  const [k,ms]=frames();if(speed())$('slip').animate(k,{duration:ms*speed(),easing:'cubic-bezier(.2,.7,.3,1)'});
- const b=$('slip').querySelector('button');if(b)b.onclick=hide;place();timer=setTimeout(hide,act?10000:4000)}
+ const b=$('slip').querySelector('button');if(b)b.onclick=hide;place();if(!v('stay'))timer=setTimeout(hide,act?10000:4000)}
 function place(){const s=v('screen');$('phone').className='phone '+v('land');$('phone').style.setProperty('--fs',v('fs'));
  document.documentElement.dataset.tint=v('tint');$('host').style.setProperty('--tilt',v('tilt'));
  $('detail').hidden=s!='detail';$('modal').hidden=$('scrim').hidden=s!='modal';
  const under=s=='modal'&&v('modalHost')=='root';$('host').style.zIndex=under?1:5;
  $('host').style.bottom=(s=='section'&&v('place')=='above'?88:s=='modal'?18:s=='detail'?24:14)+'px';
  $('mark').style.display=v('mark')&&v('tone')=='problem'?'flex':'none';$('mark').innerHTML=warn+'Not up to date'}
-f.addEventListener('change',e=>{place();if(e.target.name!='speed')show()});$('show').onclick=show;$('hide').onclick=hide;
-place();show();
+function fit(){const c=$('demo').parentNode,p=$('phone'),w=p.offsetWidth+30,h=p.offsetHeight+30,W=c.clientWidth;
+ let z=Math.min(1,(innerHeight-16)/h,(W-340)/w);const stack=z<.55;if(stack)z=Math.min(1,W/w,innerHeight*.55/h);
+ c.classList.toggle('stack',stack);p.style.zoom=z}
+addEventListener('resize',fit);
+f.addEventListener('change',e=>{place();fit();if(e.target.name!='speed')show()});$('show').onclick=show;$('hide').onclick=hide;
+place();fit();show();
 </script></body></html>
