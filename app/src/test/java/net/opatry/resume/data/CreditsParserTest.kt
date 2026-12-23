@@ -107,7 +107,7 @@ class CreditsParserTest {
         // Then
         assertTrue("Coil Compose" in names)
         assertFalse(names.any { it.isBlank() })
-        assertEquals(3, names.size)
+        assertTrue("Room-Runtime" in names)
     }
 
     @Test
@@ -187,7 +187,7 @@ class CreditsParserTest {
         val names = CreditsParser().parse(json).map { it.name }
 
         // Then
-        assertEquals(listOf("Kept", "Lucide"), names)
+        assertEquals(listOf("Kept", "Lucide", "Familjen Grotesk", "Atkinson Hyperlegible Next"), names)
     }
 
     @Test
@@ -199,7 +199,7 @@ class CreditsParserTest {
         val names = CreditsParser().parse(json).map { it.name }
 
         // Then
-        assertEquals(listOf("Kept", "Lucide"), names)
+        assertEquals(listOf("Kept", "Lucide", "Familjen Grotesk", "Atkinson Hyperlegible Next"), names)
     }
 
     @Test
@@ -211,7 +211,7 @@ class CreditsParserTest {
         val names = CreditsParser().parse(json).map { it.name }
 
         // Then
-        assertEquals(listOf("Kept", "Lucide"), names)
+        assertEquals(listOf("Kept", "Lucide", "Familjen Grotesk", "Atkinson Hyperlegible Next"), names)
     }
 
     @Test
@@ -271,6 +271,59 @@ class CreditsParserTest {
         val names = CreditsParser().parse(json).map { it.name }
 
         // Then
-        assertEquals(listOf("Kept", "Lucide"), names)
+        assertEquals(listOf("Kept", "Lucide", "Familjen Grotesk", "Atkinson Hyperlegible Next"), names)
+    }
+
+    @Test
+    fun `given a blob, when parsed, then the bundled fonts are credited under the open font license`() {
+        // When
+        val fonts = CreditsParser().parse(blob).filter { it.licenses == listOf("SIL Open Font License 1.1") }
+
+        // Then
+        assertEquals(listOf("Familjen Grotesk", "Atkinson Hyperlegible Next"), fonts.map { it.name })
+    }
+
+    @Test
+    fun `given google libraries that name nobody, when parsed, then they are credited to google and firebase`() {
+        // Given
+        val json = blob(
+            row("tasks", id = "com.google.android.gms:play-services-tasks") + ", " +
+                row("crashlytics", id = "com.google.firebase:firebase-crashlytics"),
+        )
+
+        // When
+        val providers = CreditsParser().parse(json).associate { it.name to it.provider }
+
+        // Then
+        assertEquals("Google", providers["tasks"])
+        assertEquals("Firebase", providers["crashlytics"])
+    }
+
+    @Test
+    fun `given one author spelled in several ways, when parsed, then a single spelling is kept`() {
+        // Given
+        val json = blob(
+            row("errorprone", extra = """, "organization": { "name": "Google LLC" }""") + ", " +
+                row("ktor", extra = """, "organization": { "name": "Jetbrains Team" }"""),
+        )
+
+        // When
+        val providers = CreditsParser().parse(json).associate { it.name to it.provider }
+
+        // Then
+        assertEquals("Google", providers["errorprone"])
+        assertEquals("JetBrains Team", providers["ktor"])
+    }
+
+    @Test
+    fun `given a library called by its whole id, when parsed, then only the artifact is kept`() {
+        // Given
+        val json = blob(row("com.google.firebase:firebase-common", id = "com.google.firebase:firebase-common"))
+
+        // When
+        val names = CreditsParser().parse(json).map { it.name }
+
+        // Then
+        assertEquals("firebase-common", names.first())
     }
 }

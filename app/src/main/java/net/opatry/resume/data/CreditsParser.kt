@@ -23,6 +23,7 @@
 package net.opatry.resume.data
 
 import com.mikepenz.aboutlibraries.Libs
+import com.mikepenz.aboutlibraries.entity.Library
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -46,20 +47,32 @@ class CreditsParser {
         check(libs.libraries.isNotEmpty()) { "the credits blob lists no library" }
         val generated = libs.libraries.map { library ->
             OpenSourceLibrary(
-                name = library.name,
+                // Without a name in its POM, a library is called by its whole id: the artifact is enough.
+                name = library.name.substringAfterLast(':'),
                 version = library.artifactVersion?.takeIf { it.isNotBlank() },
-                provider = library.organization?.name?.takeIf { it.isNotBlank() }
-                    ?: library.developers
-                        .mapNotNull { it.name }
-                        .filter { it.isNotBlank() }
-                        .take(MAX_DEVELOPERS)
-                        .takeIf { it.isNotEmpty() }
-                        ?.joinToString(", "),
+                provider = library.provider(),
                 website = library.website?.takeIf { it.isNotBlank() } ?: DEFAULT_WEBSITE,
                 licenses = library.licenses.map { license -> license.name },
             )
         }
         return generated + handCredited
+    }
+
+    // POMs are uneven: some name nobody, and the same author is spelled in several ways.
+    private fun Library.provider(): String? {
+        val declared = organization?.name?.takeIf { it.isNotBlank() }
+            ?: developers
+                .mapNotNull { it.name }
+                .filter { it.isNotBlank() }
+                .take(MAX_DEVELOPERS)
+                .takeIf { it.isNotEmpty() }
+                ?.joinToString(", ")
+        return when (declared) {
+            null -> SilentProviders.entries.firstOrNull { (prefix, _) -> uniqueId.startsWith(prefix) }?.value
+            "Google LLC" -> "Google"
+            "Jetbrains Team" -> "JetBrains Team"
+            else -> declared
+        }
     }
 
     // The core parser aborts the whole blob when one row lacks a name or an id, so incomplete rows are dropped first.
@@ -87,11 +100,33 @@ class CreditsParser {
             website = LUCIDE_URL,
             licenses = listOf("ISC License"),
         ),
+        OpenSourceLibrary(
+            name = "Familjen Grotesk",
+            version = null,
+            provider = "Familjen STHLM AB",
+            website = "https://github.com/Familjen-Sthlm/Familjen-Grotesk",
+            licenses = listOf(FONT_LICENSE),
+        ),
+        OpenSourceLibrary(
+            name = "Atkinson Hyperlegible Next",
+            version = null,
+            provider = "Braille Institute",
+            website = "https://github.com/googlefonts/atkinson-hyperlegible-next",
+            licenses = listOf(FONT_LICENSE),
+        ),
     )
 
     private companion object {
         const val DEFAULT_WEBSITE = "https://search.maven.org/"
         const val LUCIDE_URL = "https://lucide.dev"
+        const val FONT_LICENSE = "SIL Open Font License 1.1"
         const val MAX_DEVELOPERS = 3
+
+        /** Who makes the libraries whose POM names nobody, by the start of their id. */
+        val SilentProviders = mapOf(
+            "com.google.firebase:" to "Firebase",
+            "com.google.android." to "Google",
+            "javax.inject:" to "The JSR-330 Expert Group",
+        )
     }
 }

@@ -46,7 +46,7 @@ Use the `android` CLI (see the `android-cli` skill) whenever it fits, instead of
 - The tie colour depends on the build type, orange for release and teal for debug: `brand_colors.xml` (main and debug) for the icon, `BrandTint` in `Color.kt` for Compose.
 - Splash: the tie is tied from the knot down (`splash_tie.xml`, an animated vector, 700 ms) on `brand_splash`. `SplashExit.kt` keeps the splash until the tie has landed. Before Android 12 the icon is static.
 - Never edit generated files: launcher drawables, `splash_tie.xml`, `splash_landing.xml`, `splash.xml`, `brand_colors.xml`, `design/icon/`, `.idea/icon*.svg` and the store images come from `tools/brand/generate-brand-assets.mjs --png`; `LucideIcons.kt` comes from `tools/lucide/generate-lucide-icons.mjs`. Changing a tint also means updating `BrandTint`.
-- Icons come from `LucideIcons` only (stroke 1.75; the selected tab is drawn heavier, with `withStrokeWidth`; what Lucide lacks is drawn in its style in `tools/lucide/custom/`), titles use Familjen Grotesk, content uses Atkinson Hyperlegible Next. Fonts are bundled Latin subsets.
+- Icons come from `LucideIcons` only (stroke 1.75; the selected tab and the icons in buttons are drawn heavier, with `HEAVY_STROKE`: use `ButtonIcon` in a button; what Lucide lacks is drawn in its style in `tools/lucide/custom/`), titles use Familjen Grotesk, content uses Atkinson Hyperlegible Next. Fonts are bundled Latin subsets.
 - Buttons: `PaperButton` for the main action (square, hard shadow, pushed flat while pressed), `PaperOutlinedButton` for the secondary one (square, 1.75 dp border). The folded corner is reserved for sheets. Action buttons wrap their content and are centred on the sheet.
 - An empty or error state always has an icon: `StatusMessage` requires one. A section without content gets no tab, and a resume with a single section gets no bottom bar.
 - The first load shows `ProfileSkeleton`, then `ProfileReveal` cross-fades each item in reading order; its strips must keep the layout of `ProfileSection`. Other unknown waits use `PaperclipIndicator`, never a Material progress indicator. A known progress uses `PaperProgressBar`; no screen shows one yet, it waits for the design system catalogue (#52). Prototype of the loading states and the photo placeholder: `design/loading-and-photo.html`.
@@ -68,7 +68,7 @@ Every screen is a sheet of paper on the desk (`design-system/.../paper/`, protot
 - The bottom bar (`PaperBar`) lies on the desk, under the sheets: a detail covers it. Its slip follows transitions through `SectionPresence`: it lands before the sheet on a tap and trails behind a back gesture.
 - What sticks out of a section, such as the paperclip, is also drawn in the `pile` slot of `PaperNavDisplay`, so it does not pop in when that section comes back.
 - A short message is a `PaperSnackbar`: a dark slip that `PaperSnackbarHost` slides up from the bottom edge, placed above the bottom bar. Show it with `showPaperSnackbar`, icon and action optional. It is the Material `Snackbar` under its own host, since `SnackbarHost` can only fade and grow. A `ModalPaperSheet` is another window: a slip over it needs a host inside it. Prototype: `design/snackbar.html`.
-- External links go through `LocalUriHandler`, which opens a Custom Tab (`CustomTabUriHandler`).
+- External links go through `LocalUriHandler` (`LinkUriHandler`): mail to a mail app, a web link to the installed app that owns it, else a Custom Tab.
 - Phones only for now: no rail, no list-detail layout.
 
 ## Facts that bite
@@ -96,7 +96,6 @@ Current (in use now):
 Target (not yet done):
 - Koin 4 with the Koin Compiler Plugin for DI, and the Koin v4 migration. See the DI rules below.
 - Firebase Crashlytics.
-- AboutLibraries for credits.
 
 ## Architecture
 

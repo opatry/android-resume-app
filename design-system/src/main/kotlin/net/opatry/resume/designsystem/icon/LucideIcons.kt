@@ -58,6 +58,15 @@ object LucideIcons {
         )
     }
 
+    val Copyright: ImageVector by lazy {
+        lucideIcon(
+            name = "Copyright",
+            autoMirror = false,
+            "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z",
+            "M14.83 14.83a4 4 0 1 1 0-5.66",
+        )
+    }
+
     val ExternalLink: ImageVector by lazy {
         lucideIcon(
             name = "ExternalLink",

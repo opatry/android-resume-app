@@ -30,3 +30,22 @@ data class OpenSourceLibrary(
     val website: String?,
     val licenses: List<String>,
 )
+
+/** What one [provider] made. A null [provider] gathers the libraries that name no author. */
+data class CreditGroup(
+    val provider: String?,
+    val libraries: List<OpenSourceLibrary>,
+)
+
+/**
+ * The libraries under their author, both in alphabetical order, the ones without an author last. A project often ships
+ * several artifacts under one name: it is listed once.
+ */
+fun List<OpenSourceLibrary>.groupedByProvider(): List<CreditGroup> = groupBy { it.provider }
+    .map { (provider, libraries) ->
+        CreditGroup(
+            provider = provider,
+            libraries = libraries.distinctBy { it.name }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }),
+        )
+    }
+    .sortedWith(compareBy(nullsLast(String.CASE_INSENSITIVE_ORDER)) { it.provider })

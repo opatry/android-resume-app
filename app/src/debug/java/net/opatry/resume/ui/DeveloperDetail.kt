@@ -22,14 +22,8 @@
 
 package net.opatry.resume.ui
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.icon.LucideIcons
 
@@ -40,11 +34,7 @@ fun DeveloperDetail(onBack: () -> Unit) {
         parent = stringResource(R.string.about_app),
         title = stringResource(R.string.about_developer),
         subtitle = "",
-        logo = {
-            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                Icon(LucideIcons.Wrench, contentDescription = null, Modifier.size(40.dp))
-            }
-        },
+        logo = { DetailIcon(LucideIcons.Wrench) },
         summary = stringResource(R.string.developer_summary),
         highlights = emptyList(),
         onBack = onBack,

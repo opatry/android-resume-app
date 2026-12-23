@@ -25,6 +25,9 @@ package net.opatry.resume.designsystem.icon
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPath
 
+/** The weight of an icon that goes with bold text: the selected tab, the label of a button. Lucide icons are 1.75. */
+internal const val HEAVY_STROKE = 2.25f
+
 /** The same outline icon drawn with another weight. */
 internal fun ImageVector.withStrokeWidth(width: Float): ImageVector {
     val source = this
