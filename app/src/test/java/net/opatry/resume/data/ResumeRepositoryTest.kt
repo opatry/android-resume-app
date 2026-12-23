@@ -48,7 +48,7 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
 import java.nio.channels.UnresolvedAddressException
-import java.text.ParseException
+import java.time.format.DateTimeParseException
 
 class ResumeRepositoryTest {
 
@@ -181,7 +181,7 @@ class ResumeRepositoryTest {
     @Test
     fun `given the client fails to parse a date, when refreshing the resume, then the refresh fails as unreadable`() = runTest {
         // Given
-        val repository = repository(clientFailingWith(ParseException("March 2019", 0)))
+        val repository = repository(clientFailingWith(DateTimeParseException("unreadable", "March 2019", 0)))
 
         // When
         val refresh = repository.refresh()
@@ -370,7 +370,7 @@ class ResumeRepositoryTest {
         client: JsonResumeClient,
         logger: AppLogger = RecordingAppLogger(),
         sourceUrl: ResumeSourceUrl = ResumeSourceUrl(SOURCE_URL),
-    ) = ResumeRepository(client, sourceUrl, ResumeCache(File(folder.root, RESUME_FILE)), logger)
+    ) = ResumeRepository(client, sourceUrl, OwnProjectUrl(OWN_PROJECT_URL), ResumeCache(File(folder.root, RESUME_FILE)), logger)
 
     private val validators = headersOf(
         HttpHeaders.ContentType to listOf("text/plain"),
@@ -381,6 +381,7 @@ class ResumeRepositoryTest {
     private companion object {
         const val RESUME_FILE = "resume.json"
         const val SOURCE_URL = "https://jsonresume.org/@opatry.json"
+        const val OWN_PROJECT_URL = "https://source.test/own-project"
         const val LAST_MODIFIED = "Wed, 01 Jul 2026 10:00:00 GMT"
     }
 }

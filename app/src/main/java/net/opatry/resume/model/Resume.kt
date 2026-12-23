@@ -80,6 +80,6 @@ data class Period(
 
 data class MonthYear(
     val year: Int,
-    /** 1 to 12. */
-    val month: Int,
+    /** 1 to 12, or null when only the year is known. */
+    val month: Int?,
 )

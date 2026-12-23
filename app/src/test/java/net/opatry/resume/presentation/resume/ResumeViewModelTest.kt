@@ -34,6 +34,7 @@ import kotlinx.coroutines.test.runTest
 import net.opatry.resume.data.ConnectionMonitor
 import net.opatry.resume.data.ResumeCache
 import net.opatry.resume.data.ResumeRepository
+import net.opatry.resume.data.OwnProjectUrl
 import net.opatry.resume.data.ResumeSourceUrl
 import net.opatry.resume.diagnostics.AppLogger
 import net.opatry.resume.model.ResumeFailure
@@ -506,7 +507,7 @@ class ResumeViewModelTest {
     }
 
     private fun repositoryWith(client: JsonResumeClient, logger: AppLogger = RecordingAppLogger()) =
-        ResumeRepository(client, ResumeSourceUrl(SOURCE_URL), ResumeCache(File(folder.root, "resume.json")), logger)
+        ResumeRepository(client, ResumeSourceUrl(SOURCE_URL), OwnProjectUrl("https://source.test/own-project"), ResumeCache(File(folder.root, "resume.json")), logger)
 
     private fun viewModelAnswering(
         body: String,

@@ -24,6 +24,7 @@ package net.opatry.resume.di
 
 import net.opatry.json.resume.JsonResumeClient
 import net.opatry.resume.R
+import net.opatry.resume.data.OwnProjectUrl
 import net.opatry.resume.data.ResumeCache
 import net.opatry.resume.data.ResumeRepository
 import net.opatry.resume.data.ResumeSourceUrl
@@ -37,6 +38,7 @@ import java.io.File
 val resumeModule = module {
     single { create(::JsonResumeClient) }
     single { ResumeSourceUrl(androidContext().getString(R.string.resume_source_url)) }
+    single { OwnProjectUrl(androidContext().getString(R.string.github_url)) }
     single { ResumeCache(File(androidContext().filesDir, RESUME_CACHE_FILE)) }
     single { create(::ResumeRepository) }
     viewModel { create(::ResumeViewModel) }
