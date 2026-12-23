@@ -186,12 +186,24 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
 
                 is Route.Detail -> NavEntry(route, metadata = detailSheet()) {
                     when (route) {
-                        is Route.Job -> resume.jobs.getOrNull(route.index)?.let {
-                            JobDetail(it, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
+                        is Route.Job -> if (route.index in resume.jobs.indices) {
+                            DetailPager(count = resume.jobs.size, initialPage = route.index) { page ->
+                                JobDetail(
+                                    resume.jobs[page],
+                                    onBack = backStack::goBack,
+                                    onOpenLink = uriHandler::openUri,
+                                )
+                            }
                         }
 
-                        is Route.Project -> resume.projects.getOrNull(route.index)?.let {
-                            ProjectDetail(it, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
+                        is Route.Project -> if (route.index in resume.projects.indices) {
+                            DetailPager(count = resume.projects.size, initialPage = route.index) { page ->
+                                ProjectDetail(
+                                    resume.projects[page],
+                                    onBack = backStack::goBack,
+                                    onOpenLink = uriHandler::openUri,
+                                )
+                            }
                         }
                     }
                 }
