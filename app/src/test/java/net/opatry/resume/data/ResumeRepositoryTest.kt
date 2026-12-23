@@ -72,7 +72,7 @@ class ResumeRepositoryTest {
     }
 
     @Test
-    fun `given the source asks for the gist, when refreshing the resume, then the request goes to the configured source`() = runTest {
+    fun `given the resume source is the hosted JSON Resume, when refreshing the resume, then the request goes to that source`() = runTest {
         // Given
         var requestedUrl: String? = null
         val repository = repository(clientAnswering(RESUME_JSON) { requestedUrl = it.url.toString() })
@@ -82,7 +82,7 @@ class ResumeRepositoryTest {
 
         // Then
         assertEquals(
-            "https://gist.githubusercontent.com/opatry/0ae5c49d91a60f9351044fb8ae852095/raw/resume.json",
+            "https://jsonresume.org/@opatry.json",
             requestedUrl,
         )
     }

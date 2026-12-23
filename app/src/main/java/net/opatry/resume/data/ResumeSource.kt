@@ -30,11 +30,10 @@ import java.text.ParseException
 import kotlinx.serialization.SerializationException
 
 /**
- * The resume source. Still the GitHub gist; it moves to the hosted JSON Resume with #58.
+ * The resume source: the hosted JSON Resume of the registry profile.
  * This is the only place that knows the address.
  */
-internal const val RESUME_SOURCE_URL =
-    "https://gist.githubusercontent.com/opatry/0ae5c49d91a60f9351044fb8ae852095/raw/resume.json"
+internal const val RESUME_SOURCE_URL = "https://jsonresume.org/@opatry.json"
 
 /** Maps what the source client throws to the typed failure the screens handle. */
 internal fun Exception.toResumeFailure(): ResumeFailure = when (this) {
