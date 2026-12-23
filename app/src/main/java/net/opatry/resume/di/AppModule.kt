@@ -25,5 +25,5 @@ package net.opatry.resume.di
 import org.koin.dsl.module
 
 val appModule = module {
-    includes(creditsModule, diagnosticsModule, developerModule, networkModule, resumeModule)
+    includes(creditsModule, diagnosticsModule, developerModule, languageModule, networkModule, resumeModule)
 }

@@ -40,6 +40,10 @@
     <string name="about_write">M’écrire</string>
     <string name="about_mail_subject">À propos de votre app CV</string>
     <string name="about_source">Code source sur GitHub</string>
+    <string name="about_language">Langue de l’application</string>
+    <string name="about_language_system">Par défaut du système</string>
+    <string name="about_language_english">English</string>
+    <string name="about_language_french">Français</string>
     <string name="about_developer">Outils de développement</string>
     <string name="about_open_source">Bibliothèques open source</string>
     <string name="about_open_source_intro">Ce qui compose cette app, polices et icônes comprises.</string>
