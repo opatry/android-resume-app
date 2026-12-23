@@ -67,6 +67,7 @@ Every screen is a sheet of paper on the desk (`design-system/.../paper/`, protot
 - At rest only one screen is composed, plus the previous and next sheets of a paged detail. The two blank edges around it, and the sheet seen through a folded corner, are drawn rectangles. This relies on the top right corner of a section staying blank.
 - The bottom bar (`PaperBar`) lies on the desk, under the sheets: a detail covers it. Its slip follows transitions through `SectionPresence`: it lands before the sheet on a tap and trails behind a back gesture.
 - What sticks out of a section, such as the paperclip, is also drawn in the `pile` slot of `PaperNavDisplay`, so it does not pop in when that section comes back.
+- A short message is a `PaperSnackbar`: a dark slip that `PaperSnackbarHost` slides up from the bottom edge, placed above the bottom bar. Show it with `showPaperSnackbar`, icon and action optional. It is the Material `Snackbar` under its own host, since `SnackbarHost` can only fade and grow. A `ModalPaperSheet` is another window: a slip over it needs a host inside it. Prototype: `design/snackbar.html`.
 - External links go through `LocalUriHandler`, which opens a Custom Tab (`CustomTabUriHandler`).
 - Phones only for now: no rail, no list-detail layout.
 
