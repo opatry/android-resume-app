@@ -43,10 +43,10 @@ import net.opatry.resume.designsystem.paper.PaperDivider
 private val IndicatorHeight = 4.dp
 
 /** Room under the marker for its low end, which the row would cut. */
-private val IndicatorLift = 2.dp
+private val IndicatorLift = 1.dp
 
-/** The lean of the slip of `PaperBar`, to one side then the other: two neighbouring tabs never lean the same way. */
-private const val IndicatorTilt = 1.2f
+/** Half the lean of the slip of `PaperBar`, as the marker is much thinner. To one side then the other: two neighbouring tabs never lean the same way. */
+private const val IndicatorTilt = 0.6f
 
 /**
  * Tabs printed on a sheet: the Material tab row, without its container, over a line drawn by hand.
