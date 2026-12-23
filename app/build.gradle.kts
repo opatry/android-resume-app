@@ -1,3 +1,4 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.mikepenz.aboutlibraries.plugin.DuplicateMode
 import com.mikepenz.aboutlibraries.plugin.DuplicateRule
@@ -69,6 +70,11 @@ android {
                 signingConfigs.getByName("dev")
             } else {
                 signingConfigs.getByName("prod")
+            }
+
+            // Only published builds, the ones carrying a CI version code, send their mapping file to Firebase.
+            configure<CrashlyticsExtension> {
+                mappingFileUploadEnabled = findProperty("ci.version.code") != null
             }
 
             isMinifyEnabled = true
