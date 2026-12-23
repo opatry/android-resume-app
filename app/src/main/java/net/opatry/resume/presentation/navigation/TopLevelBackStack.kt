@@ -57,6 +57,21 @@ class TopLevelBackStack private constructor(initial: List<Route>) {
         stack.add(detail)
     }
 
+    /**
+     * Turns the detail on screen into its sibling [step] places away, among [count] details of its kind, in place of
+     * the one shown: back then returns to the list, not to the detail left. Returns false when there is no such sibling.
+     */
+    fun page(step: Int, count: Int): Boolean {
+        val detail = stack.last() as? Route.Detail ?: return false
+        val next = detail.index + step
+        if (next !in 0 until count) return false
+        stack[stack.lastIndex] = when (detail) {
+            is Route.Job -> Route.Job(next)
+            is Route.Project -> Route.Project(next)
+        }
+        return true
+    }
+
     fun goBack() {
         if (stack.size > 1) stack.removeAt(stack.lastIndex)
     }

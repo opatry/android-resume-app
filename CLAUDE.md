@@ -59,11 +59,11 @@ Every screen is a sheet of paper on the desk (`design-system/.../paper/`, protot
 | Role | Meaning | Movement | Folded corner | How |
 |---|---|---|---|---|
 | `Section` | a peer, such as a tab | horizontal, slides aside | no | `sectionSheet(order)` metadata |
-| `Detail` | one step deeper, in the back stack | vertical, tossed on, falls off on back | yes, tap to dismiss | `detailSheet()` metadata |
+| `Detail` | one step deeper, in the back stack | vertical, tossed on, falls off on back; a sibling detail swaps in sideways on a swipe | yes, tap to dismiss | `detailSheet(order)` metadata; a swipe replaces the top detail with `TopLevelBackStack.page` |
 | `Modal` | a short task over the screen, not in the back stack | thrown up from the bottom edge, rests askew | yes, tap to dismiss | `ModalPaperSheet` |
 
 - `PaperNavDisplay` applies the roles and predictive back. `SheetMotion` holds the movements as pure functions of a progress, so a gesture can seek them.
-- At rest only one screen is composed, except a job or project detail, whose pager also composes the page on each side (`beyondViewportPageCount = 1`, so a swipe shows its content from the first frame). The two blank edges around it, and the sheet seen through a folded corner, are drawn rectangles. This relies on the top right corner of a section staying blank.
+- At rest only one screen is composed. The two blank edges around it, and the sheet seen through a folded corner, are drawn rectangles. This relies on the top right corner of a section staying blank.
 - The bottom bar (`PaperBar`) lies on the desk, under the sheets: a detail covers it. Its slip follows transitions through `SectionPresence`: it lands before the sheet on a tap and trails behind a back gesture.
 - What sticks out of a section, such as the paperclip, is also drawn in the `pile` slot of `PaperNavDisplay`, so it does not pop in when that section comes back.
 - External links go through `LocalUriHandler`, which opens a Custom Tab (`CustomTabUriHandler`).
