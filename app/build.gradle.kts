@@ -130,6 +130,7 @@ dependencies {
     debugImplementation(libs.ktor.client.mock)
 
     testImplementation(libs.junit)
+    testImplementation(testFixtures(projects.jsonResume))
     // The AboutLibraries core reads its blob with org.json: the JVM one, since the Android stub throws in unit tests.
     testImplementation(libs.org.json)
     testImplementation(libs.kotlinx.coroutines.test)

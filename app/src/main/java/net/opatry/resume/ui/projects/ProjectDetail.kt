@@ -41,7 +41,7 @@ fun ProjectDetail(project: Project, position: Int, onBack: () -> Unit, onOpenLin
     DetailContent(
         parent = stringResource(R.string.section_projects),
         title = project.name ?: stringResource(R.string.untitled),
-        subtitle = project.period.label(),
+        subtitle = project.period?.label().orEmpty(),
         logo = { ProjectLogo(project.name.orEmpty(), position, DetailLogoSize) },
         summary = project.description,
         highlights = project.highlights,

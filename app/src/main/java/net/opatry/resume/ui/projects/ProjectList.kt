@@ -58,7 +58,7 @@ fun ProjectList(projects: List<Project>, listState: LazyListState, onProject: (i
                 position = index,
                 title = project.name ?: stringResource(R.string.untitled),
                 onClick = { onProject(index) },
-                supporting = project.period.label(),
+                supporting = project.period?.label(),
                 leading = { ProjectLogo(project.name.orEmpty(), index, ListLogoSize) },
             )
         }

@@ -47,7 +47,7 @@ fun JobList(jobs: List<Job>, listState: LazyListState, onJob: (index: Int) -> Un
                 title = job.position ?: stringResource(R.string.untitled),
                 onClick = { onJob(index) },
                 overline = job.company,
-                supporting = job.period.label(),
+                supporting = job.period?.label(),
                 leading = { CompanyLogo(job.company.orEmpty(), index, ListLogoSize) },
             )
         }
