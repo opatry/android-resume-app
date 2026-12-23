@@ -1,5 +1,6 @@
 // Draws the phone screenshots of the Play Store listing: seven pictures cut from one long desk, on which the sheets of
-// the app lie. The sheets are real captures of the RELEASE build (orange tie), which stay out of the repository.
+// the app lie. The sheets are real captures of the RELEASE build (orange tie), which stay out of the repository:
+//   ./gradlew :app:assembleRelease -Pstore.screenshots=true      initials instead of the logos of other companies
 //
 //   node tools/store/generate-store-screenshots.mjs <captures folder> [locale, en-US by default]
 //

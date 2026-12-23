@@ -32,23 +32,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
+import net.opatry.resume.BuildConfig
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperInitial
 import net.opatry.resume.designsystem.icon.LucideIcons
 
-/** Logos that belong to other companies. When off, their initial is shown instead and the build drops the images. */
-private const val SHOW_THIRD_PARTY_LOGOS = false
-
 /** Logo of a company, matched on its name, or its initial on a slip of paper that depends on its [position]. */
 @Composable
 fun CompanyLogo(company: String, position: Int, size: Dp) {
-    LogoOrInitial(if (SHOW_THIRD_PARTY_LOGOS) thirdPartyCompanyLogo(company) else null, company, position, size)
+    LogoOrInitial(if (BuildConfig.SHOW_THIRD_PARTY_LOGOS) thirdPartyCompanyLogo(company) else null, company, position, size)
 }
 
 /** Logo of a project, matched on its name, or its initial on a slip of paper that depends on its [position]. */
 @Composable
 fun ProjectLogo(name: String, position: Int, size: Dp) {
-    val logo = ownAppLogo(name) ?: if (SHOW_THIRD_PARTY_LOGOS) thirdPartyProjectLogo(name) else null
+    val logo = ownAppLogo(name) ?: if (BuildConfig.SHOW_THIRD_PARTY_LOGOS) thirdPartyProjectLogo(name) else null
     LogoOrInitial(logo, name, position, size)
 }
 
