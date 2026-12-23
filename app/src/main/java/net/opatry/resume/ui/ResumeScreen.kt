@@ -47,6 +47,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,7 +73,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
+import net.opatry.resume.designsystem.component.PaperSnackbarHost
 import net.opatry.resume.designsystem.component.PaperclipIndicator
+import net.opatry.resume.designsystem.component.showPaperSnackbar
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.PaperPile
 import net.opatry.resume.designsystem.paper.PaperSheet
@@ -93,10 +96,10 @@ fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
         viewModel.loadResume()
     }
 
-    val isLoaded = uiState is ResumeUiState.Ready
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(viewModel, lifecycle, isLoaded) {
-        if (!isLoaded) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.retryWhenBackOnline() }
+    // Runs for a shown resume too: a saved copy marked as not up to date is refreshed when the connection is back.
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.retryWhenBackOnline() }
     }
 
     ResumeContent(uiState = uiState, onRetry = viewModel::loadResume)
@@ -108,6 +111,14 @@ fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
     val reveal = remember { ProfileReveal(isDone = uiState is ResumeUiState.Ready) }
     var barHeight by remember { mutableStateOf(84.dp) }
     val message = uiState.takeIf { it is ResumeUiState.Error || it is ResumeUiState.Empty }
+    val snackbars = remember { SnackbarHostState() }
+    val staleMessage = stringResource(R.string.stale_offline)
+    val isStale = (uiState as? ResumeUiState.Ready)?.isStale == true
+
+    // Each time the saved resume turns out not to be up to date: a quick note, with nothing to tap.
+    LaunchedEffect(isStale) {
+        if (isStale) snackbars.showPaperSnackbar(staleMessage, icon = LucideIcons.WifiOff)
+    }
 
     LaunchedEffect(uiState is ResumeUiState.Ready, message != null) {
         when {
@@ -141,6 +152,9 @@ fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
                 }
             }
         }
+
+        // Above the bottom bar, where the sheet's own content ends.
+        PaperSnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter).padding(bottom = barHeight))
     }
 }
 
