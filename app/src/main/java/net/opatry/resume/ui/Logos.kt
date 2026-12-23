@@ -22,18 +22,14 @@
 
 package net.opatry.resume.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import net.opatry.resume.R
@@ -48,6 +44,9 @@ fun CompanyLogo(company: String, modifier: Modifier = Modifier) {
 
         company.contains("microej", ignoreCase = true) ->
             Image(painterResource(R.drawable.microej), null, modifier)
+
+        company.contains("bnp", ignoreCase = true) ->
+            Image(painterResource(R.drawable.logo_bnp_paribas), null, modifier)
 
         else -> Spacer(modifier)
     }
@@ -76,23 +75,22 @@ fun ProjectLogo(name: String?, modifier: Modifier = Modifier, fallbackToSpacer: 
         name.contains("dell", ignoreCase = true) ->
             Image(painterResource(R.drawable.logo_dell), null, modifier)
 
-        name.contains("taskfolio", ignoreCase = true) ->
-            Box(
-                modifier
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(Color(0xFF023232)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    LucideIcons.CircleCheck,
-                    null,
-                    Modifier.fillMaxSize(.7f),
-                    tint = Color(0xFF81FFDE)
-                )
-            }
+        name.contains("taskfolio", ignoreCase = true) -> AppIcon(R.drawable.logo_taskfolio, modifier)
+
+        name.contains("mes comptes", ignoreCase = true) -> AppIcon(R.drawable.logo_mes_comptes, modifier)
+
+        name.contains("hello bank", ignoreCase = true) -> AppIcon(R.drawable.logo_hello_bank, modifier)
+
+        name.contains("h₂go", ignoreCase = true) -> AppIcon(R.drawable.logo_h2go, modifier)
 
         else -> fallback()
     }
+}
+
+/** A square app icon, its corners rounded in proportion to its size. */
+@Composable
+private fun AppIcon(@DrawableRes icon: Int, modifier: Modifier) {
+    Image(painterResource(icon), null, modifier.clip(RoundedCornerShape(percent = 22)))
 }
 
 /** Icon of a social network, matched on its name. */
