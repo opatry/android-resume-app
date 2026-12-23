@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Loading and photo placeholder</title>
+<meta name="claude:search" content="Interactive prototype for the My Resume Android app in its paper design language: grey photo placeholders pieced from torn or shredded paper that turn into the picture, a blank resume while loading, a Lucide paperclip as loading indicator and a paper strip for progress, with controls to tune each. Issues 60 and 61.">
+<meta name="viewport" content="width=device-width">
+<style>
+@font-face{font-family:Familjen;font-weight:600;src:url(../design-system/src/main/res/font/familjen_grotesk_semi_bold.ttf)}
+@font-face{font-family:Familjen;font-weight:700;src:url(../design-system/src/main/res/font/familjen_grotesk_bold.ttf)}
+@font-face{font-family:Atkinson;font-weight:400;src:url(../design-system/src/main/res/font/atkinson_hyperlegible_next_regular.ttf)}
+@font-face{font-family:Atkinson;font-weight:600;src:url(../design-system/src/main/res/font/atkinson_hyperlegible_next_semi_bold.ttf)}
+@font-face{font-family:Atkinson;font-weight:700;src:url(../design-system/src/main/res/font/atkinson_hyperlegible_next_bold.ttf)}
+:root{color-scheme:light;--ink:#25113d;--soft:#523d6b;--desk:#c9b0e6;--suit:#35134a;--cast:#a98acb;--line:#d6bcf3;--p:#b42902;--pc:#ffdad2}
+:root[data-tint=teal]{--p:#006a61;--pc:#84f6e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Atkinson,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Familjen,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5vw,52px);letter-spacing:-.02em}h2{font-size:clamp(27px,3.4vw,38px)}h3{font-size:19px;font-weight:600}
+p{margin:10px 0 0;max-width:66ch}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px}
+svg{display:block;overflow:visible}
+.band{padding:clamp(28px,4vw,52px) max(16px,calc((100vw - 1240px)/2))}
+.tune{position:sticky;top:0;z-index:50;background:var(--suit);color:#fff;padding:8px max(16px,calc((100vw - 1240px)/2));display:flex;flex-wrap:wrap;gap:4px 28px;font-size:15px}
+.tune a{color:#fff;align-self:center}.tune :focus-visible{outline-color:#fff}
+label{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px}
+select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:0;padding:5px 8px}
+input[type=range]{accent-color:var(--p);width:120px}output{min-width:3.4em;font-variant-numeric:tabular-nums}
+.act{min-height:44px;padding:0 14px;box-shadow:inset 0 0 0 1.75px var(--p);color:var(--p);font-weight:600;font-size:15px}.act:active{background:var(--pc)}
+.cols{display:grid;grid-template-columns:374px minmax(0,1fr);gap:28px clamp(28px,4vw,60px);align-items:start}
+.demo{position:sticky;top:60px}
+section{scroll-margin-top:64px}section+section{margin-top:68px}
+.opt{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:2px 24px;margin-top:16px}
+.opt label{justify-content:space-between}.opt label>span{flex:1}.opt.row{display:flex;flex-wrap:wrap;gap:10px}
+.cards{display:grid;gap:32px 24px;margin-top:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.bed{background:var(--desk);height:236px;padding:30px 16px 16px;overflow:hidden}
+.card h3{margin-top:14px}.card p{margin-top:6px;font-size:16px;line-height:1.45}
+.leaf{background:#fff;box-shadow:2px 4px 0 var(--cast);width:100%;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.pick{margin-top:8px;min-height:44px;color:var(--p);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.hdr{position:absolute;top:0;left:calc(50% - 116px);width:0;height:0;transform:scale(1.6);transform-origin:0 0}
+/* phone, 1 px for 1 dp */
+.phone{width:360px;height:640px;border-radius:38px;background:var(--desk);overflow:hidden;position:relative;box-shadow:0 0 0 7px var(--suit);margin:7px;font-size:16px;line-height:24px}
+.clock{padding:9px 26px;font-size:13px;font-weight:600;line-height:16px}
+.sheet{position:absolute;left:14px;right:14px;top:40px;height:496px;background:#fff;box-shadow:1.5px 3px 0 var(--cast)}
+.sheet>*,.ready>*{position:absolute}.ready,.skel,.mid{inset:0}
+.skel{width:100%;height:100%;pointer-events:none}
+.name{left:132px;top:42px;font:700 32px/40px Familjen,sans-serif;white-space:nowrap}
+.job{left:22px;font:600 22px/28px Familjen,sans-serif;color:var(--soft);white-space:nowrap}
+.ln{left:22px;white-space:nowrap;letter-spacing:.45px}
+.mid{padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}.mid p{margin:0}
+.nav{position:absolute;left:18px;right:18px;bottom:14px;height:62px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center;font-size:14px;font-weight:600}
+.nav b{background:var(--p);color:#fff;height:58px;display:grid;place-items:center;transform:rotate(-1.5deg);box-shadow:2px 3px 0 var(--suit);font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:14px 7px 0;width:360px}
+.now{font-size:15px;margin:10px 7px 0;width:360px;color:var(--soft)}
+.photo{position:absolute;left:28px;top:12px;width:88px;height:100px;padding:6px;transform:rotate(-2deg);background:#fff;box-shadow:1.5px 2.5px 0 var(--cast),inset 0 0 0 1px var(--line)}
+.photo svg{width:76px;height:88px}
+.wire{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
+.b{min-height:52px;padding:0 24px;background:var(--p);color:#fff;font-weight:600;font-size:17px;box-shadow:3px 4px 0 var(--suit);transition:transform 90ms,box-shadow 90ms;display:inline-flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap}
+.b:active,.b.flat{box-shadow:0 0 0 var(--suit);transform:translate(3px,4px)}
+.b.o{background:none;color:var(--p);box-shadow:inset 0 0 0 1.75px var(--p);transform:none}
+.pair{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}.pair .b{padding:0 14px;font-size:16px}
+#c-clip .bed{height:290px;padding-top:16px}
+.wide{height:120px;padding-top:16px;margin-top:20px}.wide .leaf{padding:0 24px;align-items:stretch}
+.near{height:300px;margin-top:20px}.near .leaf{overflow:hidden}.mini{position:absolute;top:0;left:calc(50% - 166px);width:332px;height:496px}.mini .skel{position:absolute;inset:0}
+.note{background:var(--desk)}.note ul{margin:16px 0 0;padding-left:22px}.note li{margin:10px 0;max-width:72ch}
+noscript{display:block;background:var(--pc);padding:16px;font-weight:600}
+@media(min-width:661px) and (max-width:1000px){.cols{grid-template-columns:270px minmax(0,1fr);gap:20px}.demo{zoom:.72;width:374px;top:132px}section{scroll-margin-top:104px}}
+@media(max-width:660px){.cols{grid-template-columns:minmax(0,1fr)}.demo{position:static;justify-self:center;max-width:100%}.tune{position:static}}
+@media(max-width:400px){.demo{zoom:.9}}
+@media(prefers-reduced-motion:reduce){.b{transition:none}}
+</style></head><body>
+<noscript>This prototype is drawn by a script. Open it in a browser: a file preview that turns scripts off shows nothing.</noscript>
+<div class="band" style="padding-bottom:28px"><h1>Before the resume is there</h1>
+<p>The photo placeholder (issue 61) and the loading feedback (issue 60). Everything is live on the phone, with the layout the app now has. When the settings feel right, copy them from the bottom of the page.</p></div>
+<div class="tune"><a href="#photo">Photo</a><a href="#blank">Blank resume</a><a href="#clip">Indicator</a><a href="#progress">Progress</a>
+<label>Greys <select id="hue"><option value="grey">Neutral</option><option value="tint">Slightly lilac</option><option value="lilac">Lilac</option></select></label>
+<label>Tie colour <select id="tint"><option value="orange">Orange</option><option value="teal">Teal</option></select></label>
+<label>Speed <select id="speed"><option value="1">Normal</option><option value=".25">4× slower</option><option value="0">Animations off</option></select></label></div>
+<div class="band"><div class="cols">
+<aside class="demo"><div class="phone"><div class="clock">9:41</div><div class="sheet" id="sheet"></div><div class="nav" id="nav"><b>Profile</b><span>Work</span><span>Projects</span><span>Skills</span></div></div>
+<div class="ctl"><button class="act" data-go="play">Load</button><button class="act" data-go="fail">Load offline</button><button class="act" data-go="hold">Keep loading</button></div>
+<p class="now" id="now" role="status"></p></aside>
+<main>
+<section id="photo"><h2>Photo placeholder</h2><p>Scraps of grey paper, cut like the tie of the icon. The head, neck and shirt sit where they are in the picture, which then fades in over them. The picture is fetched from the address in the resume; offline, the placeholder stays.</p>
+<div class="opt row" style="margin-top:16px"><button class="act" id="arrive">Show the picture</button><button class="act" id="shuffle">Cut again</button></div>
+<div class="opt" id="o-photo"></div><div class="cards" id="c-photo" style="grid-template-columns:minmax(0,420px)"></div></section>
+<section id="blank"><h2>Blank resume</h2><p>The whole screen, on the first load. It follows the new layout: name beside the photo, larger job title, centred button.</p>
+<div class="bed near"><div class="leaf"><div class="mini"><svg class="skel" id="near" viewBox="0 0 332 496" aria-hidden="true"></svg><div id="near-photo"></div></div></div></div>
+<div class="opt" id="o-blank"></div></section>
+<section id="clip"><h2>Indicator</h2><p>The Lucide paperclip, with a faint path and a solid one running over it. For a button, or for a screen whose layout is not known in advance.</p>
+<div class="opt" id="o-clip"></div><div class="cards" id="c-clip" style="grid-template-columns:minmax(0,420px)"></div></section>
+<section id="progress"><h2>Progress</h2><p>A coloured strip laid over a blank one, thinner than before.</p>
+<div class="bed wide"><div class="leaf"><svg id="bar" height="40" role="img"></svg></div></div><div class="opt" id="o-bar"></div>
+<div class="opt row"><button class="act" id="run">Run from 0 to 100</button></div></section>
+</main></div></div>
+<section class="band note" style="margin:0"><h2>To carry over to the app</h2><ul>
+<li>Nothing shows for the first 300 ms, so that a fast load does not flash. The phone does this.</li>
+<li>The loading sheet has the size of a section, with room for the bottom bar, so it does not shrink when the resume arrives.</li>
+<li>Strip lengths are fixed: the real text is not known yet. Only the positions match.</li>
+<li>With animations off, everything stands still, changes are immediate, and the indicator comes with a text.</li>
+<li>Screen readers hear “Loading the resume” once. The drawings stay silent.</li></ul>
+<div class="opt row" style="margin-top:28px"><button class="act" id="copy" style="background:#fff">Copy the settings</button></div><p id="said" role="status" style="overflow-wrap:anywhere"></p></section>
+<script>{
+const $=i=>document.getElementById(i),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(p,a,b)=>cl((p-a)/(b-a)),mix=(a,b,p)=>a+(b-a)*p;
+const out=t=>1-(1-t)**3,io=t=>t<.5?4*t**3:1-((2-2*t)**3)/2,mod=(a,b)=>((a%b)+b)%b,N=v=>+v.toFixed(2);
+const S={photo:'P4',clip:'C2',screen:'blank',hue:'grey',seed:3,speed:matchMedia('(prefers-reduced-motion:reduce)').matches?0:1};
+const off=()=>S.speed==0;
+const PIC='https://www.gravatar.com/avatar/3eae340e049abecfb4a117ad7a907bd1?s=256&d=mp';let picOk=false;const pre=new Image();pre.onload=()=>{picOk=true};pre.src=PIC;
+
+/* greys: lightness only changes with the shade, hue and saturation with the choice above */
+const sat=()=>({grey:3,tint:13,lilac:60})[S.hue],tone=l=>`hsl(268 ${sat()*(S.hue=='lilac'?1:1)}% ${N(l)}%)`;
+const g=()=>[30,43,55,66,77,86,93].map(l=>`hsl(268 ${S.hue=='lilac'?26:sat()}% ${l}%)`);
+
+/* pieces */
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const mid=P=>[P.reduce((a,q)=>a+q[0],0)/P.length,P.reduce((a,q)=>a+q[1],0)/P.length];
+const D=P=>'M'+P.map(q=>N(q[0])+' '+N(q[1])).join('L')+'Z';
+const inset=(P,d)=>{const c=mid(P);return P.map(([x,y])=>{const l=Math.hypot(x-c[0],y-c[1])||1,k=Math.max(.3,1-d/l);return[c[0]+(x-c[0])*k,c[1]+(y-c[1])*k]})};
+const V={
+P4:{n:'Scraps of the icon',t:'Straight cuts of very uneven sizes, with slivers, overlaps and gaps, like the tie of the icon.',cut:()=>[[[8,92],[15,81],[35,73],[39,78],[33,92]],[[36,92],[42,79],[52,75],[56,92]],[[58,92],[54,74],[62,70],[78,80],[82,92]],[[37,63],[56,50],[58,67],[41,76]],[[20,30],[35,26],[33,47],[23,51]],[[37,25],[52,30],[55,44],[36,41]],[[35,43.5],[55,47],[54,50.5],[35,48]],[[24,53.5],[34,49.5],[52,53],[45,63],[37,67],[29,62]],[[16,31],[20,16],[41,7],[37,20],[26,25]],[[41,8.5],[55,12],[61,27],[58,43],[53,29],[42,21]],[[21,15],[34,7],[45,6],[30,13]]],tones:[4,5,4,2,3,4,2,3,1,0,2],go:r=>[(r()-.5)*2.4,(r()-.5)*2.4,(r()-.5)*8]}};
+let uid=0;
+const art=k=>{const v=V[k],r=rng(S.seed*97+k.charCodeAt(1)),G=g(),id='c'+uid++;
+ return `<clipPath id="${id}"><path d="M0 0h76v88H0z"/></clipPath><g clip-path="url(#${id})"><path d="M0 0h76v88H0z" fill="${G[6]}"/>${v.cut().map((P,i)=>{const [x,y,a]=v.go(r).map(q=>q*C.mess),d=D(inset(P,C.gap*.5));
+  return `<g transform="translate(${N(x)} ${N(y)}) rotate(${N(a)} ${mid(P).map(N)})"><path d="${d}" transform="translate(.6 1.1)" fill="#16051f" opacity=".3"/><path d="${d}" fill="${G[v.tones[i]]}"/></g>`}).join('')}<image class="whole" href="${PIC}" width="76" height="88" preserveAspectRatio="xMidYMid slice" opacity="0"/></g>`};
+/* m: 0 is the placeholder, 1 the picture */
+const develop=(svg,m)=>svg.querySelector('.whole').setAttribute('opacity',N(m));
+const print=k=>`<div class="photo"><svg viewBox="0 0 76 88" data-photo="${k}" aria-hidden="true">${art(k)}</svg></div>`;
+/* same paperclip as the app: it crosses the edge above the middle of the photo and leans right, clear of the face */
+const wire=()=>{const i='e'+uid++,t='translate(78 0) rotate(-38)';return `<svg class="wire" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"><clipPath id="${i}a"><path d="M0 0h200v80H0z"/></clipPath><clipPath id="${i}b"><path d="M0-40h200V0H0z"/></clipPath><g clip-path="url(#${i}a)"><path transform="${t}" d="M10 14V32C10 42.6-6 42.6-6 32V-6"/></g><g clip-path="url(#${i}b)"><path transform="${t}" d="M-6 6V-5C-6-13 6-13 6-5V10"/></g></svg>`};
+
+/* controls */
+const C={},R=(id,key,label,min,max,step,val,unit='')=>{C[key]=val;return{id,key,label,min,max,step,unit}},X=(id,key,label,val,o)=>{C[key]=val;return{id,key,label,o}};
+const K=[R('photo','gap','Gaps',0,4,.25,0,' dp'),R('photo','mess','Disorder',0,2,.1,.2,'×'),R('photo','pms','Fade to the picture',150,1500,50,700,' ms'),
+X('blank','smode','To the resume','lines',{lines:'Line by line',wipe:'Written from the left',fade:'Cross-fade'}),R('blank','sms','Duration',150,1200,50,550,' ms'),R('blank','shade','Shade',.3,2,.1,1,'×'),R('blank','base','Shadow at rest',0,2,.1,.5,' dp'),R('blank','lift','Extra lift at the top',0,4,.1,.8,' dp'),R('blank','wave','One wave every',1.2,5,.2,2.8,' s'),
+R('clip','size','Size alone',24,96,4,56,' dp'),R('clip','stroke','Stroke alone',1.5,5,.25,3,' dp'),R('clip','idle','Faint path',0,.5,.02,.2,''),R('clip','turn','One turn',.8,4,.1,1.8,' s'),
+R('bar','val','Progress',0,100,1,62,' %'),R('bar','thick','Thickness',3,20,1,8,' dp'),R('bar','over','Strip wider than track',0,4,.5,1,' dp'),R('bar','slant','Slanted end',0,12,1,4,' dp'),R('bar','bsh','Shadow',0,4,.25,1.5,' dp')];
+K.forEach(k=>{const l=document.createElement('label');l.innerHTML=`<span>${k.label}</span>`+(k.o?`<select>${Object.entries(k.o).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`:`<input type="range" min="${k.min}" max="${k.max}" step="${k.step}"><output></output>`);
+ const e=l.children[1],o=l.querySelector('output');k.sync=()=>{e.value=C[k.key];if(o)o.textContent=N(+C[k.key])+k.unit};k.sync();
+ e.addEventListener(k.o?'change':'input',()=>{C[k.key]=k.o?e.value:+e.value;k.sync();if(k.id=='photo'&&!/^p/.test(k.key))redraw();if(k.id=='bar')bar();if(k.key=='smode'||k.key=='sms')go('swap');if(k.key=='pms'){m=0;aim(1)}if(k.id=='blank'&&!/^s(mode|ms)$/.test(k.key)){blankOnPhone()}});$('o-'+k.id).append(l)});
+
+/* blank resume: x, y, w, h, darkness; the sheet is 332 dp wide */
+const LINES=[[132,49,172,24,20],[22,135,222,18,16],[22,163,238,18,16],...[278,274,258,282,268,250,196,280].map((w,i)=>[22,204+i*24,w,11,10]),[93,414,146,52,10]];
+const rect=(x,y,w,h,a)=>D([[x,y+a],[x+w,y-a],[x+w,y+h+a*.5],[x,y+h-a*.5]]);
+let intro=0,clock=0,sw=0;
+const skel=near=>LINES.map(([x,y,w,h,d],i)=>{const a=off()||near?1:out(seg(intro,.05+i*.05,.35+i*.05));if(!a)return'';
+ const t=near?clock:clock-1.1,u=off()||t<0?0:Math.sin(Math.PI*seg(mod(t,C.wave)/C.wave*2.8,i*.09,i*.09+.7))**2,q=near?0:lineQ(i),z=C.base+C.lift*u,k=[.9,-.7,.5,-1][i%4],Y=y-5*(1-a)-C.lift*u*.7,keep=C.smode=='wipe';
+ if(q>=1)return'';const X=keep?x+w*q:x,W=keep?w*(1-q):w,P=(dx,dy)=>rect(X+dx,Y+dy-(C.smode=='lines'?3*q:0),W,h,k*.5);
+ return `<g opacity="${N(keep?a:a*(1-q))}"><path d="${P(z*.55,z)}" fill="${tone(100-d*C.shade-16)}"/><path d="${P(0,0)}" fill="${tone(100-d*C.shade)}"/></g>`}).join('');
+const lineQ=i=>!sw?0:C.smode=='fade'?io(sw):io(seg(sw,i/LINES.length*.5,i/LINES.length*.5+.5));
+
+/* Lucide paperclip */
+const CLIP='m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551';
+const clip=(k,w)=>{const o=mod(clock/C.turn,1),f=io(seg(o,0,.75));let dash='100 0',al=1;
+ if(!off()){dash=`${N(Math.max(.01,f*100))} 200`;al=o<.01?0:1-seg(o,.86,1)}
+ return `<g fill="none" stroke="currentColor" stroke-width="${N(w)}" stroke-linecap="round" stroke-linejoin="round"><path d="${CLIP}" opacity="${C.idle}"/><path d="${CLIP}" pathLength="100" stroke-dasharray="${dash}" opacity="${N(al)}"/></g>`};
+const icon=(k,big)=>`<svg data-clip="${k}" ${big?'data-big':''} width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg>`;
+const busy=(k,o)=>`<span class="b ${o?'o':'flat'}">${icon(k)}Retrying</span>`;
+
+/* progress */
+const bar=()=>{const e=$('bar'),W=e.clientWidth||400,p=C.val/100,h=C.thick,y=20-h/2,v=C.over,x=W*p,s=Math.min(C.slant,x);
+ e.innerHTML=`<path d="${rect(.5,y+.9,W,h,.3)}" fill="${tone(74)}"/><path d="${rect(0,y,W,h,.3)}" fill="${tone(89)}"/>`+(p?[[C.bsh*.7,C.bsh,'var(--suit)'],[0,0,'var(--p)']].map(([a,b,f])=>`<path d="${D([[a,y-v+b],[x+a,y-v-.4+b],[x-s+a,y+h+v+b],[a,y+h+v+.3+b]])}" fill="${f}"/>`).join(''):'');e.setAttribute('aria-label',Math.round(C.val)+'%')};
+
+/* phone */
+const blankOnPhone=()=>{S.screen='blank';if(state!='loading'||!document.querySelector('#sheet .skel')){timers.forEach(clearTimeout);timers=[];m=0;aim(0);sw=swGoal=0;intro=9;clock=0;show('loading')}};
+let state='',timers=[],m=0,goal=0,swGoal=0;const later=(f,ms)=>timers.push(setTimeout(f,off()?Math.min(ms,1200):ms/S.speed));
+const TEXT=['Engineering Manager with 15 years of','experience, including 9 years leading','mobile development teams. Proven','track record in delivering high-quality','software, and fostering team growth.','Expertise in Android development,','domain and business logic','integration, and release management.'];
+const ready=()=>`<div class="ready"><div class="name" data-l="0">Olivier Patry</div><div class="job" data-l="1" style="top:130px">Engineering Manager &amp;</div><div class="job" data-l="2" style="top:158px">Senior software engineer</div>${TEXT.map((t,i)=>`<div class="ln" data-l="${i+3}" style="top:${198+i*24}px">${t}</div>`).join('')}<div data-l="11" style="top:414px;left:0;right:0;text-align:center"><span class="b">Get in touch</span></div></div>`;
+const show=s=>{state=s;const blank=S.screen=='blank';
+ $('sheet').innerHTML={blank:'',loading:blank?`<svg class="skel" viewBox="0 0 332 496" aria-hidden="true"></svg>${print(S.photo)}${wire()}`:`<div class="mid">${icon(S.clip,1)}${off()?'<p>Loading the resume</p>':''}</div>`,
+ ready:`${ready()}<svg class="skel" viewBox="0 0 332 496" aria-hidden="true"></svg>${print(S.photo)}${wire()}`,
+ error:`<div class="mid"><p>No connection. Check your network and try again.</p><button class="b" data-go="retry" style="min-width:148px">Retry</button></div>`,
+ busy:`<div class="mid"><p>No connection. Check your network and try again.</p><span class="b flat" style="min-width:148px;padding:0">${icon(S.clip)}Retrying</span></div>`}[s];
+ $('now').textContent={loading:'Loading.',error:'Tap Retry on the phone.',busy:'Retrying.'}[s]||'';pose()};
+const pose=()=>{document.querySelectorAll('[data-photo]').forEach(e=>develop(e,io(m)));
+ document.querySelectorAll('.ready [data-l]').forEach(e=>{const q=lineQ(+e.dataset.l);e.style.opacity=C.smode=='wipe'?(q?1:0):q;e.style.clipPath=C.smode=='wipe'&&q<1?`inset(-6px ${N(100-q*100)}% -6px 0)`:''});
+ const n=state=='ready'?io(sw):0;$('nav').style.opacity=n;$('nav').style.transform=`translateY(${N((1-n)*24)}px)`};
+const aim=v=>{if(v&&!picOk){$('now').textContent='The picture could not be fetched, so the placeholder stays.';return}goal=v;$('arrive').textContent=v?'Show the placeholder':'Show the picture'};
+const arrive=()=>{sw=0;swGoal=1;show('ready');later(()=>aim(1),700+C.sms)};
+const go=a=>{timers.forEach(clearTimeout);timers=[];
+ if(a=='retry'){show('busy');later(()=>{m=0;aim(0);intro=9;arrive()},2600);return}
+ if(a=='busy')return show('busy');
+ if(a=='swap'){S.screen='blank';mark();m=0;aim(0);intro=9;return arrive()}
+ m=0;aim(0);sw=swGoal=0;show('blank');later(()=>{intro=0;clock=0;show('loading')},300);
+ if(a=='play')later(arrive,3800);if(a=='fail')later(()=>show('error'),2600)};
+
+/* cards */
+const card=(kind,v,n,t,inner)=>`<div class="card" data-kind="${kind}" data-v="${v}"><div class="bed"><div class="leaf">${inner}</div></div><button class="pick" aria-label="Show ${v} on the phone"></button></div>`;
+const mark=()=>document.querySelectorAll('.card').forEach(c=>{const on=S[c.dataset.kind]==c.dataset.v,b=c.querySelector('.pick');c.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent='Show on the phone'});
+const redraw=()=>{$('near-photo').innerHTML=print(S.photo)+wire();$('c-photo').innerHTML=Object.entries(V).map(([k,v])=>card('photo',k,v.n,v.t,`<div class="hdr">${print(k)}${wire()}</div>`)).join('');mark();document.querySelectorAll('#sheet [data-photo]').forEach(e=>{e.dataset.photo=S.photo;e.innerHTML=art(S.photo)});pose()};
+$('c-clip').innerHTML=[['C2','Drawn in full','The solid wire draws the whole clip, holds, fades out, then starts again.']].map(([k,n,t])=>card('clip',k,n,t,`${icon(k,1)}<div class="pair">${busy(k)}${busy(k,1)}</div>`)).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go].act,[data-go].b');if(b){if(b.dataset.go!='retry')0;return go(b.dataset.go)}
+ const p=e.target.closest('.pick');if(!p)return;const c=p.closest('.card');S[c.dataset.kind]=c.dataset.v;
+ if(c.dataset.kind=='photo'){S.screen='blank';mark();if(state=='ready'||state=='loading'&&document.querySelector('#sheet [data-photo]'))redraw();else go('hold')}else{S.screen='clip';mark();go('hold')}
+ if(innerWidth<=660)document.querySelector('.demo').scrollIntoView()});
+document.querySelector('[data-go=hold]').addEventListener('click',()=>{S.screen='blank'},true);document.querySelector('[data-go=play]').addEventListener('click',()=>{S.screen='blank'},true);
+$('arrive').onclick=()=>aim(goal?0:1);$('shuffle').onclick=()=>{S.seed++;redraw()};
+$('hue').onchange=e=>{S.hue=e.target.value;redraw();bar()};$('tint').onchange=e=>document.documentElement.dataset.tint=e.target.value;
+$('speed').value=S.speed;$('speed').onchange=e=>{S.speed=+e.target.value;if(state=='loading')show('loading')};
+let run=0;$('run').onclick=()=>{cancelAnimationFrame(run);const a=performance.now(),f=n=>{C.val=cl((n-a)/3500)*100;K.find(k=>k.key=='val').sync();$('o-bar').querySelector('output').textContent=Math.round(C.val)+' %';bar();if(C.val<100)run=requestAnimationFrame(f)};run=requestAnimationFrame(f)};
+$('copy').onclick=async()=>{const t=`Photo ${S.photo}, cut ${S.seed}, greys ${S.hue}, indicator ${S.clip}; `+K.filter(k=>k.key!='val').map(k=>`${k.id} ${k.label.toLowerCase()} ${k.o?k.o[C[k.key]].toLowerCase():N(C[k.key])+k.unit}`).join('; ');try{await navigator.clipboard.writeText(t);$('said').textContent='Copied: '+t}catch{$('said').textContent=t}};
+addEventListener('resize',bar);
+
+let last=performance.now();const frame=n=>{const real=Math.min(.1,(n-last)/1000),d=real*S.speed;last=n;clock+=d;intro+=d;
+ const step=(v,to,ms)=>off()?to:v<to?Math.min(to,v+d*1000/ms):Math.max(to,v-d*1000/ms),m0=m,s0=sw;m=step(m,goal,C.pms);sw=step(sw,swGoal,C.sms);if(m!=m0||sw!=s0)pose();
+ $('near').innerHTML=skel(1);const k=document.querySelector('#sheet .skel');if(k&&(state=='loading'||sw<1||k.innerHTML))k.innerHTML=sw>=1?'':skel();
+ const ph=document.querySelector('#sheet .photo');if(ph&&state=='loading'){const a=off()?1:out(seg(intro,0,.35));ph.style.opacity=a;ph.style.translate=`0 ${N(-10*(1-a))}px`}
+ document.querySelectorAll('[data-clip]').forEach(e=>{const big='big' in e.dataset,z=big?C.size:24;if(e.getAttribute('width')!=z){e.setAttribute('width',z);e.setAttribute('height',z)}e.innerHTML=clip(e.dataset.clip,big?C.stroke*24/z:1.75)});requestAnimationFrame(frame)};
+redraw();bar();sw=swGoal=1;show('ready');requestAnimationFrame(frame);
+window.proto={S,C,go,aim,get state(){return state},get m(){return m}};
+}</script></body></html>

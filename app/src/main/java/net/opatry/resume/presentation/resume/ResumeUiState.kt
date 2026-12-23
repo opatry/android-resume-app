@@ -35,5 +35,6 @@ sealed interface ResumeUiState {
 
     data object Empty : ResumeUiState
 
-    data class Error(val failure: ResumeFailure) : ResumeUiState
+    /** The last load failed. While [isRetrying], a new one runs and the failure stays on screen. */
+    data class Error(val failure: ResumeFailure, val isRetrying: Boolean = false) : ResumeUiState
 }

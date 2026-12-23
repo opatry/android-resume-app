@@ -70,7 +70,8 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 
 ## Tests
 
-- Tests use hand-written fakes and seams (lambdas such as `now = { }`); no mocking library.
+- Our own classes are never mocked: tests use hand-written fakes and seams (lambdas such as `now = { }`).
+- MockK is allowed only at the edges of the system, for what we do not own (Android framework, network, database), in the test of the thin class that wraps it. A mock only repeats what we believe about the platform: check the real behavior on a device too.
 - Behavior-first: test what the app does through the seam it uses (ViewModel, repository, mapper). One behavior, one test; nominal and error cases are separate behaviors.
 - Names are backtick sentences in Given/When/Then form: ``given A, when B, then C should D``. Use `// Given`, `// When`, `// Then` comments in the body. Name for the behavior, not the technique: ``given the network fails, when the feed opens, then it still shows the cached articles`` rather than ``testViewModelFetchError``.
 - Assertions are falsifiable by a production bug alone. Expected values are independent literals, never recomputed from the code under test.

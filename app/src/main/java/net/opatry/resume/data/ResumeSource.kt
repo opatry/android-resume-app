@@ -25,6 +25,7 @@ package net.opatry.resume.data
 import net.opatry.json.resume.JsonResumeHttpException
 import net.opatry.resume.model.ResumeFailure
 import java.io.IOException
+import java.nio.channels.UnresolvedAddressException
 import java.text.ParseException
 import kotlinx.serialization.SerializationException
 
@@ -37,7 +38,8 @@ internal const val RESUME_SOURCE_URL =
 
 /** Maps what the source client throws to the typed failure the screens handle. */
 internal fun Exception.toResumeFailure(): ResumeFailure = when (this) {
-    is IOException -> ResumeFailure.Network
+    // Ktor throws the second one when the address cannot be resolved, as without a connection. It is not an IOException.
+    is IOException, is UnresolvedAddressException -> ResumeFailure.Network
     is JsonResumeHttpException -> ResumeFailure.Server(statusCode)
     is SerializationException, is ParseException, is IllegalArgumentException -> ResumeFailure.Unreadable
     else -> ResumeFailure.Unexpected
