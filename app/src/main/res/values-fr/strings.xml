@@ -28,7 +28,7 @@
     <string name="section_projects">Projets</string>
     <string name="section_skills">Expertise</string>
     <string name="back">Retour à</string>
-    <string name="dismiss">Fermer</string>
+    <string name="close">Fermer</string>
     <string name="get_in_touch">Me contacter</string>
     <string name="profile_website">Site web</string>
     <string name="about_app">À propos de l’app</string>
@@ -43,6 +43,7 @@
     <string name="about_developer">Outils de développement</string>
     <string name="about_open_source">Bibliothèques open source</string>
     <string name="about_open_source_intro">Ce qui compose cette app, polices et icônes comprises.</string>
+    <string name="about_privacy_policy">Politique de confidentialité</string>
     <string name="credits_other">Autres</string>
     <string name="credits_error">Impossible de lire les crédits.</string>
     <string name="highlights">Points forts</string>

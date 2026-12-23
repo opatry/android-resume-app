@@ -33,7 +33,7 @@ val koverExcludedClasses = listOf(
     "net.opatry.resume.ResumeApp*",
     // Koin modules: they only wire the graph, which the app starts and the ViewModels and repositories cover
     "net.opatry.resume.di.*",
-    // Navigation 3 route keys: generated serializers and the sealed keys, the back stack logic is tested in RouteStack
+    // Navigation 3 route keys: generated serializers and the sealed keys, the back stack logic is tested in TopLevelBackStack
     "net.opatry.resume.presentation.navigation.Route",
     "net.opatry.resume.presentation.navigation.Route\$*",
     // Compose theme, typography, components and icons: they need an Android runtime, their logic is visual

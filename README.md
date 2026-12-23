@@ -1,4 +1,24 @@
 [![Build & Test](https://github.com/opatry/android-resume-app/actions/workflows/build.yml/badge.svg)](https://github.com/opatry/android-resume-app/actions/workflows/build.yml)
+![Coverage 97%](https://img.shields.io/badge/Coverage-97%25-rgb%2860%2C179%2C113%29)
+
+<details>
+<summary>📊 Note about coverage…</summary>
+
+The coverage only counts the code meant to be covered by JVM unit tests: data, models, view models, navigation state, diagnostics and the JSON Resume client.
+It says nothing about the screens.
+
+This avoids the ["broken window" effect](https://blog.codinghorror.com/the-broken-window-theory/): 43% or 56% both read as low, so nobody tries to improve them, while a figure close to 100% is worth keeping there.
+The build fails below 95%.
+
+*Excluded:*
+
+- Compose screens and the whole design system: they need an Android runtime. Their pure logic (sheet movements, list position, date format) has unit tests, but is not counted either.
+- Activity, application and splash screen
+- Dependency injection modules and navigation route keys
+- Logcat and Crashlytics loggers
+
+See [`build.gradle.kts`](build.gradle.kts#L28-L45) for the exact list.
+</details>
 
 ---
 

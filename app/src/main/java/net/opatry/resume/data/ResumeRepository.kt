@@ -73,7 +73,10 @@ class ResumeRepository(
 
     /** Decodes a fresh answer before anything is saved, so an unreadable or empty one leaves the saved copy alone. */
     private suspend fun keep(answer: FetchResult.Fetched): ResumeRefresh {
-        val resume = JsonResumeJson.decodeFromString<JsonResume>(answer.body).toResume(ownProjectUrl)
+        val resume = JsonResumeJson.decodeFromString<JsonResume>(answer.body).toResume(
+            ownProjectUrl,
+            onUnreadableDate = { logger.nonFatal(it, "resume.date") },
+        )
         if (resume.isEmpty) return ResumeRefresh.Empty
         try {
             cache.write(SavedResume(etag = answer.etag, lastModified = answer.lastModified, body = answer.body))
@@ -92,7 +95,11 @@ class ResumeRepository(
             SavedCopy(
                 etag = copy.etag,
                 lastModified = copy.lastModified,
-                resume = JsonResumeJson.decodeFromString<JsonResume>(copy.body).toResume(ownProjectUrl),
+                resume = JsonResumeJson.decodeFromString<JsonResume>(copy.body).toResume(
+                    ownProjectUrl,
+                    // Already logged when this copy was fetched.
+                    onUnreadableDate = {},
+                ),
             )
         }
     } catch (error: CancellationException) {

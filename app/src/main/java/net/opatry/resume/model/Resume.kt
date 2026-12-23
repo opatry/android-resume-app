@@ -53,7 +53,8 @@ data class ProfileLink(
 data class Job(
     val company: String?,
     val position: String?,
-    val period: Period,
+    /** Null when the resume gives no date, or one that cannot be read. */
+    val period: Period?,
     val summary: String?,
     val highlights: List<String>,
     val websiteUrl: String?,
@@ -63,7 +64,8 @@ data class Project(
     val name: String?,
     val description: String?,
     val highlights: List<String>,
-    val period: Period,
+    /** Null when the resume gives no date, or one that cannot be read. */
+    val period: Period?,
     val url: String?,
 )
 
