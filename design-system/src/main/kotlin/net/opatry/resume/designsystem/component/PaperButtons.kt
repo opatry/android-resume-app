@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
@@ -58,7 +59,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -72,21 +72,18 @@ private val MinHeight = 52.dp
 private val ShadowX = 3.dp
 private val ShadowY = 4.dp
 
-/** How much shorter one side of a button is than the other, as if the strip had been cut by hand. */
-private val Cut = 3.dp
+/** How much the main action is cut at its left, at the top and at the bottom, as if by hand. */
+private val CutTop = 3.dp
+private val CutBottom = 1.5.dp
 
-/** The main action is lower at its left, the secondary one at its right. */
-private val PrimaryShape = cutShape(left = Cut, right = 0.dp)
-private val SecondaryShape = cutShape(left = 0.dp, right = Cut)
-
-/** A rectangle whose top edge slants, from [left] under the top at one side to [right] under it at the other. */
-private fun cutShape(left: Dp, right: Dp): Shape = object : Shape {
+/** A rectangle lower at its left side than at its right: both its top and bottom edges slant towards it. */
+private val PrimaryShape = object : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val path = Path().apply {
-            moveTo(0f, with(density) { left.toPx() })
-            lineTo(size.width, with(density) { right.toPx() })
+            moveTo(0f, with(density) { CutTop.toPx() })
+            lineTo(size.width, 0f)
             lineTo(size.width, size.height)
-            lineTo(0f, size.height)
+            lineTo(0f, size.height - with(density) { CutBottom.toPx() })
             close()
         }
         return Outline.Generic(path)
@@ -165,7 +162,7 @@ fun PaperOutlinedButton(
         onClick = onClick,
         modifier = modifier.heightIn(min = MinHeight),
         enabled = enabled,
-        shape = SecondaryShape,
+        shape = RectangleShape,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = colorScheme.primary),
         border = BorderStroke(
             width = BorderWidth,
