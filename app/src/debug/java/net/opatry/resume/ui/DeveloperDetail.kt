@@ -22,7 +22,11 @@
 
 package net.opatry.resume.ui
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.icon.LucideIcons
@@ -30,14 +34,20 @@ import net.opatry.resume.designsystem.icon.LucideIcons
 /** The developer tools, in debug builds only: the release build never opens this sheet. */
 @Composable
 fun DeveloperDetail(onBack: () -> Unit) {
-    DetailContent(
+    DetailList(
         parent = stringResource(R.string.about_app),
         title = stringResource(R.string.about_developer),
         subtitle = "",
         logo = { DetailIcon(LucideIcons.Wrench) },
-        summary = stringResource(R.string.developer_summary),
-        highlights = emptyList(),
         onBack = onBack,
-        onOpenLink = {},
-    ) {}
+    ) {
+        item {
+            Text(
+                stringResource(R.string.developer_summary),
+                Modifier.padding(start = SheetMargin, end = SheetMargin),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
+        designCatalogue()
+    }
 }
