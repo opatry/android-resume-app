@@ -68,36 +68,10 @@ Run the unit tests with `./gradlew test`.
 No account or secret is needed: debug builds use a placeholder Firebase configuration and the committed development keystore.
 The resume is downloaded at launch, so the device needs a network connection.
 
-## Branding
-
-Icon, colours, type and icons are described in the [brand reference](design/brand.html) (open it in a browser from a local checkout).
+The design is described in the [brand reference](design/brand.html) (open it in a browser from a local checkout).
 Release builds wear an orange tie, debug builds a teal one.
 
-- `node tools/brand/generate-brand-assets.mjs --png` regenerates the launcher icon, the IDE icon and the store icon.
-- `node tools/store/generate-store-screenshots.mjs <captures folder> [locale]` regenerates the store screenshots and the feature graphic from captures of a release build made with `./gradlew :app:assembleRelease -Pstore.screenshots=true`.
-- `node tools/lucide/generate-lucide-icons.mjs` regenerates the [Lucide](https://lucide.dev) icon set.
-
-## JSON Resume MCP server
-
-The app shows the resume hosted on [JSON Resume](https://jsonresume.org).
-Its [MCP server](https://jsonresume.org/mcp) lets an AI assistant read and edit that resume, at `https://jsonresume.org/mcp` (Streamable HTTP, OAuth or API key).
-
-For Claude Code:
-
-1. Add the server (add `--scope user` to have it in all your projects):
-
-   ```sh
-   claude mcp add --transport http jsonresume https://jsonresume.org/mcp
-   ```
-
-2. Start `claude`, run `/mcp`, pick `jsonresume` and sign in from the browser.
-
-To use an API key instead of OAuth, create one in the [account settings](https://jsonresume.org/dashboard/settings#api-keys) (it is shown only once) and add `--header "Authorization: Bearer jr_…"` to the command above.
-Never commit the key.
-
-For other clients (Claude app, ChatGPT, Cursor, Gemini CLI, VS Code, Codex...), follow the [setup page](https://jsonresume.org/mcp).
-
-Some tools write to the account: what they save to the resume is what the app fetches next.
+The resume itself is hosted on [JSON Resume](https://jsonresume.org), which also has an [MCP server](https://jsonresume.org/mcp) to read and edit it from an AI assistant.
 
 ## CI
 
