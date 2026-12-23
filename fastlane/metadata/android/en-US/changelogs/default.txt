@@ -1,1 +1,2 @@
-General under-the-hood improvements for enhanced performance.
+- Initial release of the app
+- General under-the-hood improvements for enhanced performance.
