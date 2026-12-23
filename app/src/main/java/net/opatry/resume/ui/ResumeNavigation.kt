@@ -37,8 +37,10 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,6 +136,8 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     val presence = remember { SectionPresence() }
+    // The navigation keeps the content lambda an entry was first given: it has to read a state to see a newer resume.
+    val latest by rememberUpdatedState(resume)
     // A single tab leads nowhere: without a bar, the sheet takes its room while the resume appears.
     val hasBar = sections.size > 1
     val sectionBottom = if (hasBar) barHeight else lerp(barHeight, loneSheetBottom(), reveal.overall())
@@ -168,7 +172,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
             presence = presence,
             pile = {
                 // The clip sticks out of the profile sheet, so it stays in sight while another sheet covers that one.
-                if (resume.profile?.pictureUrl != null) {
+                if (latest.profile?.pictureUrl != null) {
                     ClipBend(listStates.getValue(Route.Profile), isVisible = {
                         !presence.isOnScreen(sections.indexOf(Route.Profile))
                     })
@@ -179,7 +183,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                 is Route.Section -> NavEntry(route, metadata = sectionSheet(order = sections.indexOf(route))) {
                     val listState = listStates.getValue(route)
                     when (route) {
-                        Route.Profile -> resume.profile?.let {
+                        Route.Profile -> latest.profile?.let {
                             ProfileSection(
                                 profile = it,
                                 listState = listState,
@@ -188,16 +192,16 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                                 onOpenAbout = { backStack.open(Route.About) },
                             )
                         }
-                        Route.Work -> JobList(resume.jobs, listState) { backStack.open(Route.Job(it)) }
-                        Route.Projects -> ProjectList(resume.projects, listState) { backStack.open(Route.Project(it)) }
-                        Route.Skills -> SkillList(resume.skills, listState)
+                        Route.Work -> JobList(latest.jobs, listState) { backStack.open(Route.Job(it)) }
+                        Route.Projects -> ProjectList(latest.projects, listState) { backStack.open(Route.Project(it)) }
+                        Route.Skills -> SkillList(latest.skills, listState)
                     }
                 }
 
                 is Route.Detail -> when (route) {
                     is Route.Job -> NavEntry(route, metadata = pagedDetailSheet()) {
                         DetailPager(
-                            details = resume.jobs,
+                            details = latest.jobs,
                             opened = route.index,
                             listState = listStates.getValue(Route.Work),
                             listHeaders = JobListHeaders,
@@ -208,7 +212,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
 
                     is Route.Project -> NavEntry(route, metadata = pagedDetailSheet()) {
                         DetailPager(
-                            details = resume.projects,
+                            details = latest.projects,
                             opened = route.index,
                             listState = listStates.getValue(Route.Projects),
                             listHeaders = ProjectListHeaders,
@@ -219,7 +223,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
 
                     Route.About -> NavEntry(route, metadata = detailSheet()) {
                         AboutDetail(
-                            email = resume.profile?.email ?: stringResource(R.string.contact_email_fallback),
+                            email = latest.profile?.email ?: stringResource(R.string.contact_email_fallback),
                             onBack = backStack::goBack,
                             onOpenLink = uriHandler::openUri,
                             onCredits = { backStack.open(Route.Credits) },
