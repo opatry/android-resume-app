@@ -51,6 +51,7 @@ private val RestHeight = 0.5.dp
 private val WaveLift = 0.8.dp
 private val LandingDrop = 5.dp
 private val ButtonWidth = 146.dp
+private val AboutButtonWidth = 192.dp
 
 private enum class Grey(val paper: Color, val shadow: Color) {
     Strong(Color(0xFFCCCACE), Color(0xFFA3A0A6)),
@@ -127,7 +128,7 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
                 grey = Grey.Light,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(top = 4.dp, end = 3.dp)
+                    .padding(top = ActionSpacing, end = 3.dp)
                     .width(ButtonWidth)
                     .height(52.dp),
             )
@@ -139,8 +140,9 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
                 grey = Grey.Light,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(top = 4.dp, bottom = 8.dp, end = 3.dp)
-                    .width(ButtonWidth)
+                    // The shadow of the first button takes 4 dp more.
+                    .padding(top = ActionSpacing + 4.dp)
+                    .width(AboutButtonWidth)
                     .height(52.dp),
             )
         }

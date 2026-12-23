@@ -23,9 +23,11 @@
 package net.opatry.resume.presentation.credits
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import net.opatry.resume.data.CreditsSource
+import net.opatry.resume.model.CreditGroup
 import net.opatry.resume.model.OpenSourceLibrary
 import net.opatry.resume.testing.MainDispatcherRule
 import net.opatry.resume.testing.RecordingAppLogger
@@ -34,6 +36,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CreditsViewModelTest {
 
     @get:Rule
@@ -85,7 +88,7 @@ class CreditsViewModelTest {
         advanceUntilIdle()
 
         // Then
-        assertEquals(CreditsUiState.Ready(listOf(coil)), viewModel.uiState.value)
+        assertEquals(CreditsUiState.Ready(listOf(CreditGroup("Coil Contributors", listOf(coil)))), viewModel.uiState.value)
     }
 
     @Test
@@ -94,6 +97,7 @@ class CreditsViewModelTest {
         val source = OneTimeSource(listOf(coil))
         val viewModel = CreditsViewModel(source, RecordingAppLogger())
         viewModel.loadCredits()
+        advanceUntilIdle()
 
         // When
         viewModel.loadCredits()
@@ -130,7 +134,7 @@ class CreditsViewModelTest {
         advanceUntilIdle()
 
         // Then
-        assertEquals(CreditsUiState.Ready(listOf(coil)), viewModel.uiState.value)
+        assertEquals(CreditsUiState.Ready(listOf(CreditGroup("Coil Contributors", listOf(coil)))), viewModel.uiState.value)
     }
 
     @Test

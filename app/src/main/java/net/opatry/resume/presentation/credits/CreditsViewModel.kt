@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.opatry.resume.data.CreditsSource
 import net.opatry.resume.diagnostics.AppLogger
+import net.opatry.resume.model.groupedByProvider
 
 class CreditsViewModel(
     private val source: CreditsSource,
@@ -49,7 +50,7 @@ class CreditsViewModel(
                 viewModelScope.launch {
                     // Read outside update: its block may run again on a conflict, and the source must be read once.
                     _uiState.value = try {
-                        CreditsUiState.Ready(source.load())
+                        CreditsUiState.Ready(source.load().groupedByProvider())
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

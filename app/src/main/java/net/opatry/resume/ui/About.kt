@@ -23,22 +23,30 @@
 package net.opatry.resume.ui
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.fromHtml
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import net.opatry.resume.BuildConfig
@@ -52,7 +60,7 @@ import net.opatry.resume.presentation.credits.CreditsUiState
 import net.opatry.resume.presentation.credits.CreditsViewModel
 import org.koin.androidx.compose.koinViewModel
 
-/** The app itself: what it is, where its code is, how to write to me, then the credits and the developer tools. */
+/** The app itself: what it is for, how to write to me, where its code is, then the credits and the developer tools. */
 @Composable
 fun AboutDetail(
     email: String,
@@ -61,42 +69,69 @@ fun AboutDetail(
     onCredits: () -> Unit,
     onDeveloper: (() -> Unit)?,
 ) {
-    DetailContent(
+    DetailList(
         parent = stringResource(R.string.section_profile),
         title = stringResource(R.string.about_app),
         subtitle = stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
-        logo = { AboutLogo() },
-        summary = stringResource(R.string.about_intro),
-        highlights = emptyList(),
+        logo = { DetailIcon(LucideIcons.Info) },
         onBack = onBack,
-        onOpenLink = onOpenLink,
     ) {
-        val mailSubject = stringResource(R.string.about_mail_subject)
-        PaperButton(
-            onClick = { onOpenLink("mailto:$email?subject=${Uri.encode(mailSubject)}") },
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        ) {
-            Icon(LucideIcons.Mail, contentDescription = null, Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.about_write))
-        }
-        val githubUrl = stringResource(R.string.github_url)
-        PaperOutlinedButton(
-            onClick = { onOpenLink(githubUrl) },
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        ) {
-            Icon(LucideIcons.Github, contentDescription = null, Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.about_source))
-        }
-        SheetRow(position = 0, title = stringResource(R.string.about_open_source), onClick = onCredits)
-        onDeveloper?.let { open ->
+        item { Purpose() }
+        item { AboutActions(email, onOpenLink) }
+        item {
             SheetRow(
-                position = 1,
-                title = stringResource(R.string.about_developer),
-                onClick = open,
-                leading = { Icon(LucideIcons.Wrench, contentDescription = null) },
+                position = 0,
+                title = stringResource(R.string.about_open_source),
+                onClick = onCredits,
+                leading = { Icon(LucideIcons.Copyright, contentDescription = null) },
             )
+        }
+        if (onDeveloper != null) {
+            item {
+                SheetRow(
+                    position = 1,
+                    title = stringResource(R.string.about_developer),
+                    onClick = onDeveloper,
+                    leading = { Icon(LucideIcons.Wrench, contentDescription = null) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Purpose() {
+    val linkStyles = TextLinkStyles(
+        SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline),
+    )
+    Column(
+        Modifier.padding(start = SheetMargin, top = 28.dp, end = SheetMargin),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text(
+            AnnotatedString.fromHtml(stringResource(R.string.about_intro_resume), linkStyles),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(stringResource(R.string.about_intro_lab), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun AboutActions(email: String, onOpenLink: (String) -> Unit) {
+    val mailSubject = stringResource(R.string.about_mail_subject)
+    val githubUrl = stringResource(R.string.github_url)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = SheetMargin, top = 36.dp, end = SheetMargin, bottom = 36.dp),
+        verticalArrangement = Arrangement.spacedBy(ActionSpacing),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        PaperButton(onClick = { onOpenLink("mailto:$email?subject=${Uri.encode(mailSubject)}") }) {
+            IconLabel(LucideIcons.Mail, stringResource(R.string.about_write))
+        }
+        PaperOutlinedButton(onClick = { onOpenLink(githubUrl) }) {
+            IconLabel(LucideIcons.Github, stringResource(R.string.about_source))
         }
     }
 }
@@ -120,35 +155,46 @@ private fun CreditsContent(
     onOpenLink: (String) -> Unit,
     onRetry: () -> Unit,
 ) {
-    DetailContent(
+    DetailList(
         parent = stringResource(R.string.about_app),
         title = stringResource(R.string.about_open_source),
         subtitle = stringResource(R.string.about_open_source_intro),
-        logo = { AboutLogo() },
-        summary = null,
-        highlights = emptyList(),
+        logo = { DetailIcon(LucideIcons.Copyright) },
         onBack = onBack,
-        onOpenLink = onOpenLink,
     ) {
         when (uiState) {
-            CreditsUiState.Idle, CreditsUiState.Loading -> Box(
-                Modifier.fillMaxWidth().padding(vertical = 24.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                PaperclipIndicator(contentDescription = null, size = 24.dp, strokeWidth = 1.75.dp)
-            }
-
-            CreditsUiState.Error -> StatusMessage(LucideIcons.FileWarning, stringResource(R.string.credits_error)) {
-                PaperButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
-            }
-
-            is CreditsUiState.Ready -> Column {
-                uiState.libraries.forEachIndexed { index, library ->
-                    LibraryRow(index, library, onOpenLink)
+            CreditsUiState.Idle, CreditsUiState.Loading -> item {
+                Box(Modifier.fillMaxWidth().padding(vertical = 24.dp), contentAlignment = Alignment.Center) {
+                    PaperclipIndicator(contentDescription = null, size = 24.dp, strokeWidth = 1.75.dp)
                 }
+            }
+
+            CreditsUiState.Error -> item {
+                // The message scrolls on its own, so it needs a height of its own inside this list.
+                Box(Modifier.fillParentMaxHeight(0.6f)) {
+                    StatusMessage(LucideIcons.FileWarning, stringResource(R.string.credits_error)) {
+                        PaperButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+                    }
+                }
+            }
+
+            is CreditsUiState.Ready -> uiState.groups.forEach { group ->
+                item { ProviderLabel(group.provider ?: stringResource(R.string.credits_other)) }
+                itemsIndexed(group.libraries) { index, library -> LibraryRow(index, library, onOpenLink) }
             }
         }
     }
+}
+
+@Composable
+private fun ProviderLabel(provider: String) {
+    Text(
+        provider,
+        Modifier
+            .padding(start = SheetMargin, top = 32.dp, end = SheetMargin, bottom = 8.dp)
+            .semantics { heading() },
+        style = MaterialTheme.typography.titleLarge,
+    )
 }
 
 @Composable
@@ -157,18 +203,15 @@ private fun LibraryRow(position: Int, library: OpenSourceLibrary, onOpenLink: (S
     SheetRow(
         position = position,
         title = library.name,
-        supporting = listOfNotNull(library.provider, library.version, library.licenses.joinToString())
-            .filter { it.isNotBlank() }
-            .joinToString(" · ")
-            .takeIf { it.isNotEmpty() },
+        supporting = (listOfNotNull(library.version) + library.licenses).joinToString(" · "),
         onClick = { website?.let(onOpenLink) },
+        leading = null,
         trailing = if (website == null) null else { { Icon(LucideIcons.ExternalLink, contentDescription = null) } },
     )
 }
 
+/** What stands for the logo of a job or a project on a sheet about the app. */
 @Composable
-private fun AboutLogo() {
-    Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-        Icon(LucideIcons.Info, contentDescription = null, Modifier.size(40.dp))
-    }
+internal fun DetailIcon(icon: ImageVector) {
+    Icon(icon, contentDescription = null, Modifier.size(40.dp))
 }

@@ -22,12 +22,12 @@
 
 package net.opatry.resume.presentation.credits
 
-import net.opatry.resume.model.OpenSourceLibrary
+import net.opatry.resume.model.CreditGroup
 
 /** The credits screen at any moment. */
 sealed interface CreditsUiState {
     data object Idle : CreditsUiState
     data object Loading : CreditsUiState
-    data class Ready(val libraries: List<OpenSourceLibrary>) : CreditsUiState
+    data class Ready(val groups: List<CreditGroup>) : CreditsUiState
     data object Error : CreditsUiState
 }

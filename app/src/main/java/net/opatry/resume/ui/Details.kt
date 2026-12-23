@@ -27,12 +27,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -41,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -48,6 +52,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.R
+import net.opatry.resume.designsystem.component.ButtonIcon
 import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperOutlinedButton
 import net.opatry.resume.designsystem.icon.LucideIcons
@@ -113,7 +118,6 @@ internal fun DetailContent(
     onOpenLink: (String) -> Unit,
     actions: @Composable ColumnScope.() -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
 
     Column(
@@ -124,34 +128,7 @@ internal fun DetailContent(
             .padding(start = SheetMargin, top = 10.dp, end = SheetMargin, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(
-            Modifier
-                .clickable(role = Role.Button, onClick = onBack)
-                .heightIn(min = 48.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Icon(
-                LucideIcons.ChevronLeft,
-                contentDescription = stringResource(R.string.back),
-                // The chevron only fills the middle of its box: this lines its tip up with the text below.
-                modifier = Modifier.offset(x = (-7).dp).size(20.dp),
-                tint = colors.primary,
-            )
-            Text(
-                parent,
-                Modifier.offset(x = (-7).dp),
-                color = colors.primary,
-                style = typography.labelLarge,
-            )
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-            logo()
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, Modifier.semantics { heading() }, style = typography.headlineMedium)
-                Text(subtitle, color = colors.onSurfaceVariant, style = typography.bodyMedium)
-            }
-        }
+        DetailHeading(parent, title, subtitle, logo, onBack)
         summary?.let { Text(it, style = typography.bodyLarge) }
 
         if (highlights.isNotEmpty()) {
@@ -161,6 +138,76 @@ internal fun DetailContent(
             }
         }
         actions()
+    }
+}
+
+/** Like [DetailContent], for a detail made of rows: [content] spans the sheet and brings its own margins. */
+@Composable
+internal fun DetailList(
+    parent: String,
+    title: String,
+    subtitle: String,
+    logo: @Composable () -> Unit,
+    onBack: () -> Unit,
+    content: LazyListScope.() -> Unit,
+) {
+    LazyColumn(
+        Modifier
+            .fillMaxSize()
+            .padding(bottom = PrintMargin),
+        contentPadding = PaddingValues(top = 10.dp, bottom = 16.dp),
+    ) {
+        item {
+            Column(
+                Modifier.padding(horizontal = SheetMargin),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                DetailHeading(parent, title, subtitle, logo, onBack)
+            }
+        }
+        content()
+    }
+}
+
+/** The way back to [parent], then what the sheet is about. */
+@Composable
+private fun DetailHeading(
+    parent: String,
+    title: String,
+    subtitle: String,
+    logo: @Composable () -> Unit,
+    onBack: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
+
+    Row(
+        Modifier
+            .clickable(role = Role.Button, onClick = onBack)
+            .heightIn(min = 48.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Icon(
+            LucideIcons.ChevronLeft,
+            contentDescription = stringResource(R.string.back),
+            // The chevron only fills the middle of its box: this lines its tip up with the text below.
+            modifier = Modifier.offset(x = (-7).dp).size(20.dp),
+            tint = colors.primary,
+        )
+        Text(
+            parent,
+            Modifier.offset(x = (-7).dp),
+            color = colors.primary,
+            style = typography.labelLarge,
+        )
+    }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        logo()
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, Modifier.semantics { heading() }, style = typography.headlineMedium)
+            Text(subtitle, color = colors.onSurfaceVariant, style = typography.bodyMedium)
+        }
     }
 }
 
@@ -186,6 +233,15 @@ private fun Highlight(highlight: String, onOpenLink: (String) -> Unit) {
 private fun LinkLabel(label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(label)
-        Icon(LucideIcons.ExternalLink, contentDescription = null)
+        ButtonIcon(LucideIcons.ExternalLink)
+    }
+}
+
+/** The label of a button that starts with an icon. */
+@Composable
+internal fun IconLabel(icon: ImageVector, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        ButtonIcon(icon)
+        Text(label)
     }
 }

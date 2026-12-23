@@ -32,13 +32,11 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -126,33 +124,22 @@ internal fun ProfileSection(
                     )
                 }
             }
-            if (hasContacts) {
-                item {
-                    Box(
-                        Modifier
-                            .graphicsLayer { alpha = reveal.item(ProfileItem.Button) }
-                            .fillMaxWidth()
-                            .padding(start = SheetMargin, top = 4.dp, end = SheetMargin, bottom = 8.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
+            item {
+                Column(
+                    Modifier
+                        .graphicsLayer { alpha = reveal.item(ProfileItem.Button) }
+                        .fillMaxWidth()
+                        .padding(start = SheetMargin, top = ActionSpacing, end = SheetMargin, bottom = ActionSpacing),
+                    verticalArrangement = Arrangement.spacedBy(ActionSpacing),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (hasContacts) {
                         PaperButton(onClick = { isContactOpen = true }) {
                             Text(stringResource(R.string.get_in_touch))
                         }
                     }
-                }
-            }
-            item {
-                Box(
-                    Modifier
-                        .graphicsLayer { alpha = reveal.item(ProfileItem.Button) }
-                        .fillMaxWidth()
-                        .padding(start = SheetMargin, top = 4.dp, end = SheetMargin, bottom = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
                     PaperOutlinedButton(onClick = onOpenAbout) {
-                        Icon(LucideIcons.Info, contentDescription = null, Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.about_app))
+                        IconLabel(LucideIcons.Info, stringResource(R.string.about_app))
                     }
                 }
             }

@@ -16,6 +16,7 @@ const ICONS = {
   bug: { name: "Bug" },
   "chevron-left": { name: "ChevronLeft", autoMirror: true },
   "circle-check": { name: "CircleCheck" },
+  copyright: { name: "Copyright" },
   "external-link": { name: "ExternalLink", autoMirror: true },
   "file-warning": { name: "FileWarning" },
   "file-x": { name: "FileX" },
