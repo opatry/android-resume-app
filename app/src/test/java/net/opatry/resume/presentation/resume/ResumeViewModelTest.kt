@@ -437,11 +437,14 @@ class ResumeViewModelTest {
         // Given
         repositoryWith(clientAnswering(RESUME_JSON)).refresh()
         var requests = 0
+        val revalidationAsked = CompletableDeferred<Unit>()
         val viewModel = ResumeViewModel(
             repositoryWith(
                 clientAnswering(RESUME_JSON) {
+                    requests++
+                    revalidationAsked.complete(Unit)
                     // Trip wire: a refresh of an up-to-date resume is not wanted.
-                    check(++requests == 1) { "the source was asked a second time" }
+                    check(requests == 1) { "the source was asked a second time" }
                 },
             ),
             connection,
@@ -449,6 +452,8 @@ class ResumeViewModelTest {
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
         viewModel.loadResume()
         viewModel.uiState.first { it is ResumeUiState.Ready }
+        // The saved copy is revalidated once, in the background: wait for that request before the connection drops.
+        revalidationAsked.await()
 
         // When
         isOnline.value = false
