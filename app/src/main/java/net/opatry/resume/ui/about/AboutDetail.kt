@@ -24,18 +24,15 @@ package net.opatry.resume.ui.about
 
 import android.net.Uri
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,8 +40,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -55,6 +53,7 @@ import net.opatry.resume.BuildConfig
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperOutlinedButton
+import net.opatry.resume.designsystem.paper.ModalPaperSheet
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.model.AppLanguage
 import net.opatry.resume.ui.component.ActionSpacing
@@ -156,33 +155,33 @@ fun AboutDetail(
 
 @Composable
 private fun LanguageChoice(selected: AppLanguage, onSelect: (AppLanguage) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.about_language)) },
-        text = {
-            Column {
-                AppLanguage.entries.forEach { option ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = option == selected,
-                                onClick = { onSelect(option) },
-                                role = Role.RadioButton,
-                            )
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = option == selected, onClick = null)
-                        Text(stringResource(languageLabel(option)), Modifier.padding(start = 8.dp))
-                    }
-                }
+    ModalPaperSheet(onDismiss = onDismiss, dismissLabel = stringResource(R.string.close)) {
+        Text(
+            stringResource(R.string.about_language),
+            Modifier
+                .padding(horizontal = SheetMargin)
+                .padding(bottom = 14.dp)
+                .semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        Column {
+            AppLanguage.entries.forEachIndexed { index, option ->
+                SheetRow(
+                    position = index,
+                    title = stringResource(languageLabel(option)),
+                    onClick = { onSelect(option) },
+                    // A spacer keeps the titles aligned on the rows that are not selected.
+                    leading = {
+                        if (option == selected) {
+                            Icon(LucideIcons.CircleCheck, contentDescription = null)
+                        } else {
+                            Spacer(Modifier.size(24.dp))
+                        }
+                    },
+                )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.cancel)) }
-        },
-    )
+        }
+    }
 }
 
 private fun languageLabel(language: AppLanguage): Int = when (language) {
