@@ -29,6 +29,7 @@ const ICONS = {
   mastodon: { name: "Mastodon", custom: true },
   package: { name: "Package" },
   "server-crash": { name: "ServerCrash" },
+  "shield-check": { name: "ShieldCheck" },
   twitter: { name: "Twitter" },
   user: { name: "User" },
   wrench: { name: "Wrench" },

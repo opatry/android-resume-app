@@ -46,6 +46,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -62,7 +64,7 @@ private val FoldTouchTarget = 52.dp
  * A sheet of paper with a hard shadow, and a folded corner when it can be dismissed.
  *
  * @param role decides whether the corner is folded
- * @param dismissLabel spoken label of the folded corner
+ * @param dismissLabel name of the folded corner for screen readers
  * @param pose read while drawing, so a movement does not recompose the content
  * @param cover how much another sheet covers this one, from 0 to 1: a covered sheet takes the tint of the pile
  * @param bleed paper drawn below the bottom edge, for a tilted sheet that must not show a gap there
@@ -102,7 +104,8 @@ fun PaperSheet(
                 Modifier
                     .align(Alignment.TopEnd)
                     .size(FoldTouchTarget)
-                    .clickable(onClickLabel = dismissLabel, role = Role.Button, onClick = onDismiss),
+                    .clickable(role = Role.Button, onClick = onDismiss)
+                    .semantics { dismissLabel?.let { contentDescription = it } },
             ) {
                 val foldPx = fold.toPx()
                 val flap = Path().apply {

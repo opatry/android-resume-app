@@ -25,7 +25,9 @@ package net.opatry.resume.data
 import net.opatry.json.resume.JsonResumeJson
 import net.opatry.json.resume.model.JsonResume
 import net.opatry.resume.model.MonthYear
+import net.opatry.resume.model.Period
 import net.opatry.resume.model.ProfileLink
+import net.opatry.resume.model.Resume
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -41,7 +43,7 @@ class ResumeMapperTest {
         val wire = decode("""{"basics":{"name":"Ada","profiles":[{"network":"GitHub","url":"https://gh.test/ada"},{"network":"X"}]}}""")
 
         // When
-        val profile = wire.toResume(ownProjectUrl).profile
+        val profile = map(wire).profile
 
         // Then
         assertEquals(listOf(ProfileLink("GitHub", "https://gh.test/ada")), profile?.links)
@@ -53,11 +55,11 @@ class ResumeMapperTest {
         val wire = decode("""{"work":[{"company":"Analytical Engine Co","startDate":"2019-03-01"}]}""")
 
         // When
-        val job = wire.toResume(ownProjectUrl).jobs.single()
+        val job = map(wire).jobs.single()
 
         // Then
-        assertEquals(MonthYear(2019, 3), job.period.start)
-        assertNull(job.period.end)
+        assertEquals(MonthYear(2019, 3), job.period?.start)
+        assertNull(job.period?.end)
     }
 
     @Test
@@ -66,11 +68,11 @@ class ResumeMapperTest {
         val wire = decode("""{"projects":[{"name":"Note G","startDate":"2015-06-01","endDate":"2016-02-28"}]}""")
 
         // When
-        val project = wire.toResume(ownProjectUrl).projects.single()
+        val project = map(wire).projects.single()
 
         // Then
-        assertEquals(MonthYear(2015, 6), project.period.start)
-        assertEquals(MonthYear(2016, 2), project.period.end)
+        assertEquals(MonthYear(2015, 6), project.period?.start)
+        assertEquals(MonthYear(2016, 2), project.period?.end)
     }
 
     @Test
@@ -79,7 +81,7 @@ class ResumeMapperTest {
         val wire = decode("""{"meta":{"theme":"elegant"}}""")
 
         // When
-        val resume = wire.toResume(ownProjectUrl)
+        val resume = map(wire)
 
         // Then
         assertNull(resume.profile)
@@ -95,7 +97,7 @@ class ResumeMapperTest {
         )
 
         // When
-        val projects = wire.toResume(ownProjectUrl).projects
+        val projects = map(wire).projects
 
         // Then
         assertEquals(listOf("Note G"), projects.map { it.name })
@@ -107,15 +109,80 @@ class ResumeMapperTest {
         val wire = decode("""{"work":[{"company":"Analytical Engine Co","startDate":"2025","endDate":"2026-04"}]}""")
 
         // When
-        val period = wire.toResume(ownProjectUrl).jobs.single().period
+        val period = map(wire).jobs.single().period
 
         // Then
-        assertEquals(MonthYear(2025, null), period.start)
-        assertEquals(MonthYear(2026, 4), period.end)
+        assertEquals(MonthYear(2025, null), period?.start)
+        assertEquals(MonthYear(2026, 4), period?.end)
+    }
+
+    @Test
+    fun `given a job with an end date only, when mapping the resume, then that date is kept`() {
+        // Given
+        val wire = decode("""{"work":[{"company":"Analytical Engine Co","endDate":"2016-02-28"}]}""")
+
+        // When
+        val period = map(wire).jobs.single().period
+
+        // Then
+        assertEquals(Period(start = null, end = MonthYear(2016, 2)), period)
+    }
+
+    @Test
+    fun `given a job whose end date cannot be read, when mapping the resume, then it loses its dates instead of looking current`() {
+        // Given
+        val wire = decode(
+            """{"work":[{"company":"Analytical Engine Co","startDate":"2019-03-01","endDate":"soon"},""" +
+                """{"company":"Difference Ltd","startDate":"2010-01-15","endDate":"2012-11-30"}]}""",
+        )
+        val causes = mutableListOf<String?>()
+
+        // When
+        val jobs = wire.toResume(ownProjectUrl, onUnreadableDate = { causes += it.message }).jobs
+
+        // Then
+        assertEquals(listOf("Analytical Engine Co", "Difference Ltd"), jobs.map { it.company })
+        assertEquals(listOf(null, Period(MonthYear(2010, 1), MonthYear(2012, 11))), jobs.map { it.period })
+        assertEquals(1, causes.size)
+    }
+
+    @Test
+    fun `fixture lock - given the anonymised snapshot of the live resume, when mapping it, then every date is read`() {
+        // Given
+        val wire = decode(
+            checkNotNull(javaClass.getResourceAsStream("/resume.fixture.json")).bufferedReader().use { it.readText() },
+        )
+
+        // When
+        val resume = map(wire)
+
+        // Then
+        assertEquals("Jane Doe", resume.profile?.name)
+        assertEquals(
+            listOf(
+                Period(MonthYear(2018, 4), MonthYear(2024, 9)),
+                Period(MonthYear(2016, 7), MonthYear(2018, 3)),
+                Period(MonthYear(2013, 9), MonthYear(2016, 6)),
+                Period(MonthYear(2009, 4), MonthYear(2013, 8)),
+            ),
+            resume.jobs.map { it.period },
+        )
+        assertEquals(
+            listOf(
+                Period(MonthYear(2015, 1), MonthYear(2024, 9)),
+                Period(MonthYear(2017, 8), MonthYear(2019, 1)),
+                Period(MonthYear(2021, 8), MonthYear(2022, 1)),
+                Period(MonthYear(2012, 1), MonthYear(2013, 1)),
+                Period(MonthYear(2024, 9), MonthYear(2024, 10)),
+            ),
+            resume.projects.map { it.period },
+        )
     }
 
     private fun decode(json: String): JsonResume = JsonResumeJson.decodeFromString(json)
 
+    /** Every date is expected to be readable. */
+    private fun map(wire: JsonResume): Resume = wire.toResume(ownProjectUrl, onUnreadableDate = { throw it })
 
     @Test
     fun `given a document with optional fields left out, when mapping the resume, then the missing values stay empty and nothing fails`() {
@@ -126,18 +193,17 @@ class ResumeMapperTest {
         )
 
         // When
-        val resume = wire.toResume(ownProjectUrl)
+        val resume = map(wire)
 
         // Then
         assertEquals("Ada", resume.profile?.name)
         assertEquals(emptyList<ProfileLink>(), resume.profile?.links)
         val job = resume.jobs.single()
         assertEquals(emptyList<String>(), job.highlights)
-        assertNull(job.period.start)
-        assertNull(job.period.end)
+        assertNull(job.period)
         val project = resume.projects.single()
         assertEquals(emptyList<String>(), project.highlights)
-        assertNull(project.period.start)
+        assertNull(project.period)
         assertEquals(emptyList<String>(), resume.skills.single().keywords)
     }
 
@@ -147,7 +213,7 @@ class ResumeMapperTest {
         val wire = decode("""{"basics":{"profiles":[{"url":"https://gh.test/ada"},{"network":"GitHub","url":"https://gh.test/ada"}]}}""")
 
         // When
-        val links = wire.toResume(ownProjectUrl).profile?.links
+        val links = map(wire).profile?.links
 
         // Then
         assertEquals(listOf(ProfileLink("GitHub", "https://gh.test/ada")), links)
@@ -164,7 +230,7 @@ class ResumeMapperTest {
         )
 
         // When
-        val resume = wire.toResume(ownProjectUrl)
+        val resume = map(wire)
 
         // Then
         val job = resume.jobs.single()
