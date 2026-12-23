@@ -23,7 +23,7 @@ See [`build.gradle.kts`](build.gradle.kts#L28-L45) for the exact list.
 ---
 
 <div align="center">
-<img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="My Resume, Olivier Patry" width="640">
+<img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="Olivier Patry: Resume & Lab" width="640">
 </div>
 
 # Olivier Patry: Resume & Lab
@@ -73,8 +73,8 @@ The resume is downloaded at launch, so the device needs a network connection.
 Icon, colours, type and icons are described in the [brand reference](design/brand.html) (open it in a browser from a local checkout).
 Release builds wear an orange tie, debug builds a teal one.
 
-- `node tools/brand/generate-brand-assets.mjs --png` regenerates the launcher icon, the IDE icon and the store images.
-- `node tools/store/generate-store-screenshots.mjs <captures folder> [locale]` regenerates the store screenshots from captures of a release build made with `./gradlew :app:assembleRelease -Pstore.screenshots=true`.
+- `node tools/brand/generate-brand-assets.mjs --png` regenerates the launcher icon, the IDE icon and the store icon.
+- `node tools/store/generate-store-screenshots.mjs <captures folder> [locale]` regenerates the store screenshots and the feature graphic from captures of a release build made with `./gradlew :app:assembleRelease -Pstore.screenshots=true`.
 - `node tools/lucide/generate-lucide-icons.mjs` regenerates the [Lucide](https://lucide.dev) icon set.
 
 ## JSON Resume MCP server
