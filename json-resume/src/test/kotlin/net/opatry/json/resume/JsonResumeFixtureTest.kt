@@ -28,7 +28,7 @@ import org.junit.Test
 class JsonResumeFixtureTest {
 
     @Test
-    fun `fixture lock - given the committed live resume, when decoding it, then its sections keep their published counts`() {
+    fun `fixture lock - given the anonymised snapshot of the live resume, when decoding it, then its sections keep their counts`() {
         // Given
         val json = checkNotNull(javaClass.getResourceAsStream("/resume.fixture.json")) {
             "resume.fixture.json is missing from the test resources"
@@ -38,7 +38,7 @@ class JsonResumeFixtureTest {
         val resume = JsonResumeJson.decodeFromString<net.opatry.json.resume.model.JsonResume>(json)
 
         // Then
-        assertEquals("Olivier Patry", resume.basics?.name)
+        assertEquals("Jane Doe", resume.basics?.name)
         assertEquals(4, resume.work?.size)
         assertEquals(5, resume.projects?.size)
         assertEquals(4, resume.skills?.size)
