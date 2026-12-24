@@ -50,10 +50,9 @@ private val DoodleStrokes = listOf(
     "M30.6 38.6C30.8 33.8 34 32.8 37.6 32.9C42 33 44.8 35 44.6 39.2C44.4 43.8 41.4 46 37.4 45.8" +
         "C33 45.6 30.2 43 30.9 37.4",
     "M44.6 37.8Q49 37.6 54 39.6",
-    // Outline of the moustache, from under the nose: over one half to its tip and back below, then the other half
-    "M26.5 50.4C24.2 48.4 21.6 49.6 19.8 51C18.4 52 17 51.6 16.6 49.6C14.6 52.6 16.6 55.2 19.8 55" +
-        "C22.8 54.8 25 54 26.6 52.8C28.8 54.4 32 55.6 35.4 55.2C39.4 54.8 42 51.8 40.2 48.4" +
-        "C39.6 50.6 37.8 51.6 35.6 50.8C32.8 49.6 29.4 48 26.3 50.6",
+    // Each half of the moustache, from under the nose to its curl: left, then right
+    "M25.4 51.2C23.6 51.5 23.4 49.8 21.8 50C20 50.2 20 53.2 18 53C16 52.8 14.8 51.2 15.8 48.4",
+    "M27.8 50.8C30.6 50.4 32 53.8 36.4 54C40.6 54.2 41.8 49.2 38.2 48.8",
 )
 
 internal object DoodleMotion {
