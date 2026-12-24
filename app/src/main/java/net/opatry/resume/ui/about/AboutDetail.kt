@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -195,15 +196,17 @@ private fun Purpose() {
     val linkStyles = TextLinkStyles(
         SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline),
     )
-    Column(
-        Modifier.padding(start = SheetMargin, top = 28.dp, end = SheetMargin),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            AnnotatedString.fromHtml(stringResource(R.string.about_intro_resume), linkStyles),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Text(stringResource(R.string.about_intro_lab), style = MaterialTheme.typography.bodyLarge)
+    SelectionContainer {
+        Column(
+            Modifier.padding(start = SheetMargin, top = 28.dp, end = SheetMargin),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                AnnotatedString.fromHtml(stringResource(R.string.about_intro_resume), linkStyles),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(stringResource(R.string.about_intro_lab), style = MaterialTheme.typography.bodyLarge)
+        }
     }
 }
 

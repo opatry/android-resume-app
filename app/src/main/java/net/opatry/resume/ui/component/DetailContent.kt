@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -86,7 +87,7 @@ internal fun DetailContent(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         DetailHeading(parent, title, subtitle, logo, onBack)
-        summary?.let { Text(it, style = typography.bodyLarge) }
+        summary?.let { SelectionContainer { Text(it, style = typography.bodyLarge) } }
 
         if (highlights.isNotEmpty()) {
             Text(stringResource(R.string.highlights), Modifier.semantics { heading() }, style = typography.titleLarge)
@@ -189,7 +190,7 @@ private fun Highlight(highlight: String, onOpenLink: (String) -> Unit) {
                 style = MaterialTheme.typography.bodyLarge,
             )
         } else {
-            Text(highlight, style = MaterialTheme.typography.bodyLarge)
+            SelectionContainer { Text(highlight, style = MaterialTheme.typography.bodyLarge) }
         }
     }
 }
