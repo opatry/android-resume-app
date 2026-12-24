@@ -117,7 +117,15 @@ const TABS=["Profile","Companies","Projects","Skills"];
 const SETS=[
  {n:"Today",y:"“Work” and “Projects” overlap, since the projects are work too. “Work” names an activity while “Parcours” names a path. The wrench already means developer tools in About, and it says little about management, the first skill category. The package reads as a delivery or a library.",
   t:[["Profile","Profil","user"],["Work","Parcours","briefcase"],["Projects","Projets","package"],["Skills","Expertise","wrench"]]},
- {n:"A. Aligned (recommended)",y:"One word changes: “Career” says the same thing as “Parcours” and no longer overlaps with “Projects”. The phone shows what the projects are, apps. The shapes stand for several kinds of skills, not only the technical ones.",
+ {h:"Shortlist",n:"F. On the desk (recommended)",y:"Each icon draws its word. The card holds a photo, a name and a few facts, as the profile does. The route has a start, bends and an end, from the studies to today. The folder is what holds projects on a desk. The shapes are several kinds of skills. Four different outlines, so none is taken for another.",
+  t:[["Profile","Profil","id-card"],["Career","Parcours","route"],["Projects","Projets","folder-open"],["Skills","Expertise","shapes"]]},
+ {n:"G. Lively",y:"The most energetic. The circled user is the usual sign of an account to log in to. The signpost asks where to go next, while a career looks back. The rocket says launch, which suits shipped apps but is a start-up cliché. The swatches say range, but of colours: a designer’s tool.",
+  t:[["Profile","Profil","circle-user"],["Career","Parcours","milestone"],["Projects","Projets","rocket"],["Skills","Savoirs","swatch-book"]]},
+ {n:"H. Literal",y:"The page with a person is a resume, so it stands for the whole app rather than one tab. The building suits employers and universities, but shows places, not a path. The blocks say building, and look too much like the shapes to be used with them. The pencil and ruler are the busiest drawing, and say design or school.",
+  t:[["Profile","Profil","file-user"],["Career","Parcours","building-2"],["Projects","Projets","blocks"],["Skills","Savoirs","pencil-ruler"]]},
+ {n:"I. Organiser",y:"All from an address book and a diary. The contact card promises a phone number or an email, and the calendar promises dates to book.",
+  t:[["Profile","Profil","contact-round"],["Career","Parcours","calendar-range"],["Projects","Projets","folder-open"],["Skills","Savoirs","shapes"]]},
+ {h:"First round",n:"A. Aligned",y:"One word changes: “Career” says the same thing as “Parcours” and no longer overlaps with “Projects”. The phone shows what the projects are, apps. The shapes stand for several kinds of skills, not only the technical ones.",
   t:[["Profile","Profil","user"],["Career","Parcours","briefcase"],["Projects","Projets","smartphone"],["Skills","Expertise","shapes"]]},
  {n:"B. Concrete",y:"Names the things listed: positions held, apps shipped. The shortest set, so the safest with large fonts. “Apps” closes the door to a project that is not one, and “Atouts” means strengths rather than skills.",
   t:[["Profile","Profil","id-card"],["Jobs","Postes","building-2"],["Apps","Apps","smartphone"],["Skills","Atouts","award"]]},
@@ -130,13 +138,13 @@ const SETS=[
 ];
 const WORDS=[
  {en:["Profile","Intro","About","Home","Me","Who"],fr:["Profil","Intro","À propos","Accueil","Moi","Qui"],i:["user","user-round","circle-user","id-card","contact-round","file-user","house","hand"]},
- {en:["Work","Career","Jobs","Path","Companies","Experience","Where"],fr:["Parcours","Carrière","Postes","Emplois","Entreprises","Expérience","Où"],i:["briefcase","building-2","building","route","milestone","map","history","calendar-range","footprints"]},
+ {en:["Work","Career","Jobs","Path","Companies","Experience","Background","Where"],fr:["Parcours","Carrière","Postes","Emplois","Entreprises","Expérience","Où"],i:["briefcase","building-2","building","route","milestone","map","history","calendar-range","footprints"]},
  {en:["Projects","Apps","Builds","Products","Portfolio","What"],fr:["Projets","Apps","Créations","Produits","Réalisations","Portfolio","Quoi"],i:["package","smartphone","app-window","folder-open","folder-kanban","layers","rocket","blocks","hammer"]},
  {en:["Skills","Expertise","Craft","Talents","Strengths","Know-how","How"],fr:["Expertise","Compétences","Atouts","Métier","Talents","Savoirs","Savoir-faire","Comment"],i:["wrench","shapes","award","pencil-ruler","toolbox","swatch-book","puzzle","brain","lightbulb","graduation-cap","star","gauge"]},
 ];
 const SAMPLE=[
- {en:[["Engineering Manager","Who I am, in a few lines"],["Get in touch",""]],fr:[["Engineering Manager","Qui je suis, en quelques lignes"],["Me contacter",""]]},
- {en:[["Company one","Tech Lead Android"],["Company two","Engineering Manager"],["Company three","Software engineer"]],fr:[["Entreprise une","Tech Lead Android"],["Entreprise deux","Engineering Manager"],["Entreprise trois","Ingénieur logiciel"]]},
+ {en:[["Engineering Manager","Who I am, in a few lines"],["City, country","French, English"],["Outside work","Reading, sport"]],fr:[["Engineering Manager","Qui je suis, en quelques lignes"],["City, country","Français, anglais"],["En dehors du travail","Lecture, sport"]]},
+ {en:[["Company one","Tech Lead Android"],["Company two","Engineering Manager"],["Company three","Software engineer"],["Education","Master, 2007 – 2009"]],fr:[["Entreprise une","Tech Lead Android"],["Entreprise deux","Engineering Manager"],["Entreprise trois","Ingénieur logiciel"],["Formation","Master, 2007 – 2009"]]},
  {en:[["Banking app","Android"],["Note-taking app","Android, iOS"],["This app","Personal project"]],fr:[["App bancaire","Android"],["App de prise de notes","Android, iOS"],["Cette app","Projet personnel"]]},
  {en:[["Management","Coaching, leadership"],["App development","Android, architecture"],["Programming","Kotlin, Compose"]],fr:[["Management","Coaching, leadership"],["Développement d’apps","Android, architecture"],["Programmation","Kotlin, Compose"]]},
 ];
@@ -149,7 +157,7 @@ function bar(tabs,l,cur){return `<div class="desk"><div class="bar" role="tablis
 function fit(tabs,l){const cut=tabs.map(t=>t[l]).filter(s=>max(s)<FS);
  return cut.length?`<div class="fit cut">Cut: ${cut.join(", ")}</div>`:`<div class="fit">Fits up to ${Math.floor(Math.min(...tabs.map(t=>max(t[l])))*100)} %</div>`}
 const cur=SETS.map(()=>0);
-function sets(){$("#sets").innerHTML=SETS.map((s,k)=>`<section class="set" data-k="${k}"><div class="head"><h3>${s.n}</h3><button class="act" data-try="${k}">Try on the phones</button></div><p>${s.y}</p><div class="bars">${[0,1].map(l=>`<div>${bar(s.t,l,cur[k])}${fit(s.t,l)}</div>`).join("")}</div></section>`).join("")}
+function sets(){$("#sets").innerHTML=SETS.map((s,k)=>`${s.h?`<h2>${s.h}</h2>`:""}<section class="set" data-k="${k}"><div class="head"><h3>${s.n}</h3><button class="act" data-try="${k}">Try on the phones</button></div><p>${s.y}</p><div class="bars">${[0,1].map(l=>`<div>${bar(s.t,l,cur[k])}${fit(s.t,l)}</div>`).join("")}</div></section>`).join("")}
 function mixer(){$("#mix").innerHTML=WORDS.map((w,i)=>`<fieldset><legend>${TABS[i]}</legend>${["en","fr"].map((l,n)=>`<label>${n?"French":"English"}<select data-t="${i}" data-l="${n}">${w[l].map(x=>`<option${x===mix[i][n]?" selected":""}>${x}</option>`).join("")}</select></label>`).join("")}<div class="icons">${w.i.map(x=>`<button aria-pressed="${x===mix[i][2]}" aria-label="${x}" title="${x}" data-t="${i}" data-icon="${x}">${svg(x)}</button>`).join("")}</div></fieldset>`).join("")}
 function phones(){
  $("#phones").innerHTML=[0,1].map(l=>`<div><div class="phone"><div class="sheet" lang="${l?"fr":"en"}"><h3>${mix[sel][l]}</h3>${SAMPLE[sel][l?"fr":"en"].map(([a,b])=>`<p>${a}<small>${b}</small></p>`).join("")}</div>${bar(mix,l,sel)}</div>${fit(mix,l)}</div>`).join("");
