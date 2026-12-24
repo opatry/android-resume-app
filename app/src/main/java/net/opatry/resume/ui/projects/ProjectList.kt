@@ -25,6 +25,7 @@ package net.opatry.resume.ui.projects
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,11 +48,9 @@ internal const val ProjectListHeaders = 2
 fun ProjectList(projects: List<Project>, listState: LazyListState, onProject: (index: Int) -> Unit) {
     SectionContent(stringResource(R.string.section_projects), listState) {
         item {
-            Text(
-                stringResource(R.string.projects_intro),
-                Modifier.padding(start = SheetMargin, end = SheetMargin, bottom = 16.dp),
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            SelectionContainer(Modifier.padding(start = SheetMargin, end = SheetMargin, bottom = 16.dp)) {
+                Text(stringResource(R.string.projects_intro), style = MaterialTheme.typography.bodyLarge)
+            }
         }
         itemsIndexed(projects) { index, project ->
             SheetRow(

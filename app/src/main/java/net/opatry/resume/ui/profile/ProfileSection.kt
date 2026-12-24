@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -111,13 +113,13 @@ internal fun ProfileSection(
             }
             profile.summary?.let { summary ->
                 item {
-                    Text(
-                        summary,
+                    SelectionContainer(
                         Modifier
                             .graphicsLayer { alpha = reveal.item(ProfileItem.Description) }
                             .padding(horizontal = SheetMargin, vertical = 12.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                    ) {
+                        Text(summary, style = MaterialTheme.typography.bodyLarge)
+                    }
                 }
             }
             if (profile.languages.isNotEmpty()) {
