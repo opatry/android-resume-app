@@ -15,6 +15,14 @@
     <string name="catalogue_dialog_text">Ce n’est qu’un exemple\u00A0: rien n’est perdu, quelle que soit la réponse.</string>
     <string name="catalogue_dialog_confirm">Déchirer</string>
     <string name="catalogue_dialog_dismiss">Garder</string>
+    <string name="catalogue_modal">Feuille modale</string>
+    <string name="catalogue_modal_open">Ouvrir la feuille</string>
+    <string name="catalogue_modal_text">Une tâche courte par-dessus l’écran. Touchez le coin plié pour la fermer.</string>
+    <string name="catalogue_status">État vide ou d’erreur</string>
+    <string name="catalogue_status_message">Rien sur cette page.</string>
+    <string name="catalogue_status_action">Réessayer</string>
+    <string name="catalogue_strip">Bandeau de section</string>
+    <string name="catalogue_chips">Étiquettes</string>
     <string name="catalogue_progress">Progression</string>
     <string name="catalogue_progress_known">Progression connue, 40\u00A0%</string>
     <string name="catalogue_progress_unknown">Attente indéterminée</string>
