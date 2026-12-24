@@ -46,7 +46,7 @@ import net.opatry.resume.ui.component.socialNetworkIcon
 internal fun ContactSheet(profile: Profile, onOpenLink: (String) -> Unit, onDismiss: () -> Unit) {
     ModalPaperSheet(onDismiss = onDismiss, dismissLabel = stringResource(R.string.close)) {
         Text(
-            stringResource(R.string.get_in_touch),
+            stringResource(R.string.find_me_online),
             Modifier
                 .padding(horizontal = SheetMargin)
                 .padding(bottom = 14.dp)
