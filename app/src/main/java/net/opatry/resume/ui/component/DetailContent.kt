@@ -38,6 +38,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -78,23 +80,32 @@ internal fun DetailContent(
 ) {
     val typography = MaterialTheme.typography
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(start = SheetMargin, top = 10.dp, end = SheetMargin, bottom = PrintMargin + 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        DetailHeading(parent, title, subtitle, logo, onBack)
-        summary?.let { Text(it, style = typography.bodyLarge) }
+    // One selectable area from the title to the highlights, so a selection can run across all of them.
+    SelectionContainer {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(start = SheetMargin, top = 10.dp, end = SheetMargin, bottom = PrintMargin + 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            DetailHeading(parent, title, subtitle, logo, onBack)
+            summary?.let { Text(it, style = typography.bodyLarge) }
 
-        if (highlights.isNotEmpty()) {
-            Text(stringResource(R.string.highlights), Modifier.semantics { heading() }, style = typography.titleLarge)
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                highlights.forEach { highlight -> Highlight(highlight, onOpenLink) }
+            if (highlights.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.highlights),
+                    Modifier.semantics { heading() },
+                    style = typography.titleLarge,
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    highlights.forEach { highlight -> Highlight(highlight, onOpenLink) }
+                }
+            }
+            DisableSelection {
+                Column(Modifier.fillMaxWidth()) { actions() }
             }
         }
-        actions()
     }
 }
 

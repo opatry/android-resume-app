@@ -30,6 +30,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -86,67 +89,74 @@ internal fun ProfileSection(
     val name = profile.name ?: stringResource(R.string.app_name)
 
     Box {
-        SectionContent(
-            title = name,
-            listState = pin.listState,
-            // Only a clipped photo has to stay: a name alone scrolls away like the title of any section.
-            pin = pin.takeIf { profile.pictureUrl != null },
-            header = { ProfileHeader(profile, name, reveal) },
-        ) {
-            profile.label?.let { label ->
-                item {
-                    Text(
-                        label,
-                        Modifier
-                            .graphicsLayer { alpha = reveal.item(ProfileItem.JobTitle) }
-                            .padding(
-                                start = SheetMargin,
-                                top = if (profile.pictureUrl == null) 4.dp else 18.dp - PinnedMargin,
-                                end = SheetMargin,
-                            ),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.titleLarge,
-                    )
+        // One selectable area from the name to the interests; the buttons stay out of it.
+        SelectionContainer {
+            SectionContent(
+                title = name,
+                listState = pin.listState,
+                // Only a clipped photo has to stay: a name alone scrolls away like the title of any section.
+                pin = pin.takeIf { profile.pictureUrl != null },
+                header = { ProfileHeader(profile, name, reveal) },
+            ) {
+                profile.label?.let { label ->
+                    item {
+                        Text(
+                            label,
+                            Modifier
+                                .graphicsLayer { alpha = reveal.item(ProfileItem.JobTitle) }
+                                .padding(
+                                    start = SheetMargin,
+                                    top = if (profile.pictureUrl == null) 4.dp else 18.dp - PinnedMargin,
+                                    end = SheetMargin,
+                                ),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                    }
                 }
-            }
-            profile.summary?.let { summary ->
-                item {
-                    Text(
-                        summary,
-                        Modifier
-                            .graphicsLayer { alpha = reveal.item(ProfileItem.Description) }
-                            .padding(horizontal = SheetMargin, vertical = 12.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+                profile.summary?.let { summary ->
+                    item {
+                        Text(
+                            summary,
+                            Modifier
+                                .graphicsLayer { alpha = reveal.item(ProfileItem.Description) }
+                                .padding(horizontal = SheetMargin, vertical = 12.dp),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
                 }
-            }
-            if (profile.languages.isNotEmpty()) {
-                item {
-                    Fact(
-                        LucideIcons.Languages,
-                        profile.languages.joinToString(" · ") { it.format() },
-                        Modifier
-                            .graphicsLayer { alpha = reveal.item(ProfileItem.Description) }
-                            .padding(start = SheetMargin, top = 4.dp, end = SheetMargin, bottom = 12.dp),
-                    )
+                if (profile.languages.isNotEmpty()) {
+                    item {
+                        Fact(
+                            LucideIcons.Languages,
+                            profile.languages.joinToString(" · ") { it.format() },
+                            Modifier
+                                .graphicsLayer { alpha = reveal.item(ProfileItem.Description) }
+                                .padding(start = SheetMargin, top = 4.dp, end = SheetMargin, bottom = 12.dp),
+                        )
+                    }
                 }
-            }
-            if (hasContacts) {
-                item {
-                    Action(ProfileItem.Button, reveal) {
-                        PaperButton(onClick = { isContactOpen = true }) {
-                            Text(stringResource(R.string.follow_me))
+                if (hasContacts) {
+                    item {
+                        DisableSelection {
+                            Action(ProfileItem.Button, reveal) {
+                                PaperButton(onClick = { isContactOpen = true }) {
+                                    Text(stringResource(R.string.follow_me))
+                                }
+                            }
                         }
                     }
                 }
-            }
-            if (profile.interests.isNotEmpty()) {
-                item { Interests(profile.interests, reveal) }
-            }
-            item {
-                Action(ProfileItem.Interests, reveal, Modifier.padding(bottom = ActionSpacing)) {
-                    PaperOutlinedButton(onClick = onOpenAbout) {
-                        IconLabel(LucideIcons.Info, stringResource(R.string.about_app))
+                if (profile.interests.isNotEmpty()) {
+                    item { Interests(profile.interests, reveal) }
+                }
+                item {
+                    DisableSelection {
+                        Action(ProfileItem.Interests, reveal, Modifier.padding(bottom = ActionSpacing)) {
+                            PaperOutlinedButton(onClick = onOpenAbout) {
+                                IconLabel(LucideIcons.Info, stringResource(R.string.about_app))
+                            }
+                        }
                     }
                 }
             }
