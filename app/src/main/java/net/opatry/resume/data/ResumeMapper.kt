@@ -23,7 +23,10 @@
 package net.opatry.resume.data
 
 import net.opatry.json.resume.model.JsonResume
+import net.opatry.resume.model.Education
 import net.opatry.resume.model.Job
+import net.opatry.resume.model.Language
+import net.opatry.resume.model.Location
 import net.opatry.resume.model.MonthYear
 import net.opatry.resume.model.Period
 import net.opatry.resume.model.Profile
@@ -44,13 +47,17 @@ internal fun JsonResume.toResume(
     ownProjectUrl: OwnProjectUrl,
     onUnreadableDate: (DateTimeException) -> Unit,
 ): Resume = Resume(
-    profile = basics?.toProfile(),
+    profile = basics?.toProfile(languages.orEmpty(), interests.orEmpty()),
     jobs = work.orEmpty().map { it.toJob(onUnreadableDate) },
     projects = projects.orEmpty().filterNot { it.linksTo(ownProjectUrl) }.map { it.toProject(onUnreadableDate) },
     skills = skills.orEmpty().map { SkillGroup(name = it.name, keywords = it.keywords.orEmpty()) },
+    education = education.orEmpty().map { it.toEducation(onUnreadableDate) },
 )
 
-private fun JsonResume.Basics.toProfile() = Profile(
+private fun JsonResume.Basics.toProfile(
+    languages: List<JsonResume.Language>,
+    interests: List<JsonResume.Interest>,
+) = Profile(
     name = name,
     label = label,
     summary = summary,
@@ -62,7 +69,32 @@ private fun JsonResume.Basics.toProfile() = Profile(
         val url = profile.url
         if (network != null && url != null) ProfileLink(network, url) else null
     },
+    location = location?.toLocation(),
+    languages = languages.mapNotNull { it.toLanguage() },
+    interests = interests.flatMap { it.toInterests() },
 )
+
+private fun JsonResume.Location.toLocation(): Location? {
+    val city = city.orNullIfBlank()
+    val countryCode = countryCode.orNullIfBlank()
+    return if (city == null && countryCode == null) null else Location(city, countryCode)
+}
+
+private fun JsonResume.Language.toLanguage(): Language? =
+    language.orNullIfBlank()?.let { Language(name = it, fluency = fluency.orNullIfBlank()) }
+
+/** The keywords say more than the name they are filed under, which only stands for an interest without any. */
+private fun JsonResume.Interest.toInterests(): List<String> =
+    keywords.orEmpty().ifEmpty { listOfNotNull(name) }
+
+private fun JsonResume.Education.toEducation(onUnreadableDate: (DateTimeException) -> Unit) = Education(
+    institution = institution.orNullIfBlank(),
+    degree = listOfNotNull(studyType, area).joinToString(" ").orNullIfBlank(),
+    period = periodOf(startDate, endDate, onUnreadableDate),
+)
+
+/** JSON Resume editors write a field left empty as "". */
+private fun String?.orNullIfBlank(): String? = takeUnless { it.isNullOrBlank() }
 
 private fun JsonResume.Work.toJob(onUnreadableDate: (DateTimeException) -> Unit) = Job(
     company = company,

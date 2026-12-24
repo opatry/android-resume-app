@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,6 +56,7 @@ private val WaveLift = 0.8.dp
 private val LandingDrop = 5.dp
 private val ButtonWidth = 146.dp
 private val AboutButtonWidth = 198.dp
+private val ChipHeight = 26.dp
 
 private enum class Grey(val paper: Color, val shadow: Color) {
     Strong(Color(0xFFCCCACE), Color(0xFFA3A0A6)),
@@ -65,6 +67,16 @@ private enum class Grey(val paper: Color, val shadow: Color) {
 /** Lengths are made up, as parts of the width: the text is not known yet. */
 private val JobTitleLines = listOf(0.77f, 0.83f)
 private val DescriptionLines = listOf(0.96f, 0.95f, 0.9f, 0.98f, 0.93f, 0.87f, 0.68f, 0.97f)
+private val InterestLines = listOf(listOf(0.18f, 0.2f, 0.16f, 0.22f), listOf(0.28f))
+
+/** The place of each strip in the wave, from top to bottom. */
+private const val FIRST_JOB_TITLE = 3
+private val FirstDescription = FIRST_JOB_TITLE + JobTitleLines.size
+private val LanguagesIndex = FirstDescription + DescriptionLines.size
+private val ButtonIndex = LanguagesIndex + 1
+private val InterestsTitleIndex = ButtonIndex + 1
+private val FirstInterests = InterestsTitleIndex + 1
+private val AboutIndex = FirstInterests + InterestLines.size
 
 /**
  * The profile before it is written: blank strips where its text goes, with the line heights of that text.
@@ -97,35 +109,58 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
                 ) {
                     PhotoPrint { PhotoPlaceholder(Modifier.fillMaxSize()) }
                 }
-                TextStrip(
-                    reveal,
-                    index = 1,
-                    ProfileItem.Name,
-                    Grey.Strong,
-                    widthFraction = 0.8f,
-                    height = 24.dp,
-                    lineHeight = typography.headlineLarge.lineHeight,
-                    modifier = Modifier.weight(1f),
-                    alignment = Alignment.Center,
-                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LocationGap)) {
+                    TextStrip(
+                        reveal,
+                        index = 1,
+                        ProfileItem.Name,
+                        Grey.Strong,
+                        widthFraction = 0.8f,
+                        height = 24.dp,
+                        lineHeight = typography.headlineLarge.lineHeight,
+                        modifier = Modifier.fillMaxWidth(),
+                        alignment = Alignment.Center,
+                    )
+                    TextStrip(
+                        reveal,
+                        index = 2,
+                        ProfileItem.Name,
+                        Grey.Light,
+                        widthFraction = 0.6f,
+                        height = 11.dp,
+                        lineHeight = typography.bodyLarge.lineHeight,
+                        modifier = Modifier.fillMaxWidth(),
+                        alignment = Alignment.Center,
+                    )
+                }
             }
             Column(Modifier.padding(top = 18.dp)) {
                 JobTitleLines.forEachIndexed { line, width ->
-                    val index = 2 + line
+                    val index = FIRST_JOB_TITLE + line
                     val lineHeight = typography.titleLarge.lineHeight
                     TextStrip(reveal, index, ProfileItem.JobTitle, Grey.Medium, width, 18.dp, lineHeight)
                 }
             }
             Column(Modifier.padding(vertical = 12.dp)) {
                 DescriptionLines.forEachIndexed { line, width ->
-                    val index = 2 + JobTitleLines.size + line
+                    val index = FirstDescription + line
                     val lineHeight = typography.bodyLarge.lineHeight
                     TextStrip(reveal, index, ProfileItem.Description, Grey.Light, width, 11.dp, lineHeight)
                 }
             }
+            TextStrip(
+                reveal,
+                LanguagesIndex,
+                ProfileItem.Description,
+                Grey.Light,
+                widthFraction = 0.66f,
+                height = 11.dp,
+                lineHeight = typography.bodyLarge.lineHeight,
+                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+            )
             Strip(
                 reveal,
-                index = 2 + JobTitleLines.size + DescriptionLines.size,
+                index = ButtonIndex,
                 item = ProfileItem.Button,
                 grey = Grey.Light,
                 modifier = Modifier
@@ -134,16 +169,35 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
                     .width(ButtonWidth)
                     .height(52.dp),
             )
-            // The About button of the profile, under the contact one.
+            Column(
+                // The shadow of the button above takes 4 dp more.
+                Modifier.padding(top = InterestsSpacing + 4.dp, bottom = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                TextStrip(
+                    reveal,
+                    InterestsTitleIndex,
+                    ProfileItem.Interests,
+                    Grey.Medium,
+                    widthFraction = 0.55f,
+                    height = 18.dp,
+                    lineHeight = typography.titleLarge.lineHeight,
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    InterestLines.forEachIndexed { line, widths ->
+                        ChipStrips(reveal, FirstInterests + line, widths)
+                    }
+                }
+            }
+            // The About button of the profile, at its end.
             Strip(
                 reveal,
-                index = 3 + JobTitleLines.size + DescriptionLines.size,
-                item = ProfileItem.Button,
+                index = AboutIndex,
+                item = ProfileItem.Interests,
                 grey = Grey.Light,
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    // The shadow of the first button takes 4 dp more.
-                    .padding(top = ActionSpacing + 4.dp)
+                    .padding(top = ActionSpacing)
                     .width(AboutButtonWidth)
                     .height(52.dp),
             )
@@ -152,6 +206,23 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
             ClipLoop(Modifier.fadeWithOverhang(printAlpha))
             ClipBend(rememberLazyListState(), Modifier.fadeWithOverhang(printAlpha))
         }
+    }
+}
+
+/** A line of chips, which land and move together. */
+@Composable
+private fun ChipStrips(reveal: ProfileReveal, index: Int, widths: List<Float>) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        widths.forEach { width ->
+            Strip(
+                reveal,
+                index,
+                ProfileItem.Interests,
+                Grey.Light,
+                Modifier.weight(width).height(ChipHeight * LocalDensity.current.fontScale),
+            )
+        }
+        Spacer(Modifier.weight(1f - widths.sum()))
     }
 }
 

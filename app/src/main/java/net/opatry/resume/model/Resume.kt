@@ -28,10 +28,11 @@ data class Resume(
     val jobs: List<Job>,
     val projects: List<Project>,
     val skills: List<SkillGroup>,
+    val education: List<Education> = emptyList(),
 ) {
     /** Nothing to show: no profile and no section. */
     val isEmpty: Boolean
-        get() = profile == null && jobs.isEmpty() && projects.isEmpty() && skills.isEmpty()
+        get() = profile == null && jobs.isEmpty() && projects.isEmpty() && skills.isEmpty() && education.isEmpty()
 }
 
 data class Profile(
@@ -43,6 +44,21 @@ data class Profile(
     /** Only links with both a network and an address. */
     val links: List<ProfileLink>,
     val email: String? = null,
+    val location: Location? = null,
+    val languages: List<Language> = emptyList(),
+    val interests: List<String> = emptyList(),
+)
+
+data class Location(
+    val city: String?,
+    /** ISO 3166-1 alpha-2, such as "FR". */
+    val countryCode: String?,
+)
+
+data class Language(
+    val name: String,
+    /** Null when it goes without saying, as for a mother tongue. */
+    val fluency: String?,
 )
 
 data class ProfileLink(
@@ -72,6 +88,14 @@ data class Project(
 data class SkillGroup(
     val name: String?,
     val keywords: List<String>,
+)
+
+data class Education(
+    val institution: String?,
+    /** The kind of degree and its field, such as "Master Computer Science". */
+    val degree: String?,
+    /** Null when the resume gives no date, or one that cannot be read. */
+    val period: Period?,
 )
 
 /** A span of months. A null [end] means the role or project is still running. */

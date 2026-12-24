@@ -13,7 +13,7 @@ import net.opatry.resume.ui.preview.PreviewData
 @Composable
 private fun JobListPreview() {
     MyResumeTheme {
-        JobList(jobs = PreviewData.jobs, listState = rememberLazyListState(), onJob = {})
+        JobList(jobs = PreviewData.jobs, education = PreviewData.education, listState = rememberLazyListState(), onJob = {})
     }
 }
 

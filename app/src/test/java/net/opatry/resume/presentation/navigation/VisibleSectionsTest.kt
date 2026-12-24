@@ -22,6 +22,7 @@
 
 package net.opatry.resume.presentation.navigation
 
+import net.opatry.resume.model.Education
 import net.opatry.resume.model.Job
 import net.opatry.resume.model.Period
 import net.opatry.resume.model.Project
@@ -83,5 +84,23 @@ class VisibleSectionsTest {
 
         // Then
         assertEquals(listOf(Route.Profile, Route.Work, Route.Projects, Route.Skills), sections)
+    }
+
+    @Test
+    fun `given a resume with a degree but no job, when listing its sections, then the work tab is there for it`() {
+        // Given
+        val resume = Resume(
+            profile = null,
+            jobs = emptyList(),
+            projects = emptyList(),
+            skills = emptyList(),
+            education = listOf(Education(institution = "Example University", degree = null, period = null)),
+        )
+
+        // When
+        val sections = resume.visibleSections()
+
+        // Then
+        assertEquals(listOf(Route.Work), sections)
     }
 }
