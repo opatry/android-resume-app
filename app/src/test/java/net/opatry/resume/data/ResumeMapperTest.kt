@@ -24,6 +24,9 @@ package net.opatry.resume.data
 
 import net.opatry.json.resume.JsonResumeJson
 import net.opatry.json.resume.model.JsonResume
+import net.opatry.resume.model.Education
+import net.opatry.resume.model.Language
+import net.opatry.resume.model.Location
 import net.opatry.resume.model.MonthYear
 import net.opatry.resume.model.Period
 import net.opatry.resume.model.ProfileLink
@@ -177,6 +180,14 @@ class ResumeMapperTest {
             ),
             resume.projects.map { it.period },
         )
+        assertEquals(
+            listOf(
+                Period(MonthYear(2007, 9), MonthYear(2009, 6)),
+                Period(MonthYear(2003, 9), MonthYear(2007, 6)),
+            ),
+            resume.education.map { it.period },
+        )
+        assertEquals(listOf("Readings", "Running"), resume.profile?.interests)
     }
 
     private fun decode(json: String): JsonResume = JsonResumeJson.decodeFromString(json)
@@ -241,5 +252,93 @@ class ResumeMapperTest {
         assertEquals("Notes", project.description)
         assertEquals("https://note.test", project.url)
         assertEquals(listOf("Shipped offline"), project.highlights)
+    }
+
+    @Test
+    fun `given a city and a country, when mapping the resume, then the profile has its location`() {
+        // Given
+        val wire = decode("""{"basics":{"location":{"city":"Nantes","countryCode":"FR","postalCode":"44100"}}}""")
+
+        // When
+        val location = map(wire).profile?.location
+
+        // Then
+        assertEquals(Location(city = "Nantes", countryCode = "FR"), location)
+    }
+
+    @Test
+    fun `given a location known in part, when mapping the resume, then only the known part is kept`() {
+        // Given
+        val cityOnly = decode("""{"basics":{"location":{"city":"Nantes","countryCode":""}}}""")
+        val countryOnly = decode("""{"basics":{"location":{"countryCode":"FR"}}}""")
+
+        // When
+        val locations = listOf(cityOnly, countryOnly).map { map(it).profile?.location }
+
+        // Then
+        assertEquals(listOf(Location("Nantes", null), Location(null, "FR")), locations)
+    }
+
+    @Test
+    fun `given a location with neither city nor country, when mapping the resume, then there is no location`() {
+        // Given
+        val wire = decode("""{"basics":{"location":{"city":"","region":"Somewhere"}}}""")
+
+        // When
+        val profile = map(wire).profile
+
+        // Then
+        assertNull(profile?.location)
+    }
+
+    @Test
+    fun `given languages with and without a fluency, when mapping the resume, then only the unnamed one is left out`() {
+        // Given
+        val wire = decode(
+            """{"basics":{},"languages":[{"language":"French"},{"language":"English","fluency":"Fluent"},""" +
+                """{"language":"Spanish","fluency":""},{"fluency":"Fluent"}]}""",
+        )
+
+        // When
+        val languages = map(wire).profile?.languages
+
+        // Then
+        assertEquals(listOf(Language("French", null), Language("English", "Fluent"), Language("Spanish", null)), languages)
+    }
+
+    @Test
+    fun `given an interest without keywords, when mapping the resume, then its name stands for it`() {
+        // Given
+        val wire = decode(
+            """{"basics":{},"interests":[{"name":"Reading"},{"name":"Sport","keywords":["Football","Running"]},{}]}""",
+        )
+
+        // When
+        val interests = map(wire).profile?.interests
+
+        // Then
+        assertEquals(listOf("Reading", "Football", "Running"), interests)
+    }
+
+    @Test
+    fun `given degrees more or less detailed, when mapping the resume, then each one shows what is known`() {
+        // Given
+        val wire = decode(
+            """{"education":[{"institution":"Example University","studyType":"Master","area":"Maths",""" +
+                """"startDate":"2007-09-01","endDate":"2009-06-30"},{"institution":"","area":"Physics"},{"studyType":""}]}""",
+        )
+
+        // When
+        val education = map(wire).education
+
+        // Then
+        assertEquals(
+            listOf(
+                Education("Example University", "Master Maths", Period(MonthYear(2007, 9), MonthYear(2009, 6))),
+                Education(institution = null, degree = "Physics", period = null),
+                Education(institution = null, degree = null, period = null),
+            ),
+            education,
+        )
     }
 }

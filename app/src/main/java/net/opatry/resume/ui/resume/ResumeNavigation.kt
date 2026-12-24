@@ -59,6 +59,7 @@ import net.opatry.resume.presentation.navigation.TopLevelBackStack
 import net.opatry.resume.presentation.navigation.visibleSections
 import net.opatry.resume.ui.about.AboutDetail
 import net.opatry.resume.ui.component.DetailPager
+import net.opatry.resume.ui.component.HeaderPin
 import net.opatry.resume.ui.credits.CreditsDetail
 import net.opatry.resume.ui.developer.DeveloperDetail
 import net.opatry.resume.ui.profile.ClipBend
@@ -89,6 +90,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
     val sections = remember(resume) { resume.visibleSections() }
     val backStack = rememberSaveable(saver = TopLevelBackStack.saver(resume)) { TopLevelBackStack(sections.first()) }
     val listStates = sections.associateWith { rememberLazyListState() }
+    val profilePin = listStates[Route.Profile]?.let { remember(it) { HeaderPin(it) } }
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     val presence = remember { SectionPresence() }
@@ -128,8 +130,8 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
             presence = presence,
             pile = {
                 // The clip sticks out of the profile sheet, so it stays in sight while another sheet covers that one.
-                if (latest.profile?.pictureUrl != null) {
-                    ClipBend(listStates.getValue(Route.Profile), isVisible = {
+                if (profilePin != null && latest.profile?.pictureUrl != null) {
+                    ClipBend(profilePin, isVisible = {
                         !presence.isOnScreen(sections.indexOf(Route.Profile))
                     })
                 }
@@ -142,13 +144,13 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                         Route.Profile -> latest.profile?.let {
                             ProfileSection(
                                 profile = it,
-                                listState = listState,
+                                pin = profilePin ?: remember { HeaderPin(listState) },
                                 reveal = reveal,
                                 onOpenLink = uriHandler::openUri,
                                 onOpenAbout = { backStack.open(Route.About) },
                             )
                         }
-                        Route.Work -> JobList(latest.jobs, listState) { backStack.open(Route.Job(it)) }
+                        Route.Work -> JobList(latest.jobs, latest.education, listState) { backStack.open(Route.Job(it)) }
                         Route.Projects -> ProjectList(latest.projects, listState) { backStack.open(Route.Project(it)) }
                         Route.Skills -> SkillList(latest.skills, listState)
                     }

@@ -36,7 +36,7 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /** What the profile is made of, in the order it appears. */
-internal enum class ProfileItem { Picture, Name, JobTitle, Description, Button }
+internal enum class ProfileItem { Picture, Name, JobTitle, Description, Button, Interests }
 
 /** The movements of the blank resume and of its replacement, as functions of a progress from 0 to 1. */
 internal object ProfileRevealMotion {
@@ -48,7 +48,7 @@ internal object ProfileRevealMotion {
 
     /** How far the blank strip at [index] has landed. */
     fun landing(progress: Float, index: Int): Float =
-        EaseOutCubic.transform(part(progress, index * 0.055f, index * 0.055f + 0.34f))
+        EaseOutCubic.transform(part(progress, index * 0.036f, index * 0.036f + 0.34f))
 
     /** How lifted the blank strip at [index] is, while a wave goes down the sheet. It starts and ends at rest. */
     fun wave(progress: Float, index: Int): Float {

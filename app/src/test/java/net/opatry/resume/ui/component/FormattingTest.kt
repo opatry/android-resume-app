@@ -22,7 +22,10 @@
 
 package net.opatry.resume.ui.component
 
+import net.opatry.resume.model.Language
+import net.opatry.resume.model.Location
 import net.opatry.resume.model.MonthYear
+import net.opatry.resume.model.Period
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Locale
@@ -63,5 +66,53 @@ class FormattingTest {
 
         // Then
         assertEquals("mars 2019", text)
+    }
+
+    @Test
+    fun `given a degree with its months, when keeping its years, then the months are gone`() {
+        // Given
+        val period = Period(MonthYear(2007, 9), MonthYear(2009, 6))
+
+        // When
+        val years = period.inYears()
+
+        // Then
+        assertEquals(Period(MonthYear(2007, null), MonthYear(2009, null)), years)
+    }
+
+    @Test
+    fun `given a city abroad, when formatting it, then the country is in the language of the phone`() {
+        // Given
+        val location = Location(city = "Munich", countryCode = "DE")
+
+        // When
+        val texts = listOf(Locale.ENGLISH, Locale.FRENCH).map(location::format)
+
+        // Then
+        assertEquals(listOf("Munich, Germany", "Munich, Allemagne"), texts)
+    }
+
+    @Test
+    fun `given a location known in part, when formatting it, then only the known part is shown`() {
+        // Given
+        val locations = listOf(Location("Nantes", null), Location(null, "FR"), Location("Nantes", "not a code"))
+
+        // When
+        val texts = locations.map { it.format(Locale.ENGLISH) }
+
+        // Then
+        assertEquals(listOf("Nantes", "France", "Nantes, not a code"), texts)
+    }
+
+    @Test
+    fun `given languages, when formatting them, then a fluency reads as a word and a level keeps its capital`() {
+        // Given
+        val languages = listOf(Language("Français", null), Language("Anglais", "Courant"), Language("Allemand", "B2"))
+
+        // When
+        val texts = languages.map { it.format() }
+
+        // Then
+        assertEquals(listOf("Français", "Anglais (courant)", "Allemand (B2)"), texts)
     }
 }

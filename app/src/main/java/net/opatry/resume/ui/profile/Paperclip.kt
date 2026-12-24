@@ -25,7 +25,6 @@ package net.opatry.resume.ui.profile
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -39,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
+import net.opatry.resume.ui.component.HeaderPin
 
 /** Where the paperclip crosses the top edge of the sheet: the middle of the photo. It leans right, clear of the face. */
 private val ClipCrossing = 78.dp
@@ -60,18 +60,15 @@ internal fun ClipLoop(modifier: Modifier = Modifier) {
 
 /**
  * The part of the paperclip above the top edge of the sheet: one leg goes down in front of it, the other one behind.
- * It slips behind the sheet when the photo scrolls away.
+ * It stays with a pinned photo, and slips behind the sheet with one that scrolls away.
  */
 @Composable
-internal fun ClipBend(listState: LazyListState, modifier: Modifier = Modifier, isVisible: () -> Boolean = { true }) {
+internal fun ClipBend(pin: HeaderPin, modifier: Modifier = Modifier, isVisible: () -> Boolean = { true }) {
     val ink = MaterialTheme.colorScheme.onSurface
     Canvas(modifier.offset(x = ClipCrossing - ClipReach, y = -ClipBend).size(ClipReach * 2, ClipBend)) {
         if (!isVisible()) return@Canvas
         val hidden = size.height + 2.dp.toPx()
-        val scrolled = when (listState.firstVisibleItemIndex) {
-            0 -> listState.firstVisibleItemScrollOffset.toFloat().coerceAtMost(hidden)
-            else -> hidden
-        }
+        val scrolled = if (pin.isPinned) 0f else hidden * pin.lift(distance = hidden)
         clipRect(top = -2.dp.toPx()) {
             translate(top = scrolled) { drawClip(clipBend(), ink, edge = size.height) }
         }

@@ -89,7 +89,7 @@ private fun List<Route>.availableIn(resume: Resume): List<Route> {
 /** The sections this resume has, in tab order. Only a section with content gets a tab. */
 fun Resume.visibleSections(): List<Route.Section> = listOfNotNull(
     Route.Profile.takeIf { profile != null },
-    Route.Work.takeIf { jobs.isNotEmpty() },
+    Route.Work.takeIf { jobs.isNotEmpty() || education.isNotEmpty() },
     Route.Projects.takeIf { projects.isNotEmpty() },
     Route.Skills.takeIf { skills.isNotEmpty() },
 )

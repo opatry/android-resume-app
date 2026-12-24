@@ -15,6 +15,8 @@ HOW IT WORKS
 • Readable offline once loaded, and refreshed when the connection is back
 • No account and no ads
 
+The app is in English and French, the resume itself is in French only for now.
+
 ALSO MY LAB
 This is where I test ideas and keep up with what is new in Android: Kotlin, Jetpack Compose, Material 3, Navigation 3, a design system made for the app, automated tests and continuous delivery to Google Play. The source code is on GitHub, linked from "About this app".
 

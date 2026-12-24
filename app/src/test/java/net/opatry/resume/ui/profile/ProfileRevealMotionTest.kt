@@ -39,11 +39,12 @@ class ProfileRevealMotionTest {
         val jobTitle = ProfileRevealMotion.item(halfway, ProfileItem.JobTitle)
         val description = ProfileRevealMotion.item(halfway, ProfileItem.Description)
         val button = ProfileRevealMotion.item(halfway, ProfileItem.Button)
+        val interests = ProfileRevealMotion.item(halfway, ProfileItem.Interests)
 
         // Then
         assertEquals(1f, picture, 0.001f)
-        assertTrue(picture > name && name > jobTitle && jobTitle > description && description > button)
-        assertEquals(0f, button, 0.001f)
+        assertTrue(picture > name && name > jobTitle && jobTitle > description && description > button && button > interests)
+        assertEquals(0f, interests, 0.001f)
     }
 
     @Test
@@ -52,16 +53,16 @@ class ProfileRevealMotionTest {
         val end = 1f
 
         // When
-        val button = ProfileRevealMotion.item(end, ProfileItem.Button)
+        val interests = ProfileRevealMotion.item(end, ProfileItem.Interests)
 
         // Then
-        assertEquals(1f, button, 0.001f)
+        assertEquals(1f, interests, 0.001f)
     }
 
     @Test
     fun `given the blank resume is laid, when its landing ends, then the last strip should lie on the sheet`() {
         // Given
-        val lastStrip = 12
+        val lastStrip = 18
 
         // When
         val landed = ProfileRevealMotion.landing(1f, lastStrip)
@@ -73,7 +74,7 @@ class ProfileRevealMotionTest {
     @Test
     fun `given a wave starts again, when it wraps around, then no strip should jump`() {
         // Given
-        val lastStrip = 12
+        val lastStrip = 18
 
         // When
         val lifts = listOf(0, lastStrip).flatMap {

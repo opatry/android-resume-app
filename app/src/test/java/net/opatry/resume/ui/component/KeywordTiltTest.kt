@@ -20,7 +20,7 @@
  OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-package net.opatry.resume.ui.skills
+package net.opatry.resume.ui.component
 
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue

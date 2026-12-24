@@ -31,6 +31,8 @@
     <string name="close">Close</string>
     <string name="follow_me">Follow me</string>
     <string name="find_me_online">Find me online</string>
+    <string name="outside_work">Outside work</string>
+    <string name="education">Education</string>
     <string name="profile_website">Website</string>
     <string name="about_app">About this app</string>
     <string name="about_intro_resume"><![CDATA[This app presents my resume, published online with <a href="https://jsonresume.org/">JSON Resume</a>.]]></string>
