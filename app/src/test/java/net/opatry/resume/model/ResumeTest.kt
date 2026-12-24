@@ -89,4 +89,16 @@ class ResumeTest {
         // Then
         assertFalse(empty)
     }
+
+    @Test
+    fun `given only a degree, when checking the resume, then there is something to show`() {
+        // Given
+        val resume = nothing.copy(education = listOf(Education(institution = "Example University", degree = null, period = null)))
+
+        // When
+        val empty = resume.isEmpty
+
+        // Then
+        assertFalse(empty)
+    }
 }

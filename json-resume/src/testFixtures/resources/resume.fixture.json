@@ -80,15 +80,6 @@
       "endDate": "2007-06-30",
       "gpa": "",
       "courses": []
-    },
-    {
-      "institution": "Test High School",
-      "area": "Maths",
-      "studyType": "Baccalauréat",
-      "startDate": "2003-09-01",
-      "endDate": "2007-06-30",
-      "gpa": "",
-      "courses": []
     }
   ],
   "awards": [
@@ -113,11 +104,11 @@
     { "name": "Programming", "keywords": ["Kotlin", "Jetpack Compose", "Java"] }
   ],
   "languages": [
-    { "language": "French", "fluency": "Native speaker" },
+    { "language": "French" },
     { "language": "English", "fluency": "Fluent" }
   ],
   "interests": [
-    { "name": "Readings", "keywords": ["https://example.com/reading/"] },
+    { "name": "Readings" },
     { "name": "Sport", "keywords": ["Running"] }
   ],
   "references": [],

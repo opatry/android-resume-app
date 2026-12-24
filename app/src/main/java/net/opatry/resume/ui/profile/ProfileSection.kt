@@ -29,7 +29,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -52,12 +55,21 @@ import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperOutlinedButton
 import net.opatry.resume.designsystem.icon.LucideIcons
+import net.opatry.resume.model.Location
 import net.opatry.resume.model.Profile
 import net.opatry.resume.ui.component.ActionSpacing
 import net.opatry.resume.ui.component.IconLabel
+import net.opatry.resume.ui.component.KeywordChips
 import net.opatry.resume.ui.component.SectionContent
 import net.opatry.resume.ui.component.SheetMargin
 import net.opatry.resume.ui.component.fadeWithOverhang
+import net.opatry.resume.ui.component.format
+
+/** Between the name and the location below it. */
+internal val LocationGap = 4.dp
+
+/** Above the interests: they start another part of the profile. */
+internal val InterestsSpacing = 28.dp
 
 @Composable
 internal fun ProfileSection(
@@ -88,20 +100,31 @@ internal fun ProfileSection(
                     )
                 }
             }
-            item {
-                Column(
-                    Modifier
-                        .graphicsLayer { alpha = reveal.item(ProfileItem.Button) }
-                        .fillMaxWidth()
-                        .padding(start = SheetMargin, top = ActionSpacing, end = SheetMargin, bottom = ActionSpacing),
-                    verticalArrangement = Arrangement.spacedBy(ActionSpacing),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    if (hasContacts) {
+            if (profile.languages.isNotEmpty()) {
+                item {
+                    Fact(
+                        LucideIcons.Languages,
+                        profile.languages.joinToString(" · ") { it.format() },
+                        Modifier
+                            .graphicsLayer { alpha = reveal.item(ProfileItem.Description) }
+                            .padding(start = SheetMargin, top = 4.dp, end = SheetMargin, bottom = 12.dp),
+                    )
+                }
+            }
+            if (hasContacts) {
+                item {
+                    Action(ProfileItem.Button, reveal) {
                         PaperButton(onClick = { isContactOpen = true }) {
                             Text(stringResource(R.string.follow_me))
                         }
                     }
+                }
+            }
+            if (profile.interests.isNotEmpty()) {
+                item { Interests(profile.interests, reveal) }
+            }
+            item {
+                Action(ProfileItem.Interests, reveal, Modifier.padding(bottom = ActionSpacing)) {
                     PaperOutlinedButton(onClick = onOpenAbout) {
                         IconLabel(LucideIcons.Info, stringResource(R.string.about_app))
                     }
@@ -117,15 +140,64 @@ internal fun ProfileSection(
 }
 
 @Composable
+private fun Action(
+    item: ProfileItem,
+    reveal: ProfileReveal,
+    modifier: Modifier = Modifier,
+    button: @Composable () -> Unit,
+) {
+    Box(
+        modifier
+            .graphicsLayer { alpha = reveal.item(item) }
+            .fillMaxWidth()
+            .padding(start = SheetMargin, top = ActionSpacing, end = SheetMargin),
+        contentAlignment = Alignment.Center,
+    ) {
+        button()
+    }
+}
+
+@Composable
+private fun Interests(interests: List<String>, reveal: ProfileReveal) {
+    Column(
+        Modifier
+            .graphicsLayer { alpha = reveal.item(ProfileItem.Interests) }
+            .padding(start = SheetMargin, top = InterestsSpacing, end = SheetMargin, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            stringResource(R.string.outside_work),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+        )
+        KeywordChips(interests)
+    }
+}
+
+/** A short line of the profile, told by its icon. */
+@Composable
+private fun Fact(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val color = MaterialTheme.colorScheme.onSurfaceVariant
+        Icon(icon, contentDescription = null, Modifier.size(20.dp), tint = color)
+        Text(text, color = color, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
 private fun ProfileHeader(profile: Profile, name: String, reveal: ProfileReveal) {
     Box {
         val pictureUrl = profile.pictureUrl
         val top = if (pictureUrl == null) 26.dp else 12.dp
         Column(Modifier.padding(start = SheetMargin, top = top, end = SheetMargin)) {
             if (pictureUrl == null) {
-                ProfileName(name, reveal)
+                NameAndLocation(name, profile.location, reveal)
             } else {
-                PhotoAndName(pictureUrl, name, reveal)
+                PhotoAndName(pictureUrl, name, profile.location, reveal)
             }
             profile.label?.let { label ->
                 Text(
@@ -146,7 +218,7 @@ private fun ProfileHeader(profile: Profile, name: String, reveal: ProfileReveal)
 
 /** The name stands beside the photo, or below it when its longest word does not fit there, as with a large font. */
 @Composable
-private fun PhotoAndName(pictureUrl: String, name: String, reveal: ProfileReveal) {
+private fun PhotoAndName(pictureUrl: String, name: String, location: Location?, reveal: ProfileReveal) {
     val style = MaterialTheme.typography.headlineLarge
     val textMeasurer = rememberTextMeasurer()
     val longestWord = remember(name, style, textMeasurer) {
@@ -170,30 +242,36 @@ private fun PhotoAndName(pictureUrl: String, name: String, reveal: ProfileReveal
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 photo()
-                ProfileName(name, reveal, Modifier.weight(1f), TextAlign.Center)
+                NameAndLocation(name, location, reveal, Modifier.weight(1f), Alignment.CenterHorizontally)
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(PhotoGap)) {
                 photo()
-                ProfileName(name, reveal)
+                NameAndLocation(name, location, reveal)
             }
         }
     }
 }
 
 @Composable
-private fun ProfileName(
+private fun NameAndLocation(
     name: String,
+    location: Location?,
     reveal: ProfileReveal,
     modifier: Modifier = Modifier,
-    textAlign: TextAlign = TextAlign.Start,
+    alignment: Alignment.Horizontal = Alignment.Start,
 ) {
-    Text(
-        name,
-        modifier
-            .graphicsLayer { alpha = reveal.item(ProfileItem.Name) }
-            .semantics { heading() },
-        textAlign = textAlign,
-        style = MaterialTheme.typography.headlineLarge,
-    )
+    Column(
+        modifier.graphicsLayer { alpha = reveal.item(ProfileItem.Name) },
+        verticalArrangement = Arrangement.spacedBy(LocationGap),
+        horizontalAlignment = alignment,
+    ) {
+        Text(
+            name,
+            Modifier.semantics { heading() },
+            textAlign = if (alignment == Alignment.CenterHorizontally) TextAlign.Center else TextAlign.Start,
+            style = MaterialTheme.typography.headlineLarge,
+        )
+        location?.let { Fact(LucideIcons.MapPin, it.format()) }
+    }
 }

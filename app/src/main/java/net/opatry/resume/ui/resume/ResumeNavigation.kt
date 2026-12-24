@@ -148,7 +148,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                                 onOpenAbout = { backStack.open(Route.About) },
                             )
                         }
-                        Route.Work -> JobList(latest.jobs, listState) { backStack.open(Route.Job(it)) }
+                        Route.Work -> JobList(latest.jobs, latest.education, listState) { backStack.open(Route.Job(it)) }
                         Route.Projects -> ProjectList(latest.projects, listState) { backStack.open(Route.Project(it)) }
                         Route.Skills -> SkillList(latest.skills, listState)
                     }

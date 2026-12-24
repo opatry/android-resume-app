@@ -25,6 +25,8 @@ package net.opatry.resume.ui.component
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import net.opatry.resume.R
+import net.opatry.resume.model.Language
+import net.opatry.resume.model.Location
 import net.opatry.resume.model.MonthYear
 import net.opatry.resume.model.Period
 import java.time.YearMonth
@@ -41,3 +43,19 @@ fun Period.label(): String {
     val present = stringResource(R.string.present)
     return listOfNotNull(start?.format(), end?.format() ?: present).joinToString(" - ")
 }
+
+/** The same span without its months, for what is only worth its years. */
+fun Period.inYears(): Period = Period(start = start?.copy(month = null), end = end?.copy(month = null))
+
+/** "Nantes, France", with the country in the language of the device. */
+fun Location.format(locale: Locale = Locale.getDefault()): String {
+    val country = countryCode?.let { Locale.forLanguageTag("und-$it").getDisplayCountry(locale) }
+    return listOfNotNull(city, country?.ifEmpty { countryCode }).joinToString(", ")
+}
+
+/** "English (fluent)", or "French" alone when its fluency goes without saying. */
+fun Language.format(): String = if (fluency == null) name else "$name (${fluency.decapitalizeWord()})"
+
+/** A level such as "C1" keeps its capital. */
+private fun String.decapitalizeWord(): String =
+    if (getOrNull(1)?.isLowerCase() == true) replaceFirstChar { it.lowercase() } else this

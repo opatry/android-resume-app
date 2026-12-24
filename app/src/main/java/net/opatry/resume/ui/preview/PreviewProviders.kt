@@ -13,8 +13,10 @@ internal class ResumeProvider : PreviewParameterProvider<Resume> {
         PreviewData.resume,
         PreviewData.resume.copy(profile = PreviewData.profileWithPicture),
         PreviewData.resume.copy(profile = MinimalProfile),
-        // No jobs: the work tab is not there.
+        // No jobs: the work tab only has the education.
         PreviewData.resume.copy(jobs = emptyList()),
+        // Neither jobs nor education: the work tab is not there.
+        PreviewData.resume.copy(jobs = emptyList(), education = emptyList()),
         // No profile: the first visible section is the first tab.
         PreviewData.resume.copy(profile = null),
         // One section only: no bottom bar.
