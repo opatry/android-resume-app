@@ -104,9 +104,9 @@ private fun PaperBarPreview() {
     MyResumeTheme {
         PaperBar(
             items = listOf(
-                PaperBarItem("Profile", LucideIcons.User),
-                PaperBarItem("Work", LucideIcons.Briefcase),
-                PaperBarItem("Skills", LucideIcons.Wrench),
+                PaperBarItem("Profile", LucideIcons.IdCard),
+                PaperBarItem("Career", LucideIcons.Route),
+                PaperBarItem("Skills", LucideIcons.Shapes),
             ),
             selectedIndex = 1,
             onSelect = {},

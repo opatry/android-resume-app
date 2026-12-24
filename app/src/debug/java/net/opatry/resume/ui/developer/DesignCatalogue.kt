@@ -128,9 +128,9 @@ fun LazyListScope.designCatalogue() {
             var selected by remember { mutableIntStateOf(0) }
             PaperBar(
                 items = listOf(
-                    PaperBarItem(stringResource(R.string.catalogue_bar_profile), LucideIcons.Info),
-                    PaperBarItem(stringResource(R.string.catalogue_bar_work), LucideIcons.Briefcase),
-                    PaperBarItem(stringResource(R.string.catalogue_bar_skills), LucideIcons.Wrench),
+                    PaperBarItem(stringResource(R.string.catalogue_bar_profile), LucideIcons.IdCard),
+                    PaperBarItem(stringResource(R.string.catalogue_bar_work), LucideIcons.Route),
+                    PaperBarItem(stringResource(R.string.catalogue_bar_skills), LucideIcons.Shapes),
                 ),
                 selectedIndex = selected,
                 onSelect = { selected = it },

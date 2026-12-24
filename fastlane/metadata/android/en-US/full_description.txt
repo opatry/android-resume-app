@@ -4,7 +4,7 @@ Every screen is a sheet of digital paper on a desk. Sheets slide, turn and fall 
 
 WHAT YOU WILL FIND
 • Profile: who I am and what I do, in a few lines
-• Work: the companies and roles of my career
+• Career: the companies I worked for and the roles I held
 • Projects: the apps I have been involved in, with links to learn more
 • Skills: from Kotlin and Jetpack Compose to coaching and team leadership
 • Get in touch: my website and social profiles, one tap away
