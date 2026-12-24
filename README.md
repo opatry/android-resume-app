@@ -78,11 +78,6 @@ The resume itself is hosted on [JSON Resume](https://jsonresume.org), which also
   - Unit tests and App release build (`.github/workflows/build.yml`)
   - Play Store publish (`.github/workflows/play-store-publish.yml`)
 
-## Play Store
-
-Releases are published by the `Play Store publish` workflow (manual dispatch): it computes the version code (`9 + run number`), builds the release AAB, tags `v<version>` on request, then runs `_ci/playstore.sh` (fastlane `supply`, configuration in `fastlane/`).
-Locally, build a bundle with `./gradlew :app:bundleRelease`; publishing from a dev machine is discouraged, prefer the workflow.
-
 # License
 
 The MIT license below covers the source code. It does not cover company and product logos, which belong to their owners.
