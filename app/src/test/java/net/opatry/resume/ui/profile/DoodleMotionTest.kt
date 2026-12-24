@@ -30,10 +30,10 @@ class DoodleMotionTest {
     @Test
     fun `given a long and a short stroke, when the pen is half way, then only the long one should have started`() {
         // Given
-        val lengths = listOf(30f, 10f)
+        val efforts = listOf(30f, 10f)
 
         // When
-        val drawn = DoodleMotion.drawn(progress = 0.5f, lengths)
+        val drawn = DoodleMotion.drawn(progress = 0.5f, efforts)
 
         // Then
         assertEquals(listOf(0.667f, 0f), drawn.rounded())
@@ -42,10 +42,10 @@ class DoodleMotionTest {
     @Test
     fun `given a first stroke is done, when the pen goes on, then it should stay whole while the next one grows`() {
         // Given
-        val lengths = listOf(30f, 10f)
+        val efforts = listOf(30f, 10f)
 
         // When
-        val drawn = DoodleMotion.drawn(progress = 0.875f, lengths)
+        val drawn = DoodleMotion.drawn(progress = 0.875f, efforts)
 
         // Then
         assertEquals(listOf(1f, 0.5f), drawn.rounded())
@@ -54,10 +54,10 @@ class DoodleMotionTest {
     @Test
     fun `given animations are off, when Compose jumps to the end, then every stroke should be whole`() {
         // Given
-        val lengths = listOf(31.7f, 4.1f, 40.3f)
+        val efforts = listOf(31.7f, 4.1f, 40.3f)
 
         // When
-        val drawn = DoodleMotion.drawn(progress = 1f, lengths)
+        val drawn = DoodleMotion.drawn(progress = 1f, efforts)
 
         // Then
         assertEquals(listOf(1f, 1f, 1f), drawn.rounded())
@@ -66,10 +66,10 @@ class DoodleMotionTest {
     @Test
     fun `given a clean photo, when the pen has not started, then no stroke should show`() {
         // Given
-        val lengths = listOf(30f, 10f)
+        val efforts = listOf(30f, 10f)
 
         // When
-        val drawn = DoodleMotion.drawn(progress = 0f, lengths)
+        val drawn = DoodleMotion.drawn(progress = 0f, efforts)
 
         // Then
         assertEquals(listOf(0f, 0f), drawn.rounded())
