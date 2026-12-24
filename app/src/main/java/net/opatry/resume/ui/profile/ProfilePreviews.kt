@@ -2,10 +2,12 @@ package net.opatry.resume.ui.profile
 
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import net.opatry.resume.designsystem.theme.MyResumeTheme
 import net.opatry.resume.model.Profile
+import net.opatry.resume.ui.component.HeaderPin
 import net.opatry.resume.ui.preview.PreviewData
 import net.opatry.resume.ui.preview.ProfileProvider
 
@@ -15,7 +17,7 @@ private fun ProfileSectionPreview(@PreviewParameter(ProfileProvider::class) prof
     MyResumeTheme {
         ProfileSection(
             profile = profile,
-            listState = rememberLazyListState(),
+            pin = rememberPin(),
             reveal = ProfileReveal(isDone = true),
             onOpenLink = {},
             onOpenAbout = {},
@@ -29,7 +31,7 @@ private fun ProfileLargeFontPreview() {
     MyResumeTheme {
         ProfileSection(
             profile = PreviewData.profileWithPicture,
-            listState = rememberLazyListState(),
+            pin = rememberPin(),
             reveal = ProfileReveal(isDone = true),
             onOpenLink = {},
             onOpenAbout = {},
@@ -43,7 +45,7 @@ private fun ProfileLandscapePreview() {
     MyResumeTheme {
         ProfileSection(
             profile = PreviewData.profileWithPicture,
-            listState = rememberLazyListState(),
+            pin = rememberPin(),
             reveal = ProfileReveal(isDone = true),
             onOpenLink = {},
             onOpenAbout = {},
@@ -66,4 +68,10 @@ private fun ContactSheetPreview(@PreviewParameter(ProfileProvider::class) profil
     MyResumeTheme {
         ContactSheet(profile = profile, onOpenLink = {}, onDismiss = {})
     }
+}
+
+@Composable
+private fun rememberPin(): HeaderPin {
+    val listState = rememberLazyListState()
+    return remember(listState) { HeaderPin(listState) }
 }
