@@ -3,11 +3,11 @@ I am Olivier Patry, Android tech lead and engineering manager. This app is my re
 Every screen is a sheet of digital paper on a desk. Sheets slide, turn and fall off as you browse, and a folded corner means you can dismiss them.
 
 WHAT YOU WILL FIND
-• Profile: who I am and what I do, in a few lines
-• Career: the companies I worked for and the roles I held
+• Profile: who I am, what I do and what I like outside work, in a few lines
+• Career: the companies I worked for, the roles I held and my education
 • Projects: the apps I have been involved in, with links to learn more
 • Skills: from Kotlin and Jetpack Compose to coaching and team leadership
-• Get in touch: my website and social profiles, one tap away
+• Follow me: my social profiles and website, one tap away
 
 HOW IT WORKS
 • Swipe from one job or project to the next, like turning pages

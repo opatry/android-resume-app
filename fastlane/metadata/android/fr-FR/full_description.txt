@@ -3,11 +3,11 @@ Je suis Olivier Patry, tech lead Android et engineering manager. Cette app est m
 Chaque écran est une feuille de papier numérique posée sur un bureau. Les feuilles glissent, se tournent et tombent au fil de la lecture, et un coin plié indique que vous pouvez les écarter.
 
 CE QUE VOUS Y TROUVEREZ
-• Profil : qui je suis et ce que je fais, en quelques lignes
-• Parcours : les entreprises et les postes de ma carrière
+• Profil : qui je suis, ce que je fais et ce que j’aime en dehors du travail, en quelques lignes
+• Parcours : les entreprises et les postes de ma carrière, et ma formation
 • Projets : les apps auxquelles j’ai contribué, avec des liens pour en savoir plus
 • Expertise : de Kotlin et Jetpack Compose au coaching et à la conduite d’équipe
-• Me contacter : mon site web et mes réseaux, à portée de doigt
+• Me suivre : mes réseaux et mon site web, à portée de doigt
 
 COMMENT ÇA MARCHE
 • Balayez pour passer d’un poste ou d’un projet au suivant, comme on tourne des pages

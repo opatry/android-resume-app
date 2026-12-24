@@ -1,2 +1,4 @@
-- Choix de la langue de l’application depuis l’écran À propos, indépendamment de la langue du système (Android 13 et versions ultérieures).
-- Améliorations internes générales pour de meilleures performances.
+- Le profil affiche désormais ma localisation, mes langues et mes centres d’intérêt, et le parcours ma formation.
+- Des icônes plus claires dans la barre du bas.
+- Les adresses web dans le texte d’un poste ou d’un projet s’ouvrent d’un geste, et le texte peut être sélectionné et copié.
+- Liens vers mes réseaux dans un nouvel ordre.
