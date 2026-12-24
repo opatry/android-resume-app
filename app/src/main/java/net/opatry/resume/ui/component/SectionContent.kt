@@ -40,9 +40,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -77,8 +80,15 @@ internal fun SectionContent(
     content: LazyListScope.() -> Unit,
 ) {
     val isPinned = pin?.isPinned == true
+    var headerHeight by remember { mutableIntStateOf(0) }
+    val density = LocalDensity.current
+    val titleTop = with(density) { TitleTop.roundToPx() }
+    val titleBottom = with(density) { TitleBottom.roundToPx() }
     val isHeaderGone by remember(listState, isPinned) {
-        derivedStateOf { !isPinned && listState.firstVisibleItemIndex > 0 }
+        derivedStateOf {
+            val headerOffset = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == 0 }?.offset
+            !isPinned && titleHiddenShare(headerOffset, headerHeight, titleTop, titleBottom) >= StripShare
+        }
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -104,7 +114,7 @@ internal fun SectionContent(
                 state = listState,
                 contentPadding = PaddingValues(bottom = PrintMargin + 8.dp),
             ) {
-                if (!isPinned) item { Box(measured) { header() } }
+                if (!isPinned) item { Box(measured.onSizeChanged { headerHeight = it.height }) { header() } }
                 content()
             }
         }
@@ -117,8 +127,27 @@ private fun SheetTitle(title: String) {
     Text(
         title,
         Modifier
-            .padding(start = SheetMargin, top = 26.dp, end = SheetMargin, bottom = 16.dp)
+            .padding(start = SheetMargin, top = TitleTop, end = SheetMargin, bottom = TitleBottom)
             .semantics { heading() },
         style = MaterialTheme.typography.headlineLarge,
     )
+}
+
+/** The space above and below a title in its header. */
+private val TitleTop = 26.dp
+private val TitleBottom = 16.dp
+
+/** The share of the title out of sight from which the strip takes over. */
+private const val StripShare = 0.85f
+
+/**
+ * How much of the title is out of sight, from 0 to 1. A [headerOffset] of null means the header itself has gone.
+ * The title is the header without its [titleTop] and [titleBottom] around it.
+ */
+internal fun titleHiddenShare(headerOffset: Int?, headerHeight: Int, titleTop: Int, titleBottom: Int): Float {
+    if (headerOffset == null) return 1f
+    val titleHeight = headerHeight - titleTop - titleBottom
+    if (titleHeight <= 0) return 0f
+    val hidden = -headerOffset - titleTop
+    return (hidden.toFloat() / titleHeight).coerceIn(0f, 1f)
 }
