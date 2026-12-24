@@ -91,7 +91,7 @@ Every screen is a sheet of paper on the desk (`design-system/.../paper/`, protot
 - A short message is a `PaperSnackbar`: a dark slip that `PaperSnackbarHost` slides up from the bottom edge, placed above the bottom bar. Show it with `showPaperSnackbar`, icon and action optional. It is the Material `Snackbar` under its own host, since `SnackbarHost` can only fade and grow. A `ModalPaperSheet` is another window: a slip over it needs a host inside it. Prototype: `design/snackbar.html`.
 - A question that must be answered (confirm, warn) is a `PaperDialog`, never a Material `AlertDialog`; a choice in a list is a `ModalPaperSheet`. `onConfirm` acts at once, `onDismiss` comes once the sheet has gone, whatever the answer: remove the dialog there. No screen uses it yet, only the design system catalogue.
 - External links go through `LocalUriHandler` (`LinkUriHandler`): mail to a mail app, a web link to the installed app that owns it, else a Custom Tab.
-- A web address inside the text of a job or a project is a link (`LinkedText`), even a bare domain: the platform `Linkify` finds it, so the resume needs no markup.
+- A web address inside the text of a job or a project is a link (`LinkedText`), even a bare domain: the platform `Linkify` finds it, so the resume needs no markup. A link is underlined by a slanted pen stroke and highlighted while pressed: style any other link with `paperLinkStyles` in a `LinkedText`, never with `TextDecoration`.
 - Phones only for now: no rail, no list-detail layout.
 
 ## Facts that bite
