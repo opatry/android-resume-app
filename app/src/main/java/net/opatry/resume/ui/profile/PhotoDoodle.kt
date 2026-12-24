@@ -39,21 +39,21 @@ import androidx.compose.ui.graphics.vector.PathParser
 /** The width of the photo inside its border, in the unit of the strokes below. */
 private const val VIEWPORT_WIDTH = 76f
 
-private const val GLASSES_PEN = 1.4f
-private const val MOUSTACHE_PEN = 2.6f
+private const val PEN_WIDTH = 1.4f
 
 /** Placed on the face of the actual photo, in the order a hand draws them. */
 private val DoodleStrokes = listOf(
     // Lens on the far side, then the bridge, the near lens and the arm that goes to the ear
-    GLASSES_PEN to "M27.6 38.4C27.4 34.4 25.6 33 23 33.1C19.8 33.2 18.2 35.4 18.3 39C18.4 43 20.2 45.2 23 45.1" +
+    "M27.6 38.4C27.4 34.4 25.6 33 23 33.1C19.8 33.2 18.2 35.4 18.3 39C18.4 43 20.2 45.2 23 45.1" +
         "C26 45 27.9 42.4 27.4 37.4",
-    GLASSES_PEN to "M27.5 38.2Q29 36.4 30.8 38",
-    GLASSES_PEN to "M30.6 38.6C30.8 33.8 34 32.8 37.6 32.9C42 33 44.8 35 44.6 39.2C44.4 43.8 41.4 46 37.4 45.8" +
+    "M27.5 38.2Q29 36.4 30.8 38",
+    "M30.6 38.6C30.8 33.8 34 32.8 37.6 32.9C42 33 44.8 35 44.6 39.2C44.4 43.8 41.4 46 37.4 45.8" +
         "C33 45.6 30.2 43 30.9 37.4",
-    GLASSES_PEN to "M44.6 37.8Q49 37.6 54 39.6",
-    // Each half of the moustache, from under the nose to its curl
-    MOUSTACHE_PEN to "M26.4 51C24.6 49.8 22.6 51.6 20.6 52.6C18.2 53.6 16 52.4 16.4 50.4C16.7 49.2 18.2 49.4 18 50.6",
-    MOUSTACHE_PEN to "M26.6 51C29 49.6 31.6 51.8 34.4 52.8C37.6 53.8 40.6 52.2 40.2 49.8C39.8 48.2 37.8 48.6 38.2 50.2",
+    "M44.6 37.8Q49 37.6 54 39.6",
+    // Outline of the moustache, from under the nose: over one half to its tip and back below, then the other half
+    "M26.5 50.4C24.2 48.4 21.6 49.6 19.8 51C18.4 52 17 51.6 16.6 49.6C14.6 52.6 16.6 55.2 19.8 55" +
+        "C22.8 54.8 25 54 26.6 52.8C28.8 54.4 32 55.6 35.4 55.2C39.4 54.8 42 51.8 40.2 48.4" +
+        "C39.6 50.6 37.8 51.6 35.6 50.8C32.8 49.6 29.4 48 26.3 50.6",
 )
 
 internal object DoodleMotion {
@@ -72,7 +72,7 @@ internal object DoodleMotion {
     }
 }
 
-private class PenStroke(val pen: Float, outline: Path) {
+private class PenStroke(outline: Path) {
     private val measure = PathMeasure().apply { setPath(outline, forceClosed = false) }
     private val ink = Path()
 
@@ -89,21 +89,18 @@ private class PenStroke(val pen: Float, outline: Path) {
 @Composable
 internal fun PhotoDoodle(modifier: Modifier = Modifier, progress: () -> Float) {
     val strokes = remember {
-        DoodleStrokes.map { (pen, data) -> PenStroke(pen, PathParser().parsePathString(data).toPath()) }
+        DoodleStrokes.map { PenStroke(PathParser().parsePathString(it).toPath()) }
     }
     val lengths = remember(strokes) { strokes.map(PenStroke::length) }
 
     Canvas(modifier) {
         val shares = DoodleMotion.drawn(progress(), lengths)
+        val pen = Stroke(PEN_WIDTH, cap = StrokeCap.Round, join = StrokeJoin.Round)
         scale(size.width / VIEWPORT_WIDTH, pivot = Offset.Zero) {
             strokes.forEachIndexed { index, stroke ->
                 // A stroke not started yet would leave the dot of its round cap.
                 if (shares[index] > 0f) {
-                    drawPath(
-                        stroke.trimmed(shares[index]),
-                        Color.Black,
-                        style = Stroke(stroke.pen, cap = StrokeCap.Round, join = StrokeJoin.Round),
-                    )
+                    drawPath(stroke.trimmed(shares[index]), Color.Black, style = pen)
                 }
             }
         }

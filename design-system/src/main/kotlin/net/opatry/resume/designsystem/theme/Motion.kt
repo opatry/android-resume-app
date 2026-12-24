@@ -34,6 +34,5 @@ object Motion {
     const val REVEAL_MS = 550
     const val PHOTO_FADE_MS = 700
     const val DOODLE_MS = 1400
-    const val DOODLE_REWIND_MS = 350
     const val SPLASH_EXIT_MS = 180
 }

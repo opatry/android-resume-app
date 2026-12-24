@@ -64,7 +64,7 @@ class DoodleMotionTest {
     }
 
     @Test
-    fun `given the doodle was taken away, when the rewind ends, then no ink should be left`() {
+    fun `given a clean photo, when the pen has not started, then no stroke should show`() {
         // Given
         val lengths = listOf(30f, 10f)
 
