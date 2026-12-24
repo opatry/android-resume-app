@@ -15,7 +15,7 @@ COMMENT ÇA MARCHE
 • Lisible hors ligne une fois chargé, et actualisé au retour de la connexion
 • Sans compte ni publicité
 
-L’app est en français, le contenu du CV est en anglais pour le moment.
+L’app est en français et en anglais, le contenu du CV est en français uniquement pour le moment.
 
 C’EST AUSSI MON LABO
 C’est ici que je teste des idées et que je suis les nouveautés d’Android : Kotlin, Jetpack Compose, Material 3, Navigation 3, un design system conçu pour l’app, des tests automatisés et une livraison continue sur Google Play. Le code source est sur GitHub, accessible depuis « À propos de l’app ».
