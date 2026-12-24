@@ -18,6 +18,7 @@ import net.opatry.resume.designsystem.component.ButtonIcon
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.PaperBar
 import net.opatry.resume.designsystem.paper.PaperBarItem
+import net.opatry.resume.designsystem.paper.PaperDialogSheet
 import net.opatry.resume.designsystem.theme.MyResumeTheme
 
 @Preview(name = "Buttons", showBackground = true)
@@ -78,6 +79,22 @@ private fun PaperProgressBarPreview() {
 private fun PaperSnackbarPreview() {
     MyResumeTheme {
         PaperSnackbar(message = "The resume is not up to date.")
+    }
+}
+
+@Preview(name = "Dialog", showBackground = true, widthDp = 390)
+@Composable
+private fun PaperDialogPreview() {
+    MyResumeTheme {
+        PaperDialogSheet(
+            title = "Reset the saved resume?",
+            text = "It is downloaded again the next time the app opens.",
+            confirmLabel = "Reset",
+            dismissLabel = "Cancel",
+            onConfirm = {},
+            onDismiss = {},
+            modifier = Modifier.padding(24.dp),
+        )
     }
 }
 

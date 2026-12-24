@@ -46,12 +46,15 @@ enum class SheetRole {
 
     /** A short task over the current screen, not a step of the back stack. Thrown up from the bottom edge. */
     Modal,
+
+    /** A question the reader must answer before going on. Comes down from the top edge, answered by its buttons. */
+    Dialog,
     ;
 
     /** A folded corner means the sheet lies over the one being read, and can be dismissed. */
     val isDismissible: Boolean
         get() = when (this) {
-            Section -> false
+            Section, Dialog -> false
             Detail, Modal -> true
         }
 }
@@ -94,6 +97,9 @@ data class SheetPose(
 object SheetMotion {
     private val ModalRest = SheetPose(rotation = -0.84f, height = 4.5.dp)
 
+    /** Leans the other way than a modal sheet, which it may lie on. */
+    private val DialogRest = SheetPose(rotation = 0.9f, height = 6.dp)
+
     /** How far a page leans while it is turned, and how far a page at rest leans back towards the one being read. */
     private const val TURN_SWING = 1.3f
     private const val PEEK_LEAN = 0.3f
@@ -124,6 +130,12 @@ object SheetMotion {
             rotation = lerp(ModalRest.rotation, 5.4f, progress),
             height = lerp(ModalRest.height, 15.dp, progress),
         )
+
+        // Its way from the top edge depends on the window: PaperDialog adds it.
+        SheetRole.Dialog -> SheetPose(
+            rotation = lerp(DialogRest.rotation, -4f, progress),
+            height = lerp(DialogRest.height, 16.dp, progress),
+        )
     }
 
     /** From out of sight (0) to rest (1). */
@@ -139,7 +151,7 @@ object SheetMotion {
             )
         }
 
-        SheetRole.Modal -> leave(role, progress = 1f - progress, side = side)
+        SheetRole.Modal, SheetRole.Dialog -> leave(role, progress = 1f - progress, side = side)
     }
 
     /** The sheet below is nudged by the one that moves over it, and is level again once it is still. */
@@ -181,7 +193,7 @@ object SheetMotion {
     /** Without a finger on the screen, a section starts and stops gently. A detail keeps its own acceleration. */
     fun ease(role: SheetRole, progress: Float): Float = when (role) {
         SheetRole.Section -> FastOutSlowInEasing.transform(progress)
-        SheetRole.Detail, SheetRole.Modal -> progress
+        SheetRole.Detail, SheetRole.Modal, SheetRole.Dialog -> progress
     }
 
     /**

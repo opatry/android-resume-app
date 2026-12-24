@@ -67,7 +67,7 @@ Rules for this codebase, for humans and agents alike. Durable project facts and 
 - Snackbar, not Toast, for in-app feedback.
 - Every screen stays usable in landscape and with the largest font: what does not fit scrolls.
 - Navigation is an event: never call a navigation callback while composing.
-- A destination states its sheet role (section, detail or modal, see "Paper sheets" in `CLAUDE.md`), never a custom transition.
+- A destination states its sheet role (section, detail, modal or dialog, see "Paper sheets" in `CLAUDE.md`), never a custom transition.
 
 ## Tests
 
