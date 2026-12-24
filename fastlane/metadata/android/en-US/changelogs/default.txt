@@ -1,2 +1,4 @@
-- Choose the app language from the About screen, independently of the system language (Android 13 and later).
-- General under-the-hood improvements for enhanced performance.
+- The profile now shows my location, languages and interests, and the career tab my education.
+- Clearer icons in the bottom bar.
+- Web addresses in the text of a job or a project open with a tap, and the text can be selected and copied.
+- Social links in a new order.
