@@ -29,7 +29,8 @@
     <string name="section_skills">Skills</string>
     <string name="back">Back to</string>
     <string name="close">Close</string>
-    <string name="get_in_touch">Get in touch</string>
+    <string name="follow_me">Follow me</string>
+    <string name="find_me_online">Find me online</string>
     <string name="profile_website">Website</string>
     <string name="about_app">About this app</string>
     <string name="about_intro_resume"><![CDATA[This app presents my resume, published online with <a href="https://jsonresume.org/">JSON Resume</a>.]]></string>

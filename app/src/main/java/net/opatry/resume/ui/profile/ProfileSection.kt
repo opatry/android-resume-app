@@ -99,7 +99,7 @@ internal fun ProfileSection(
                 ) {
                     if (hasContacts) {
                         PaperButton(onClick = { isContactOpen = true }) {
-                            Text(stringResource(R.string.get_in_touch))
+                            Text(stringResource(R.string.follow_me))
                         }
                     }
                     PaperOutlinedButton(onClick = onOpenAbout) {
