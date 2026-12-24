@@ -109,29 +109,13 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
                 ) {
                     PhotoPrint { PhotoPlaceholder(Modifier.fillMaxSize()) }
                 }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LocationGap)) {
-                    TextStrip(
-                        reveal,
-                        index = 1,
-                        ProfileItem.Name,
-                        Grey.Strong,
-                        widthFraction = 0.8f,
-                        height = 24.dp,
-                        lineHeight = typography.headlineLarge.lineHeight,
-                        modifier = Modifier.fillMaxWidth(),
-                        alignment = Alignment.Center,
-                    )
-                    TextStrip(
-                        reveal,
-                        index = 2,
-                        ProfileItem.Name,
-                        Grey.Light,
-                        widthFraction = 0.6f,
-                        height = 11.dp,
-                        lineHeight = typography.bodyLarge.lineHeight,
-                        modifier = Modifier.fillMaxWidth(),
-                        alignment = Alignment.Center,
-                    )
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Column(Modifier.fillMaxWidth(0.8f), verticalArrangement = Arrangement.spacedBy(LocationGap)) {
+                        val nameLine = typography.headlineLarge.lineHeight
+                        val locationLine = typography.bodyLarge.lineHeight
+                        TextStrip(reveal, index = 1, ProfileItem.Name, Grey.Strong, 1f, 24.dp, nameLine)
+                        TextStrip(reveal, index = 2, ProfileItem.Name, Grey.Light, 0.78f, 11.dp, locationLine)
+                    }
                 }
             }
             Column(Modifier.padding(top = 18.dp)) {
@@ -237,10 +221,9 @@ private fun TextStrip(
     height: Dp,
     lineHeight: TextUnit,
     modifier: Modifier = Modifier,
-    alignment: Alignment = Alignment.CenterStart,
 ) {
     val density = LocalDensity.current
-    Box(modifier.height(with(density) { lineHeight.toDp() }), contentAlignment = alignment) {
+    Box(modifier.height(with(density) { lineHeight.toDp() }), contentAlignment = Alignment.CenterStart) {
         Strip(reveal, index, item, grey, Modifier.fillMaxWidth(widthFraction).height(height * density.fontScale))
     }
 }

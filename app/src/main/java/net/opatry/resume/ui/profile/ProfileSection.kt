@@ -49,7 +49,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.component.PaperButton
@@ -242,7 +241,10 @@ private fun PhotoAndName(pictureUrl: String, name: String, location: Location?, 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 photo()
-                NameAndLocation(name, location, reveal, Modifier.weight(1f), Alignment.CenterHorizontally)
+                // Both lines share their left edge, and stand together in the middle of the room left by the photo.
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    NameAndLocation(name, location, reveal)
+                }
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(PhotoGap)) {
@@ -254,22 +256,14 @@ private fun PhotoAndName(pictureUrl: String, name: String, location: Location?, 
 }
 
 @Composable
-private fun NameAndLocation(
-    name: String,
-    location: Location?,
-    reveal: ProfileReveal,
-    modifier: Modifier = Modifier,
-    alignment: Alignment.Horizontal = Alignment.Start,
-) {
+private fun NameAndLocation(name: String, location: Location?, reveal: ProfileReveal) {
     Column(
-        modifier.graphicsLayer { alpha = reveal.item(ProfileItem.Name) },
+        Modifier.graphicsLayer { alpha = reveal.item(ProfileItem.Name) },
         verticalArrangement = Arrangement.spacedBy(LocationGap),
-        horizontalAlignment = alignment,
     ) {
         Text(
             name,
             Modifier.semantics { heading() },
-            textAlign = if (alignment == Alignment.CenterHorizontally) TextAlign.Center else TextAlign.Start,
             style = MaterialTheme.typography.headlineLarge,
         )
         location?.let { Fact(LucideIcons.MapPin, it.format()) }
