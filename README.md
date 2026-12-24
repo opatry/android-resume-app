@@ -37,12 +37,12 @@ It is also where I test ideas and keep up with what is new in Android: Kotlin, J
 
 <div align="center">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_profile.png" alt="My resume is an app: the profile" width="24%">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_work.png" alt="My career so far: the jobs" width="24%">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_work.png" alt="My career so far: the companies and roles" width="24%">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_projects.png" alt="Apps I’ve been involved in: the projects" width="24%">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_browse.png" alt="Browse it like paper: from one project to the next" width="24%">
 <br>
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_skills.png" alt="From Kotlin to coaching: the skills" width="24%">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_contact.png" alt="Let’s talk: the contact sheet" width="24%">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_contact.png" alt="Follow me: the social links and the website" width="24%">
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_about.png" alt="It’s also my Android lab: about the app" width="24%">
 </div>
 

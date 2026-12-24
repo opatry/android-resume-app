@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const CAPTURES = [
   "profile", "work", "projects", "skills", // the four tabs, not scrolled
   "h2go", "taskfolio", // the details of these projects
-  "contact", // the profile with its "Get in touch" sheet open
+  "contact", // the profile with its "Find me online" sheet open
   "about",
 ];
 /** The captions, line by line. Their size, and for a slip its left side and its width, follow the length of the words. */
@@ -28,7 +28,7 @@ const CAPTIONS = {
     projects: { lines: ["Apps I’ve been", "involved in"], size: 122 },
     browse: { lines: ["Browse it", "like paper"], size: 140, x: 300, width: 730 },
     skills: { lines: ["From Kotlin", "to coaching"], size: 122 },
-    contact: { lines: ["Let’s talk"], size: 215 },
+    contact: { lines: ["Follow me"], size: 200 },
     about: { lines: ["It’s also my", "Android lab"], size: 140 },
   },
   "fr-FR": {
@@ -38,7 +38,7 @@ const CAPTIONS = {
     projects: { lines: ["J’ai contribué", "à ces apps"], size: 122 },
     browse: { lines: ["À feuilleter", "comme du papier"], size: 112, x: 90, width: 940 },
     skills: { lines: ["De Kotlin", "au coaching"], size: 122 },
-    contact: { lines: ["Parlons-en"], size: 190 },
+    contact: { lines: ["Suivez-moi"], size: 185 },
     about: { lines: ["C’est aussi mon", "labo Android"], size: 122 },
   },
 };
@@ -67,9 +67,11 @@ const INK = "#25113d", CAST = "#a98acb", NIGHT = "#0b0112";
 const poly = (p) => "M" + p.map((q) => q.join(",")).join("L") + "Z";
 const path = (p, fill, extra = "") => `<path d="${poly(p)}" fill="${fill}" ${extra}/>`;
 const SHEET = [[39, 23], [1042, 23], [1042, 2186], [39, 2186]];
-const SHORT = [[39, 23], [1042, 23], [1042, 1690], [39, 1690]];
+// Cut above a heading that what lies over the sheet would only half cover: "Outside work", then "Education".
+const SHORT = [[39, 23], [1042, 23], [1042, 1450], [39, 1450]];
+const JOBS = [[39, 23], [1042, 23], [1042, 1560], [39, 1560]];
 const FOLDED = [[39, 23], [953, 23], [1042, 112], [1042, 2386], [39, 2386]];
-const MODAL = [[18, 1311], [957, 1298], [1048, 1384], [1060, 2322], [32, 2346]];
+const MODAL = [[19, 1482], [959, 1468], [1050, 1556], [1061, 2374], [33, 2396]];
 let uid = 0;
 // A sheet in picture n: x is its middle, y its top, k its scale, r its angle.
 const at = (n, x, y, k, r, dx = 0, dy = 0) => `translate(${n * 1080 + x + dx} ${y + dy}) rotate(${r}) translate(${-540 * k} 0) scale(${k})`;
@@ -94,8 +96,8 @@ const world = [
   // blank sheets that lie across the cuts
   blank(2, 40, 300, .8, 9),
   // 1 career: the sheet hangs from the top, its caption on an orange slip
-  blank(1, 640, -60, .96, 6.5), sheet("work", SHEET, 1, 600, -70, .96, 2.6),
-  slip(captions.work, 1, 1470, -4, "#b42902", "#7f63a3"),
+  blank(1, 640, -60, .96, 6.5), sheet("work", JOBS, 1, 600, -70, .96, 2.6),
+  slip(captions.work, 1, 1400, -4, "#b42902", "#7f63a3"),
   // 2 apps
   blank(2, 520, 440, .82, -7), sheet("projects", SHEET, 2, 560, 440, .8, -3.2),
   words(captions.projects, 2 * 1080 + 1000, 190, INK, "end"),
@@ -106,7 +108,7 @@ const world = [
   blank(4, 372, 400, .88, -4.6), sheet("skills", SHEET, 4, 560, 420, .78, 4),
   words(captions.skills, 4 * 1080 + 80, 180, INK),
   // 5 contact
-  sheet("profile", SHORT, 5, 520, 50, .86, 3), sheet("contact", MODAL, 5, 480, -500, .88, -3),
+  sheet("profile", SHORT, 5, 520, 50, .86, 3), sheet("contact", MODAL, 5, 480, -600, .88, -3),
   words(captions.contact, 5 * 1080 + 70, 1790, INK),
   // first and last lie on dark paper, cut on a slant
   dark([[0, 0], [1112, 0], [1048, 1920], [0, 1920]]), dark([[6450, 0], [7560, 0], [7560, 1920], [6512, 1920]]),
