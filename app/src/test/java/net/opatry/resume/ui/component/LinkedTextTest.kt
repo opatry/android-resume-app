@@ -59,6 +59,22 @@ class LinkedTextTest {
     }
 
     @Test
+    fun `given an address that ends a sentence, when it is tapped, then the full stop is not part of it`() {
+        // Given
+        val opened = mutableListOf<String>()
+        val text = "See https://example.com/a.".withLinks(listOf(4..25), styles = null) { opened += it }
+
+        // When
+        val link = text.getLinkAnnotations(0, text.length).single()
+        val clickable = link.item as LinkAnnotation.Clickable
+        clickable.linkInteractionListener?.onClick(clickable)
+
+        // Then
+        assertEquals(listOf("https://example.com/a"), opened)
+        assertEquals("https://example.com/a", text.text.substring(link.start, link.end))
+    }
+
+    @Test
     fun `given a text without address, when it is shown, then nothing in it can be tapped`() {
         // Given
         val sentence = "Kotlin, Jetpack Compose"
@@ -69,5 +85,16 @@ class LinkedTextTest {
         // Then
         assertEquals("Kotlin, Jetpack Compose", text.text)
         assertEquals(0, text.getLinkAnnotations(0, text.length).size)
+    }
+
+    @Test
+    fun `given links and lines next to each other, when underlining them, then neighbours never lean the same way`() {
+        // When
+        val firstLink = List(3) { line -> penDirection(link = 0, line) }
+        val secondLink = List(3) { line -> penDirection(link = 1, line) }
+
+        // Then
+        assertEquals(listOf(1, -1, 1), firstLink)
+        assertEquals(listOf(-1, 1, -1), secondLink)
     }
 }

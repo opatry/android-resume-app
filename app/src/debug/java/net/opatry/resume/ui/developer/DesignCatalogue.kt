@@ -72,6 +72,7 @@ import net.opatry.resume.designsystem.paper.PaperDivider
 import net.opatry.resume.designsystem.paper.PaperStrip
 import net.opatry.resume.designsystem.theme.BrandTint
 import net.opatry.resume.ui.component.KeywordChips
+import net.opatry.resume.ui.component.LinkedText
 import net.opatry.resume.ui.component.SheetMargin
 
 /**
@@ -213,6 +214,16 @@ fun LazyListScope.designCatalogue() {
             Text(stringResource(R.string.catalogue_type_title), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.catalogue_type_body), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.catalogue_type_label), style = MaterialTheme.typography.labelLarge)
+        }
+    }
+
+    item {
+        CatalogueSection(stringResource(R.string.catalogue_links)) {
+            LinkedText(
+                stringResource(R.string.catalogue_links_text),
+                onOpenLink = {},
+                style = MaterialTheme.typography.bodyLarge,
+            )
         }
     }
 

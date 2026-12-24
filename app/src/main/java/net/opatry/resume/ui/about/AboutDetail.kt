@@ -45,10 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.fromHtml
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.BuildConfig
 import net.opatry.resume.R
@@ -61,8 +58,10 @@ import net.opatry.resume.ui.component.ActionSpacing
 import net.opatry.resume.ui.component.DetailIcon
 import net.opatry.resume.ui.component.DetailList
 import net.opatry.resume.ui.component.IconLabel
+import net.opatry.resume.ui.component.LinkedText
 import net.opatry.resume.ui.component.SheetMargin
 import net.opatry.resume.ui.component.SheetRow
+import net.opatry.resume.ui.component.paperLinkStyles
 
 /**
  * The app itself: what it is for, how to write to me, where its code is, then the language, the privacy policy, the
@@ -193,16 +192,13 @@ private fun languageLabel(language: AppLanguage): Int = when (language) {
 
 @Composable
 private fun Purpose() {
-    val linkStyles = TextLinkStyles(
-        SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline),
-    )
     SelectionContainer {
         Column(
             Modifier.padding(start = SheetMargin, top = 28.dp, end = SheetMargin),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                AnnotatedString.fromHtml(stringResource(R.string.about_intro_resume), linkStyles),
+            LinkedText(
+                AnnotatedString.fromHtml(stringResource(R.string.about_intro_resume), paperLinkStyles()),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(stringResource(R.string.about_intro_lab), style = MaterialTheme.typography.bodyLarge)

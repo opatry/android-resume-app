@@ -35,6 +35,8 @@
     <string name="catalogue_type_title">Grand titre</string>
     <string name="catalogue_type_body">Grand texte</string>
     <string name="catalogue_type_label">Grand libellé</string>
+    <string name="catalogue_links">Liens</string>
+    <string name="catalogue_links_text">Une page comme example.com, ou une adresse assez longue pour passer à la ligne\u00A0: https://www.example.com/paper/page/sheet/on/the/desk.</string>
     <string name="catalogue_colors">Couleurs</string>
     <string name="catalogue_color_primary">Primaire</string>
     <string name="catalogue_color_primary_container">Conteneur primaire</string>
