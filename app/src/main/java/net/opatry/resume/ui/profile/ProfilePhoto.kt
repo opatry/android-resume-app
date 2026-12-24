@@ -23,8 +23,12 @@
 package net.opatry.resume.ui.profile
 
 import android.animation.ValueAnimator
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,10 +36,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -66,9 +78,34 @@ internal fun PhotoPrint(modifier: Modifier = Modifier, content: @Composable BoxS
     )
 }
 
+/** A double tap draws glasses and a moustache on the photo, a tap fades them out. */
 @Composable
 internal fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
-    PhotoPrint(modifier) {
+    var isDoodled by rememberSaveable { mutableStateOf(false) }
+    val drawn = remember { Animatable(if (isDoodled) 1f else 0f) }
+    val ink = remember { Animatable(1f) }
+    LaunchedEffect(isDoodled) {
+        if (isDoodled) {
+            // Asked again while the previous one fades out: start from a clean photo.
+            if (ink.value < 1f) drawn.snapTo(0f)
+            ink.snapTo(1f)
+            drawn.animateTo(1f, tween(Motion.DOODLE_MS, easing = LinearEasing))
+        } else {
+            ink.animateTo(0f, tween(Motion.STATE_FADE_MS))
+            drawn.snapTo(0f)
+        }
+    }
+
+    PhotoPrint(
+        modifier.pointerInput(isDoodled) {
+            // Waiting for a double tap delays a tap: only one of them is listened to at a time.
+            if (isDoodled) {
+                detectTapGestures(onTap = { isDoodled = false })
+            } else {
+                detectTapGestures(onDoubleTap = { isDoodled = true })
+            }
+        },
+    ) {
         PhotoPlaceholder(Modifier.fillMaxSize())
         AsyncImage(
             model = ImageRequest.Builder(LocalPlatformContext.current)
@@ -80,5 +117,6 @@ internal fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
         )
+        PhotoDoodle(Modifier.fillMaxSize().graphicsLayer { alpha = ink.value }) { drawn.value }
     }
 }
