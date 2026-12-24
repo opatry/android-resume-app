@@ -98,6 +98,14 @@ object LucideIcons {
         )
     }
 
+    val FolderOpen: ImageVector by lazy {
+        lucideIcon(
+            name = "FolderOpen",
+            autoMirror = false,
+            "m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2",
+        )
+    }
+
     val Github: ImageVector by lazy {
         lucideIcon(
             name = "Github",
@@ -128,6 +136,18 @@ object LucideIcons {
             "M19.071 19.071A10 10 0 0 1 12 22 14.5 14.5 0 0 1 8.44 8.45",
             "M2 12h10",
             "m2 2 20 20",
+        )
+    }
+
+    val IdCard: ImageVector by lazy {
+        lucideIcon(
+            name = "IdCard",
+            autoMirror = false,
+            "M16 10h2",
+            "M16 14h2",
+            "M6.17 15a3 3 0 0 1 5.66 0",
+            "M7 11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z",
+            "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2z",
         )
     }
 
@@ -182,23 +202,13 @@ object LucideIcons {
         )
     }
 
-    val Mastodon: ImageVector by lazy {
+    val Route: ImageVector by lazy {
         lucideIcon(
-            name = "Mastodon",
+            name = "Route",
             autoMirror = false,
-            "M7.500 16.500C4.500 15.800 3 13.500 3 9c0-4 3-6 9-6s9 2 9 6c0 4.800-1.500 7-4.500 7.600-3 .6-6.500.5-9-.1 0 3 2 4.500 5 4.500 1.300 0 2.500-.2 3.500-.6",
-            "M7.500 12.500V9a2.250 2.250 0 0 1 4.500 0v2V9a2.250 2.250 0 0 1 4.500 0v3.500",
-        )
-    }
-
-    val Package: ImageVector by lazy {
-        lucideIcon(
-            name = "Package",
-            autoMirror = false,
-            "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z",
-            "M12 22V12",
-            "M3.29 7 12 12 20.71 7",
-            "m7.5 4.27 9 5.15",
+            "M3 19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z",
+            "M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15",
+            "M15 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z",
         )
     }
 
@@ -211,6 +221,16 @@ object LucideIcons {
             "M6 6h.01",
             "M6 18h.01",
             "m13 6-4 6h6l-4 6",
+        )
+    }
+
+    val Shapes: ImageVector by lazy {
+        lucideIcon(
+            name = "Shapes",
+            autoMirror = false,
+            "M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z",
+            "M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-5a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1z",
+            "M14 17.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0z",
         )
     }
 
@@ -228,15 +248,6 @@ object LucideIcons {
             name = "Twitter",
             autoMirror = false,
             "M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z",
-        )
-    }
-
-    val User: ImageVector by lazy {
-        lucideIcon(
-            name = "User",
-            autoMirror = false,
-            "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2",
-            "M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z",
         )
     }
 

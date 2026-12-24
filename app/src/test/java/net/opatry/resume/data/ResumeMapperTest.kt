@@ -53,6 +53,42 @@ class ResumeMapperTest {
     }
 
     @Test
+    fun `given French text with plain spaces, when mapping the resume, then no line can start with its punctuation`() {
+        // Given
+        val wire = decode(
+            """
+            {
+              "basics": { "summary": "Mon rôle : coder" },
+              "work": [{ "summary": "Prêt ? Oui !", "highlights": ["Un ; deux"] }],
+              "projects": [{ "description": "Un style « papier » ici", "highlights": ["Banque : comptes"] }]
+            }
+            """,
+        )
+
+        // When
+        val resume = map(wire)
+
+        // Then
+        assertEquals("Mon rôle\u00A0: coder", resume.profile?.summary)
+        assertEquals("Prêt\u00A0? Oui\u00A0!", resume.jobs.single().summary)
+        assertEquals(listOf("Un\u00A0; deux"), resume.jobs.single().highlights)
+        assertEquals("Un style «\u00A0papier\u00A0» ici", resume.projects.single().description)
+        assertEquals(listOf("Banque\u00A0: comptes"), resume.projects.single().highlights)
+    }
+
+    @Test
+    fun `given text without a space before its punctuation, when mapping the resume, then it is left as written`() {
+        // Given
+        val wire = decode("""{"basics":{"summary":"My role: code, see https://ae.test. Ready? Yes!"}}""")
+
+        // When
+        val summary = map(wire).profile?.summary
+
+        // Then
+        assertEquals("My role: code, see https://ae.test. Ready? Yes!", summary)
+    }
+
+    @Test
     fun `given a job without an end date, when mapping the resume, then the job is still running`() {
         // Given
         val wire = decode("""{"work":[{"company":"Analytical Engine Co","startDate":"2019-03-01"}]}""")
