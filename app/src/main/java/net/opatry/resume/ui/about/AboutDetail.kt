@@ -65,8 +65,8 @@ import net.opatry.resume.ui.component.SheetMargin
 import net.opatry.resume.ui.component.SheetRow
 
 /**
- * The app itself: what it is for, how to write to me, where its code is, then the language, the credits, the privacy
- * policy and the developer tools.
+ * The app itself: what it is for, how to write to me, where its code is, then the language, the privacy policy, the
+ * credits and the developer tools.
  *
  * [language] is null when the system cannot keep a language for this app, so the choice is not offered.
  */
@@ -116,18 +116,18 @@ fun AboutDetail(
         item {
             SheetRow(
                 position = 1,
-                title = stringResource(R.string.about_open_source),
-                onClick = onCredits,
-                leading = { Icon(LucideIcons.Copyright, contentDescription = null) },
+                title = stringResource(R.string.about_privacy_policy),
+                onClick = { onOpenLink(privacyPolicyUrl) },
+                leading = { Icon(LucideIcons.ShieldCheck, contentDescription = null) },
+                trailing = { Icon(LucideIcons.ExternalLink, contentDescription = null) },
             )
         }
         item {
             SheetRow(
                 position = 2,
-                title = stringResource(R.string.about_privacy_policy),
-                onClick = { onOpenLink(privacyPolicyUrl) },
-                leading = { Icon(LucideIcons.ShieldCheck, contentDescription = null) },
-                trailing = { Icon(LucideIcons.ExternalLink, contentDescription = null) },
+                title = stringResource(R.string.about_open_source),
+                onClick = onCredits,
+                leading = { Icon(LucideIcons.Copyright, contentDescription = null) },
             )
         }
         if (onDeveloper != null) {

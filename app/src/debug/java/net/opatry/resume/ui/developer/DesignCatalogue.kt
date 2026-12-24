@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -61,15 +62,22 @@ import net.opatry.resume.designsystem.component.PaperProgressBar
 import net.opatry.resume.designsystem.component.PaperSnackbar
 import net.opatry.resume.designsystem.component.PaperTabs
 import net.opatry.resume.designsystem.component.PaperclipIndicator
+import net.opatry.resume.designsystem.component.StatusMessage
 import net.opatry.resume.designsystem.icon.LucideIcons
+import net.opatry.resume.designsystem.paper.ModalPaperSheet
 import net.opatry.resume.designsystem.paper.PaperBar
 import net.opatry.resume.designsystem.paper.PaperBarItem
 import net.opatry.resume.designsystem.paper.PaperDialog
 import net.opatry.resume.designsystem.paper.PaperDivider
+import net.opatry.resume.designsystem.paper.PaperStrip
 import net.opatry.resume.designsystem.theme.BrandTint
+import net.opatry.resume.ui.component.KeywordChips
 import net.opatry.resume.ui.component.SheetMargin
 
-/** Every design-system component on one list, for the developer tools. Debug builds only. */
+/**
+ * The components a screen can place, on one list, for the developer tools. Debug builds only.
+ * What holds the screens themselves (sheets, pager, pinned header) is left out: the app shows it everywhere.
+ */
 fun LazyListScope.designCatalogue() {
     item {
         CatalogueSection(stringResource(R.string.catalogue_buttons)) {
@@ -113,6 +121,33 @@ fun LazyListScope.designCatalogue() {
     }
 
     item {
+        CatalogueSection(stringResource(R.string.catalogue_modal)) {
+            var isShown by rememberSaveable { mutableStateOf(false) }
+            PaperOutlinedButton(onClick = { isShown = true }) { Text(stringResource(R.string.catalogue_modal_open)) }
+            if (isShown) {
+                ModalPaperSheet(onDismiss = { isShown = false }, dismissLabel = stringResource(R.string.close)) {
+                    Text(
+                        stringResource(R.string.catalogue_modal_text),
+                        Modifier.padding(horizontal = SheetMargin),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            }
+        }
+    }
+
+    item {
+        CatalogueSection(stringResource(R.string.catalogue_status)) {
+            // The message fills the screen it stands for: a list gives it no height of its own.
+            Box(Modifier.height(240.dp)) {
+                StatusMessage(LucideIcons.FileX, stringResource(R.string.catalogue_status_message)) {
+                    PaperOutlinedButton(onClick = {}) { Text(stringResource(R.string.catalogue_status_action)) }
+                }
+            }
+        }
+    }
+
+    item {
         CatalogueSection(stringResource(R.string.catalogue_progress)) {
             PaperProgressBar(progress = 0.4f, contentDescription = stringResource(R.string.catalogue_progress_known))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -148,6 +183,27 @@ fun LazyListScope.designCatalogue() {
                 ),
                 selectedIndex = selected,
                 onSelect = { selected = it },
+            )
+        }
+    }
+
+    item {
+        CatalogueSection(stringResource(R.string.catalogue_strip)) {
+            PaperStrip(stringResource(R.string.catalogue_bar_work), isVisible = true)
+        }
+    }
+
+    item {
+        CatalogueSection(stringResource(R.string.catalogue_chips)) {
+            KeywordChips(
+                listOf(
+                    stringResource(R.string.catalogue_bar_profile),
+                    stringResource(R.string.catalogue_bar_work),
+                    stringResource(R.string.catalogue_bar_skills),
+                    stringResource(R.string.catalogue_typography),
+                    stringResource(R.string.catalogue_colors),
+                    stringResource(R.string.catalogue_icons),
+                ),
             )
         }
     }

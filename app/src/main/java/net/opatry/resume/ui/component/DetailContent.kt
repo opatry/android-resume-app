@@ -22,7 +22,6 @@
 
 package net.opatry.resume.ui.component
 
-import android.webkit.URLUtil
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,7 +51,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.icon.LucideIcons
@@ -90,7 +88,7 @@ internal fun DetailContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             DetailHeading(parent, title, subtitle, logo, onBack)
-            summary?.let { Text(it, style = typography.bodyLarge) }
+            summary?.let { LinkedText(it, onOpenLink, style = typography.bodyLarge) }
 
             if (highlights.isNotEmpty()) {
                 Text(
@@ -191,16 +189,6 @@ private fun DetailHeading(
 private fun Highlight(highlight: String, onOpenLink: (String) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("•", style = MaterialTheme.typography.bodyLarge)
-        if (URLUtil.isNetworkUrl(highlight)) {
-            Text(
-                highlight,
-                Modifier.clickable { onOpenLink(highlight) },
-                color = MaterialTheme.colorScheme.primary,
-                textDecoration = TextDecoration.Underline,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        } else {
-            Text(highlight, style = MaterialTheme.typography.bodyLarge)
-        }
+        LinkedText(highlight, onOpenLink, style = MaterialTheme.typography.bodyLarge)
     }
 }

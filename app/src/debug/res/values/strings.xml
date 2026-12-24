@@ -15,6 +15,14 @@
     <string name="catalogue_dialog_text">It is only an example: nothing is lost, whatever the answer.</string>
     <string name="catalogue_dialog_confirm">Tear up</string>
     <string name="catalogue_dialog_dismiss">Keep</string>
+    <string name="catalogue_modal">Modal sheet</string>
+    <string name="catalogue_modal_open">Open the sheet</string>
+    <string name="catalogue_modal_text">A short task over the screen. Tap the folded corner to dismiss it.</string>
+    <string name="catalogue_status">Empty or error state</string>
+    <string name="catalogue_status_message">Nothing on this page.</string>
+    <string name="catalogue_status_action">Try again</string>
+    <string name="catalogue_strip">Section strip</string>
+    <string name="catalogue_chips">Chips</string>
     <string name="catalogue_progress">Progress</string>
     <string name="catalogue_progress_known">Known progress, 40%</string>
     <string name="catalogue_progress_unknown">Unknown wait</string>
