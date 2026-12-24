@@ -175,4 +175,25 @@ class SheetMotionTest {
         assertEquals(0f, pose.swing, 0.001f)
         assertEquals(2.5f, pose.height.value, 0.001f)
     }
+
+    @Test
+    fun `given a dialog, when it has landed, then it should lie askew, the other way than a modal sheet`() {
+        // When
+        val dialog = SheetMotion.arrive(SheetRole.Dialog, progress = 1f, side = 1)
+        val modal = SheetMotion.arrive(SheetRole.Modal, progress = 1f, side = 1)
+
+        // Then
+        assertTrue("${dialog.rotation}", dialog.rotation in 0.5f..1.5f)
+        assertTrue("${modal.rotation}", modal.rotation < 0f)
+    }
+
+    @Test
+    fun `given a dialog, when it comes down, then it should turn and its shadow shrink all the way`() {
+        // When
+        val poses = (0..10).map { SheetMotion.arrive(SheetRole.Dialog, progress = it / 10f, side = 1) }
+
+        // Then
+        assertTrue(poses.zipWithNext().all { (before, after) -> after.rotation > before.rotation })
+        assertTrue(poses.zipWithNext().all { (before, after) -> after.height < before.height })
+    }
 }

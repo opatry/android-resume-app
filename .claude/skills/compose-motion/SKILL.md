@@ -27,6 +27,7 @@ explains what changed, it does not decorate.
 | A step of a path opens | the `Detail` role: vertical, `detailSheet()` metadata |
 | Siblings of a detail are swiped | `PaperPager` in an entry with `pagedDetailSheet()` metadata |
 | A short task opens over the screen | the `Modal` role: `ModalPaperSheet` |
+| A question must be answered | the `Dialog` role: `PaperDialog` |
 
 ## Rules
 

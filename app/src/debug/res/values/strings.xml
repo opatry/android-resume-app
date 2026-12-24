@@ -9,6 +9,12 @@
     <string name="catalogue_snackbar">Snackbar</string>
     <string name="catalogue_snackbar_message">Saved to this device</string>
     <string name="catalogue_snackbar_action">Undo</string>
+    <string name="catalogue_dialog">Dialog</string>
+    <string name="catalogue_dialog_open">Open the dialog</string>
+    <string name="catalogue_dialog_title">Tear up this page?</string>
+    <string name="catalogue_dialog_text">It is only an example: nothing is lost, whatever the answer.</string>
+    <string name="catalogue_dialog_confirm">Tear up</string>
+    <string name="catalogue_dialog_dismiss">Keep</string>
     <string name="catalogue_progress">Progress</string>
     <string name="catalogue_progress_known">Known progress, 40%</string>
     <string name="catalogue_progress_unknown">Unknown wait</string>
