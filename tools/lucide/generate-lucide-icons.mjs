@@ -30,7 +30,6 @@ const ICONS = {
   mail: { name: "Mail" },
   "map-pin": { name: "MapPin" },
   linkedin: { name: "Linkedin" },
-  mastodon: { name: "Mastodon", custom: true },
   route: { name: "Route" },
   "server-crash": { name: "ServerCrash" },
   shapes: { name: "Shapes" },
