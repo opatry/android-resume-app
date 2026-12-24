@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import net.opatry.resume.R
+import net.opatry.resume.model.Education
 import net.opatry.resume.model.Job
 import net.opatry.resume.ui.component.CompanyLogo
 import net.opatry.resume.ui.component.ListLogoSize
@@ -38,7 +39,7 @@ import net.opatry.resume.ui.component.label
 internal const val JobListHeaders = 1
 
 @Composable
-fun JobList(jobs: List<Job>, listState: LazyListState, onJob: (index: Int) -> Unit) {
+fun JobList(jobs: List<Job>, education: List<Education>, listState: LazyListState, onJob: (index: Int) -> Unit) {
     // FIXME or group by company? (might be misleading if I worked for the same company multiple times)
     SectionContent(stringResource(R.string.section_work), listState) {
         itemsIndexed(jobs) { index, job ->
@@ -50,6 +51,10 @@ fun JobList(jobs: List<Job>, listState: LazyListState, onJob: (index: Int) -> Un
                 supporting = job.period?.label(),
                 leading = { CompanyLogo(job.company.orEmpty(), index, ListLogoSize) },
             )
+        }
+        if (education.isNotEmpty()) {
+            item { EducationTitle() }
+            itemsIndexed(education) { index, item -> EducationRow(index, item) }
         }
     }
 }

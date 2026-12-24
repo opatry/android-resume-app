@@ -22,10 +22,8 @@
 
 package net.opatry.resume.ui.skills
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -33,19 +31,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.R
 import net.opatry.resume.model.SkillGroup
+import net.opatry.resume.ui.component.KeywordChips
 import net.opatry.resume.ui.component.SectionContent
 import net.opatry.resume.ui.component.SheetMargin
-
-/** In degrees. Signs alternate, and the count is even, so that neighbours never lean the same way. */
-private val KeywordTilts = listOf(-1f, 0.7f, -0.5f, 1f, -0.8f, 0.4f)
-
-/** The angle of a keyword, as if laid by hand. It depends on its place only, so it never changes. */
-internal fun keywordTilt(group: Int, position: Int): Float = KeywordTilts[(group + position) % KeywordTilts.size]
 
 @Composable
 fun SkillList(skills: List<SkillGroup>, listState: LazyListState) {
@@ -56,28 +48,8 @@ fun SkillList(skills: List<SkillGroup>, listState: LazyListState) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(skill.name ?: stringResource(R.string.untitled), style = MaterialTheme.typography.titleLarge)
-                SkillKeywords(skill.keywords, group)
+                KeywordChips(skill.keywords, group = group)
             }
-        }
-    }
-}
-
-@Composable
-private fun SkillKeywords(keywords: List<String>, group: Int) {
-    FlowRow(
-        verticalArrangement = Arrangement.spacedBy(7.dp),
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-    ) {
-        keywords.forEachIndexed { position, keyword ->
-            Text(
-                keyword,
-                Modifier
-                    .graphicsLayer { rotationZ = keywordTilt(group, position) }
-                    .background(MaterialTheme.colorScheme.primaryContainer)
-                    .padding(horizontal = 9.dp, vertical = 3.dp),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                style = MaterialTheme.typography.labelLarge,
-            )
         }
     }
 }

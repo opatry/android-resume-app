@@ -141,12 +141,34 @@ object LucideIcons {
         )
     }
 
+    val Languages: ImageVector by lazy {
+        lucideIcon(
+            name = "Languages",
+            autoMirror = false,
+            "m5 8 6 6",
+            "m4 14 6-6 2-3",
+            "M2 5h12",
+            "M7 2h1",
+            "m22 22-5-10-5 10",
+            "M14 18h6",
+        )
+    }
+
     val Mail: ImageVector by lazy {
         lucideIcon(
             name = "Mail",
             autoMirror = false,
             "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7",
             "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2z",
+        )
+    }
+
+    val MapPin: ImageVector by lazy {
+        lucideIcon(
+            name = "MapPin",
+            autoMirror = false,
+            "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0",
+            "M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0z",
         )
     }
 
