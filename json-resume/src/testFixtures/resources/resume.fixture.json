@@ -17,10 +17,9 @@
       "region": "Somewhere"
     },
     "profiles": [
-      { "network": "LinkedIn", "username": "jdoe", "url": "https://example.com/linkedin/jdoe" },
       { "network": "Twitter", "username": "jdoe", "url": "https://example.com/twitter/jdoe" },
-      { "network": "Github", "username": "jdoe", "url": "https://example.com/github/jdoe" },
-      { "network": "Mastodon", "username": "example.com/@jdoe", "url": "https://example.com/@jdoe" }
+      { "network": "LinkedIn", "username": "jdoe", "url": "https://example.com/linkedin/jdoe" },
+      { "network": "Github", "username": "jdoe", "url": "https://example.com/github/jdoe" }
     ]
   },
   "work": [
