@@ -56,10 +56,10 @@ private val Route.Section.label: Int
 
 private val Route.Section.icon: ImageVector
     get() = when (this) {
-        Route.Profile -> LucideIcons.User
-        Route.Work -> LucideIcons.Briefcase
-        Route.Projects -> LucideIcons.Package
-        Route.Skills -> LucideIcons.Wrench
+        Route.Profile -> LucideIcons.IdCard
+        Route.Work -> LucideIcons.Route
+        Route.Projects -> LucideIcons.FolderOpen
+        Route.Skills -> LucideIcons.Shapes
     }
 
 /**
