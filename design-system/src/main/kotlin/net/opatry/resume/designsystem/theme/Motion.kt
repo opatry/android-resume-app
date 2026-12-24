@@ -33,6 +33,6 @@ object Motion {
     const val STATE_FADE_MS = 300
     const val REVEAL_MS = 550
     const val PHOTO_FADE_MS = 700
-    const val DOODLE_MS = 1400
+    const val DOODLE_MS = 1800
     const val SPLASH_EXIT_MS = 180
 }
