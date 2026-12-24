@@ -202,15 +202,6 @@ object LucideIcons {
         )
     }
 
-    val Mastodon: ImageVector by lazy {
-        lucideIcon(
-            name = "Mastodon",
-            autoMirror = false,
-            "M7.500 16.500C4.500 15.800 3 13.500 3 9c0-4 3-6 9-6s9 2 9 6c0 4.800-1.500 7-4.500 7.600-3 .6-6.500.5-9-.1 0 3 2 4.500 5 4.500 1.300 0 2.500-.2 3.500-.6",
-            "M7.500 12.500V9a2.250 2.250 0 0 1 4.500 0v2V9a2.250 2.250 0 0 1 4.500 0v3.500",
-        )
-    }
-
     val Route: ImageVector by lazy {
         lucideIcon(
             name = "Route",

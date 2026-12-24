@@ -54,14 +54,18 @@ internal fun ContactSheet(profile: Profile, onOpenLink: (String) -> Unit, onDism
             style = MaterialTheme.typography.headlineSmall,
         )
         Column {
-            profile.websiteUrl?.let { website ->
-                ContactRow(position = 0, stringResource(R.string.profile_website), LucideIcons.Globe) {
-                    onOpenLink(website)
+            profile.links.forEachIndexed { index, link ->
+                ContactRow(position = index, link.network, socialNetworkIcon(link.network) ?: LucideIcons.Globe) {
+                    onOpenLink(link.url)
                 }
             }
-            profile.links.forEachIndexed { index, link ->
-                ContactRow(position = index + 1, link.network, socialNetworkIcon(link.network) ?: LucideIcons.Globe) {
-                    onOpenLink(link.url)
+            profile.websiteUrl?.let { website ->
+                ContactRow(
+                    position = profile.links.size,
+                    label = stringResource(R.string.profile_website),
+                    icon = LucideIcons.Globe,
+                ) {
+                    onOpenLink(website)
                 }
             }
         }
