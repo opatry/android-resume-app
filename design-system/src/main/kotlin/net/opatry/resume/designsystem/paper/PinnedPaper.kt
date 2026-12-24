@@ -35,8 +35,8 @@ import net.opatry.resume.designsystem.theme.PaperShadow
 
 private val LiftedHeight = 5.dp
 
-/** The bottom edge is cut by hand, like the other pieces of paper. */
-private val EdgeSlant = 2.dp
+/** The bottom edge is cut by hand, like the other pieces of paper: a little higher on the left. */
+private val EdgeSlant = 3.dp
 
 /**
  * A piece of paper that stays at the top of its sheet while the rest slides under it. At rest, with a [lift] of 0, it
@@ -52,8 +52,8 @@ fun Modifier.pinnedPaper(lift: DrawScope.() -> Float): Modifier {
         val shadow = LiftedHeight.toPx() * lifted
         val paper = Path().apply {
             lineTo(size.width, 0f)
-            lineTo(size.width, size.height - EdgeSlant.toPx())
-            lineTo(0f, size.height)
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height - EdgeSlant.toPx())
             close()
         }
         // Straight down: to the side, it would fall on the desk, which the sheet already shades.
