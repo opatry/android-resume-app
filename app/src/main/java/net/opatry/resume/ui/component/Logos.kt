@@ -100,6 +100,5 @@ fun socialNetworkIcon(network: String): ImageVector? = when {
     network.equals("twitter", ignoreCase = true) -> LucideIcons.Twitter
     network.equals("github", ignoreCase = true) -> LucideIcons.Github
     network.equals("linkedin", ignoreCase = true) -> LucideIcons.Linkedin
-    network.equals("mastodon", ignoreCase = true) -> LucideIcons.Mastodon
     else -> null
 }

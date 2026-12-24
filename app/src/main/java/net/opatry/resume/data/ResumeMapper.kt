@@ -60,7 +60,7 @@ private fun JsonResume.Basics.toProfile(
 ) = Profile(
     name = name,
     label = label,
-    summary = summary,
+    summary = summary?.withUnbreakableSpaces(),
     pictureUrl = picture,
     websiteUrl = website,
     email = email,
@@ -96,12 +96,17 @@ private fun JsonResume.Education.toEducation(onUnreadableDate: (DateTimeExceptio
 /** JSON Resume editors write a field left empty as "". */
 private fun String?.orNullIfBlank(): String? = takeUnless { it.isNullOrBlank() }
 
+private val BreakableFrenchSpace = Regex(" (?=[;:?!»])|(?<=«) ")
+
+/** French puts a space before these signs and inside quotes. Resumes are typed with a plain one, where a line can break. */
+private fun String.withUnbreakableSpaces(): String = replace(BreakableFrenchSpace, "\u00A0")
+
 private fun JsonResume.Work.toJob(onUnreadableDate: (DateTimeException) -> Unit) = Job(
     company = company,
     position = position,
     period = periodOf(startDate, endDate, onUnreadableDate),
-    summary = summary,
-    highlights = highlights.orEmpty(),
+    summary = summary?.withUnbreakableSpaces(),
+    highlights = highlights.orEmpty().map { it.withUnbreakableSpaces() },
     websiteUrl = website,
 )
 
@@ -109,8 +114,8 @@ private fun JsonResume.Project.linksTo(project: OwnProjectUrl) = url?.trimEnd('/
 
 private fun JsonResume.Project.toProject(onUnreadableDate: (DateTimeException) -> Unit) = Project(
     name = name,
-    description = description,
-    highlights = highlights.orEmpty(),
+    description = description?.withUnbreakableSpaces(),
+    highlights = highlights.orEmpty().map { it.withUnbreakableSpaces() },
     period = periodOf(startDate, endDate, onUnreadableDate),
     url = url,
 )

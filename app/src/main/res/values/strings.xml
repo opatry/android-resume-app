@@ -24,7 +24,7 @@
     <string name="app_name">My Resume</string>
 
     <string name="section_profile">Profile</string>
-    <string name="section_work">Work</string>
+    <string name="section_work">Career</string>
     <string name="section_projects">Projects</string>
     <string name="section_skills">Skills</string>
     <string name="back">Back to</string>
