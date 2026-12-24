@@ -78,6 +78,7 @@ Every screen is a sheet of paper on the desk (`design-system/.../paper/`, protot
 | `Section` | a peer, such as a tab | horizontal, slides aside | no | `sectionSheet(order)` metadata |
 | `Detail` | one step deeper, in the back stack | vertical, tossed on, falls off on back | yes, tap to dismiss | `detailSheet()` metadata, or `pagedDetailSheet()` with a `PaperPager` when it has siblings |
 | `Modal` | a short task over the screen, not in the back stack | thrown up from the bottom edge, rests askew | yes, tap to dismiss | `ModalPaperSheet` |
+| `Dialog` | a question to answer before going on, not in the back stack | comes down from the top edge, rests askew | no, its buttons answer | `PaperDialog` |
 
 - `PaperNavDisplay` applies the roles and predictive back. `SheetMotion` holds the movements as pure functions of a progress, so a gesture can seek them.
 - Jobs and projects are paged: one sheet per item, side by side on the desk, following the finger (`SheetMotion.turn`). The opened sheet lands alone, then the edges of the previous and next ones slip in; on back they withdraw first. The route keeps the item that was opened, the page being read lives in the `PagerState`.
@@ -86,6 +87,7 @@ Every screen is a sheet of paper on the desk (`design-system/.../paper/`, protot
 - Tabs inside a sheet are `PaperTabs` (the Material tab row over a paper divider, text only). `PaperBar` stays the bottom bar of the sections.
 - What sticks out of a section, such as the paperclip, is also drawn in the `pile` slot of `PaperNavDisplay`, so it does not pop in when that section comes back.
 - A short message is a `PaperSnackbar`: a dark slip that `PaperSnackbarHost` slides up from the bottom edge, placed above the bottom bar. Show it with `showPaperSnackbar`, icon and action optional. It is the Material `Snackbar` under its own host, since `SnackbarHost` can only fade and grow. A `ModalPaperSheet` is another window: a slip over it needs a host inside it. Prototype: `design/snackbar.html`.
+- A question that must be answered (confirm, warn) is a `PaperDialog`, never a Material `AlertDialog`; a choice in a list is a `ModalPaperSheet`. `onConfirm` acts at once, `onDismiss` comes once the sheet has gone, whatever the answer: remove the dialog there. No screen uses it yet, only the design system catalogue.
 - External links go through `LocalUriHandler` (`LinkUriHandler`): mail to a mail app, a web link to the installed app that owns it, else a Custom Tab.
 - Phones only for now: no rail, no list-detail layout.
 
