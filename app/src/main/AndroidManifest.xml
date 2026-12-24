@@ -57,6 +57,8 @@
             <data android:scheme="mailto" />
         </intent>
         <package android:name="com.github.android" />
+        <package android:name="com.twitter.android" />
+        <package android:name="com.linkedin.android" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
