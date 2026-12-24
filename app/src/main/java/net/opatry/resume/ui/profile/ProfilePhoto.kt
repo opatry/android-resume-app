@@ -46,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.DpSize
@@ -56,8 +57,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import net.opatry.resume.designsystem.theme.Motion
 import net.opatry.resume.designsystem.theme.PaperShadow
-import kotlin.math.abs
-import kotlin.math.roundToInt
 
 internal val PhotoGap = 16.dp
 
@@ -79,17 +78,22 @@ internal fun PhotoPrint(modifier: Modifier = Modifier, content: @Composable BoxS
     )
 }
 
-/** A double tap draws glasses and a moustache on the photo, a tap takes them away. */
+/** A double tap draws glasses and a moustache on the photo, a tap fades them out. */
 @Composable
 internal fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
     var isDoodled by rememberSaveable { mutableStateOf(false) }
-    val doodle = remember { Animatable(if (isDoodled) 1f else 0f) }
+    val drawn = remember { Animatable(if (isDoodled) 1f else 0f) }
+    val ink = remember { Animatable(1f) }
     LaunchedEffect(isDoodled) {
-        val target = if (isDoodled) 1f else 0f
-        val whole = if (isDoodled) Motion.DOODLE_MS else Motion.DOODLE_REWIND_MS
-        // Interrupted half way, the pen keeps the same speed over what is left.
-        val duration = (whole * abs(target - doodle.value)).roundToInt()
-        doodle.animateTo(target, tween(duration, easing = LinearEasing))
+        if (isDoodled) {
+            // Asked again while the previous one fades out: start from a clean photo.
+            if (ink.value < 1f) drawn.snapTo(0f)
+            ink.snapTo(1f)
+            drawn.animateTo(1f, tween(Motion.DOODLE_MS, easing = LinearEasing))
+        } else {
+            ink.animateTo(0f, tween(Motion.STATE_FADE_MS))
+            drawn.snapTo(0f)
+        }
     }
 
     PhotoPrint(
@@ -113,6 +117,6 @@ internal fun ProfilePhoto(pictureUrl: String, modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
         )
-        PhotoDoodle(Modifier.fillMaxSize()) { doodle.value }
+        PhotoDoodle(Modifier.fillMaxSize().graphicsLayer { alpha = ink.value }) { drawn.value }
     }
 }
