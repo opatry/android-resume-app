@@ -9,6 +9,12 @@
     <string name="catalogue_snackbar">Snackbar</string>
     <string name="catalogue_snackbar_message">Enregistré sur cet appareil</string>
     <string name="catalogue_snackbar_action">Annuler</string>
+    <string name="catalogue_dialog">Boîte de dialogue</string>
+    <string name="catalogue_dialog_open">Ouvrir la boîte de dialogue</string>
+    <string name="catalogue_dialog_title">Déchirer cette page\u00A0?</string>
+    <string name="catalogue_dialog_text">Ce n’est qu’un exemple\u00A0: rien n’est perdu, quelle que soit la réponse.</string>
+    <string name="catalogue_dialog_confirm">Déchirer</string>
+    <string name="catalogue_dialog_dismiss">Garder</string>
     <string name="catalogue_progress">Progression</string>
     <string name="catalogue_progress_known">Progression connue, 40\u00A0%</string>
     <string name="catalogue_progress_unknown">Attente indéterminée</string>

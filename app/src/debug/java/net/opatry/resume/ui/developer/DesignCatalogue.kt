@@ -41,7 +41,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +64,7 @@ import net.opatry.resume.designsystem.component.PaperclipIndicator
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.PaperBar
 import net.opatry.resume.designsystem.paper.PaperBarItem
+import net.opatry.resume.designsystem.paper.PaperDialog
 import net.opatry.resume.designsystem.paper.PaperDivider
 import net.opatry.resume.designsystem.theme.BrandTint
 import net.opatry.resume.ui.component.SheetMargin
@@ -89,6 +92,23 @@ fun LazyListScope.designCatalogue() {
                 icon = LucideIcons.Info,
                 actionLabel = stringResource(R.string.catalogue_snackbar_action),
             )
+        }
+    }
+
+    item {
+        CatalogueSection(stringResource(R.string.catalogue_dialog)) {
+            var isShown by rememberSaveable { mutableStateOf(false) }
+            PaperOutlinedButton(onClick = { isShown = true }) { Text(stringResource(R.string.catalogue_dialog_open)) }
+            if (isShown) {
+                PaperDialog(
+                    title = stringResource(R.string.catalogue_dialog_title),
+                    text = stringResource(R.string.catalogue_dialog_text),
+                    confirmLabel = stringResource(R.string.catalogue_dialog_confirm),
+                    onConfirm = {},
+                    onDismiss = { isShown = false },
+                    dismissLabel = stringResource(R.string.catalogue_dialog_dismiss),
+                )
+            }
         }
     }
 
