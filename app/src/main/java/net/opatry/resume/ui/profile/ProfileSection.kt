@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -57,6 +56,7 @@ import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.model.Location
 import net.opatry.resume.model.Profile
 import net.opatry.resume.ui.component.ActionSpacing
+import net.opatry.resume.ui.component.HeaderPin
 import net.opatry.resume.ui.component.IconLabel
 import net.opatry.resume.ui.component.KeywordChips
 import net.opatry.resume.ui.component.SectionContent
@@ -67,13 +67,16 @@ import net.opatry.resume.ui.component.format
 /** Between the name and the location below it. */
 internal val LocationGap = 4.dp
 
+/** Below the photo, on the paper that stays in place while the rest scrolls. */
+private val PinnedMargin = 10.dp
+
 /** Above the interests: they start another part of the profile. */
 internal val InterestsSpacing = 28.dp
 
 @Composable
 internal fun ProfileSection(
     profile: Profile,
-    listState: LazyListState,
+    pin: HeaderPin,
     reveal: ProfileReveal,
     onOpenLink: (String) -> Unit,
     onOpenAbout: () -> Unit,
@@ -85,9 +88,27 @@ internal fun ProfileSection(
     Box {
         SectionContent(
             title = name,
-            listState = listState,
+            listState = pin.listState,
+            // Only a clipped photo has to stay: a name alone scrolls away like the title of any section.
+            pin = pin.takeIf { profile.pictureUrl != null },
             header = { ProfileHeader(profile, name, reveal) },
         ) {
+            profile.label?.let { label ->
+                item {
+                    Text(
+                        label,
+                        Modifier
+                            .graphicsLayer { alpha = reveal.item(ProfileItem.JobTitle) }
+                            .padding(
+                                start = SheetMargin,
+                                top = if (profile.pictureUrl == null) 4.dp else 18.dp - PinnedMargin,
+                                end = SheetMargin,
+                            ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }
+            }
             profile.summary?.let { summary ->
                 item {
                     Text(
@@ -130,7 +151,7 @@ internal fun ProfileSection(
                 }
             }
         }
-        if (profile.pictureUrl != null) ClipBend(listState, Modifier.fadeWithOverhang(reveal::picture))
+        if (profile.pictureUrl != null) ClipBend(pin, Modifier.fadeWithOverhang(reveal::picture))
     }
 
     if (isContactOpen) {
@@ -192,21 +213,12 @@ private fun ProfileHeader(profile: Profile, name: String, reveal: ProfileReveal)
     Box {
         val pictureUrl = profile.pictureUrl
         val top = if (pictureUrl == null) 26.dp else 12.dp
-        Column(Modifier.padding(start = SheetMargin, top = top, end = SheetMargin)) {
+        val bottom = if (pictureUrl == null) 0.dp else PinnedMargin
+        Box(Modifier.padding(start = SheetMargin, top = top, end = SheetMargin, bottom = bottom)) {
             if (pictureUrl == null) {
                 NameAndLocation(name, profile.location, reveal)
             } else {
                 PhotoAndName(pictureUrl, name, profile.location, reveal)
-            }
-            profile.label?.let { label ->
-                Text(
-                    label,
-                    Modifier
-                        .graphicsLayer { alpha = reveal.item(ProfileItem.JobTitle) }
-                        .padding(top = if (pictureUrl == null) 4.dp else 18.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleLarge,
-                )
             }
         }
         if (pictureUrl != null) {
@@ -240,7 +252,8 @@ private fun PhotoAndName(pictureUrl: String, name: String, location: Location?, 
                 horizontalArrangement = Arrangement.spacedBy(PhotoGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                photo()
+                // The clip holds it to the top edge, however tall the text beside it.
+                Box(Modifier.align(Alignment.Top)) { photo() }
                 // Both lines share their left edge, and stand together in the middle of the room left by the photo.
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     NameAndLocation(name, location, reveal)

@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.ui.component.ActionSpacing
+import net.opatry.resume.ui.component.HeaderPin
 import net.opatry.resume.ui.component.SheetMargin
 import net.opatry.resume.ui.component.fadeWithOverhang
 
@@ -104,6 +106,7 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
             ) {
                 Box(
                     Modifier
+                        .align(Alignment.Top)
                         .fadeWithOverhang { if (isPictureShown) 0f else printAlpha() }
                         .padding(start = 6.dp),
                 ) {
@@ -188,7 +191,8 @@ internal fun ProfileSkeleton(reveal: ProfileReveal, isPictureShown: Boolean, mod
         }
         if (!isPictureShown) {
             ClipLoop(Modifier.fadeWithOverhang(printAlpha))
-            ClipBend(rememberLazyListState(), Modifier.fadeWithOverhang(printAlpha))
+            val listState = rememberLazyListState()
+            ClipBend(remember { HeaderPin(listState) }, Modifier.fadeWithOverhang(printAlpha))
         }
     }
 }
