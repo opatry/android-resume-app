@@ -22,8 +22,15 @@
 
 package net.opatry.resume.di
 
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.preferencesDataStore
 import net.opatry.json.resume.JsonResumeClient
 import net.opatry.resume.R
+import net.opatry.resume.data.EnglishNoticeRepository
 import net.opatry.resume.data.OwnProjectUrl
 import net.opatry.resume.data.ResumeCache
 import net.opatry.resume.data.ResumeRepository
@@ -41,7 +48,14 @@ val resumeModule = module {
     single { OwnProjectUrl(androidContext().getString(R.string.github_url)) }
     single { ResumeCache(File(androidContext().filesDir, RESUME_CACHE_FILE)) }
     single { create(::ResumeRepository) }
+    single { EnglishNoticeRepository(store = androidContext().noticeStore, now = { System.currentTimeMillis() }) }
     viewModel { create(::ResumeViewModel) }
 }
 
 private const val RESUME_CACHE_FILE = "resume.json"
+
+// A corrupt file reads as nothing saved: the notice shows once more, which is harmless next to a lost app start.
+private val Context.noticeStore: DataStore<Preferences> by preferencesDataStore(
+    name = "notices",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
