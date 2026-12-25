@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -81,16 +82,26 @@ import net.opatry.resume.designsystem.theme.Motion
 import net.opatry.resume.model.ResumeFailure
 import net.opatry.resume.presentation.navigation.Route
 import net.opatry.resume.presentation.resume.ResumeUiState
+import net.opatry.resume.data.PlayAppUpdates
 import net.opatry.resume.presentation.resume.ResumeViewModel
+import net.opatry.resume.presentation.update.AppUpdateController
+import net.opatry.resume.presentation.update.AppUpdateUiState
 import net.opatry.resume.ui.profile.ProfileReveal
 import net.opatry.resume.ui.profile.ProfileSkeleton
+import net.opatry.resume.ui.update.AppUpdateEffects
+import org.koin.compose.koinInject
 import org.koin.androidx.compose.koinViewModel
 import java.util.Locale
 
 /** Entry point: owns the ViewModel and asks it to load. */
 @Composable
-fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
+fun ResumeScreen(
+    viewModel: ResumeViewModel = koinViewModel(),
+    updateController: AppUpdateController = koinInject(),
+    playUpdates: PlayAppUpdates = koinInject(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val updateState by updateController.state.collectAsStateWithLifecycle()
     val isEnglishNoticeShown by viewModel.isEnglishNoticeShown.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
@@ -103,7 +114,13 @@ fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.retryWhenBackOnline() }
     }
 
-    ResumeContent(uiState = uiState, onRetry = viewModel::loadResume)
+    AppUpdateEffects(updateController, playUpdates)
+    ResumeContent(
+        uiState = uiState,
+        onRetry = viewModel::loadResume,
+        updateState = updateState,
+        onRestartUpdate = playUpdates::complete,
+    )
 
     val isEnglish = LocalConfiguration.current.locales[0].language == Locale.ENGLISH.language
     LaunchedEffect(Unit) {
@@ -122,7 +139,12 @@ fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
 }
 
 @Composable
-fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
+fun ResumeContent(
+    uiState: ResumeUiState,
+    onRetry: () -> Unit,
+    updateState: AppUpdateUiState = AppUpdateUiState.Idle,
+    onRestartUpdate: () -> Unit = {},
+) {
     // A resume that is already there when the screen opens, as after a rotation, does not make an entrance.
     val reveal = remember { ProfileReveal(isDone = uiState is ResumeUiState.Ready) }
     var barHeight by remember { mutableStateOf(84.dp) }
@@ -135,6 +157,16 @@ fun ResumeContent(uiState: ResumeUiState, onRetry: () -> Unit) {
     LaunchedEffect(staleFailure) {
         if (staleFailure != null && staleText != null) {
             snackbars.showPaperSnackbar(staleText, icon = staleFailure.icon)
+        }
+    }
+
+    // A flexible update that has downloaded: a quick note with a way to restart, and the install goes ahead on tap.
+    val updateMessage = stringResource(R.string.update_downloaded)
+    val restartLabel = stringResource(R.string.update_restart)
+    LaunchedEffect(updateState) {
+        if (updateState == AppUpdateUiState.Downloaded) {
+            val result = snackbars.showPaperSnackbar(updateMessage, icon = LucideIcons.Info, actionLabel = restartLabel)
+            if (result == SnackbarResult.ActionPerformed) onRestartUpdate()
         }
     }
 
