@@ -69,5 +69,7 @@
     <string name="error_unreadable">Impossible de lire le CV.</string>
     <string name="error_unexpected">Un problème est survenu pendant le chargement du CV.</string>
     <string name="retry">Réessayer</string>
+    <string name="update_downloaded">Mise à jour téléchargée. Redémarrez pour l’installer.</string>
+    <string name="update_restart">Redémarrer</string>
     <string name="retrying">Nouvel essai</string>
 </resources>
