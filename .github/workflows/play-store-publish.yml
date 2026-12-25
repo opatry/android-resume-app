@@ -67,29 +67,6 @@ jobs:
         echo "::notice title=Version code::${version_code}"
         echo "### 🔢 Version code: \`${version_code}\`" >> "$GITHUB_STEP_SUMMARY"
 
-    - name: 🔔 Check in-app update level
-      env:
-        IN_APP_UPDATE_LEVEL: ${{ inputs.in_app_update_level }}
-        UPLOAD_BINARY: ${{ inputs.upload_binary }}
-      run: |
-        # The priority is a property of the release being uploaded: without a binary there is no release to carry it.
-        if [ "${IN_APP_UPDATE_LEVEL}" = "none" ]; then
-          echo "### 🔔 In-app update: none" >> "$GITHUB_STEP_SUMMARY"
-          exit 0
-        fi
-
-        if [ "${UPLOAD_BINARY}" != "true" ]; then
-          echo "::error title=In-app update level::'${IN_APP_UPDATE_LEVEL}' needs 'Upload App Bundle' enabled: the priority is set on the uploaded release."
-          exit 1
-        fi
-
-        case "${IN_APP_UPDATE_LEVEL}" in
-          feature) priority=1 ;;
-          bugfix) priority=3 ;;
-          hotfix) priority=5 ;;
-        esac
-        echo "### 🔔 In-app update: \`${IN_APP_UPDATE_LEVEL}\` (priority ${priority}) on track \`${{ inputs.track }}\`" >> "$GITHUB_STEP_SUMMARY"
-
     - name: 🔨 Build Android App
       env:
         KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -115,6 +92,19 @@ jobs:
       run: |
         sudo apt -y install libxml2-utils
         ./_ci/playstore.sh "${{ inputs.track }}" ${{ inputs.upload_binary }} ${{ inputs.upload_assets }} "${{ inputs.in_app_update_level }}"
+
+    - name: 🔔 Summarize in-app update
+      if: ${{ success() && inputs.in_app_update_level != 'none' }}
+      env:
+        IN_APP_UPDATE_LEVEL: ${{ inputs.in_app_update_level }}
+      run: |
+        # The publish step already refused a level without a binary, so a successful run always carries the priority.
+        case "${IN_APP_UPDATE_LEVEL}" in
+          feature) priority=1 ;;
+          bugfix) priority=3 ;;
+          hotfix) priority=5 ;;
+        esac
+        echo "### 🔔 In-app update: \`${IN_APP_UPDATE_LEVEL}\` (priority ${priority}) on track \`${{ inputs.track }}\`" >> "$GITHUB_STEP_SUMMARY"
 
     - name: 📌 Tag Release
       if: ${{ inputs.tag_repository }}
