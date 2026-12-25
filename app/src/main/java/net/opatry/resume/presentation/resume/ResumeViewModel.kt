@@ -25,6 +25,7 @@ package net.opatry.resume.presentation.resume
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import net.opatry.resume.data.ConnectionMonitor
+import net.opatry.resume.data.EnglishNoticeRepository
 import net.opatry.resume.data.ResumeRepository
 import net.opatry.resume.model.ResumeFailure
 import net.opatry.resume.model.ResumeRefresh
@@ -40,10 +42,36 @@ import net.opatry.resume.model.ResumeRefresh
 class ResumeViewModel(
     private val repository: ResumeRepository,
     private val connection: ConnectionMonitor,
+    private val notices: EnglishNoticeRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ResumeUiState>(ResumeUiState.Idle)
     val uiState: StateFlow<ResumeUiState> = _uiState.asStateFlow()
+
+    private val _isEnglishNoticeShown = MutableStateFlow(false)
+
+    /** True while the notice for English readers is on screen. */
+    val isEnglishNoticeShown: StateFlow<Boolean> = _isEnglishNoticeShown.asStateFlow()
+
+    /**
+     * Shows the notice for English readers, once, a few seconds after the profile opens. The resume is in French
+     * only, so a reader of another language never gets it, and nothing is saved for them.
+     */
+    fun loadEnglishNotice(isEnglish: Boolean) {
+        if (!isEnglish) return
+        viewModelScope.launch {
+            if (!notices.isDue()) return@launch
+            delay(ENGLISH_NOTICE_DELAY_MS)
+            // A wait begun before an answer must not bring the notice back after it.
+            if (notices.isDue()) _isEnglishNoticeShown.value = true
+        }
+    }
+
+    /** Any answer, back and a tap outside included, counts as seen: it is saved and never shown again. */
+    fun dismissEnglishNotice() {
+        _isEnglishNoticeShown.value = false
+        viewModelScope.launch { notices.markShown() }
+    }
 
     /** True from the moment a refresh starts until it has settled, so a connection coming back waits for it. */
     private val isRefreshing = MutableStateFlow(false)
@@ -124,3 +152,5 @@ class ResumeViewModel(
 }
 
 private val Offline = ResumeUiState.Error(ResumeFailure.Network)
+
+private const val ENGLISH_NOTICE_DELAY_MS = 1_500L
