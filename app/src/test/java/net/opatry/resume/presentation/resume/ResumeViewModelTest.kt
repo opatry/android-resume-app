@@ -513,13 +513,13 @@ class ResumeViewModelTest {
     }
 
     @Test
-    fun `given the app is in english and the notice was never shown, when the screen opens, then the notice appears after two seconds and nothing is saved yet`() = runTest(mainDispatcher.dispatcher) {
+    fun `given the app is in english and the notice was never shown, when the screen opens, then the notice appears after one and a half seconds and nothing is saved yet`() = runTest(mainDispatcher.dispatcher) {
         // Given
         val viewModel = viewModelAnswering(RESUME_JSON)
 
         // When
         viewModel.loadEnglishNotice(isEnglish = true)
-        advanceTimeBy(1_999)
+        advanceTimeBy(1_499)
 
         // Then
         assertFalse(viewModel.isEnglishNoticeShown.value)
@@ -536,7 +536,7 @@ class ResumeViewModelTest {
         viewModel.loadEnglishNotice(isEnglish = true)
         advanceTimeBy(1_000)
         viewModel.loadEnglishNotice(isEnglish = true)
-        advanceTimeBy(1_000)
+        advanceTimeBy(500)
         runCurrent()
         assertTrue(viewModel.isEnglishNoticeShown.value)
 

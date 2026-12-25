@@ -153,4 +153,4 @@ class ResumeViewModel(
 
 private val Offline = ResumeUiState.Error(ResumeFailure.Network)
 
-private const val ENGLISH_NOTICE_DELAY_MS = 2_000L
+private const val ENGLISH_NOTICE_DELAY_MS = 1_500L
