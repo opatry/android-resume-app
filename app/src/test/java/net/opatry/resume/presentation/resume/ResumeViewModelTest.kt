@@ -32,19 +32,26 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import net.opatry.resume.data.ConnectionMonitor
+import net.opatry.resume.data.EnglishNoticeRepository
 import net.opatry.resume.data.ResumeCache
 import net.opatry.resume.data.ResumeRepository
 import net.opatry.resume.data.OwnProjectUrl
 import net.opatry.resume.data.ResumeSourceUrl
 import net.opatry.resume.diagnostics.AppLogger
 import net.opatry.resume.model.ResumeFailure
+import net.opatry.resume.testing.FakePreferencesDataStore
 import net.opatry.resume.testing.MainDispatcherRule
 import net.opatry.resume.testing.RESUME_JSON
 import net.opatry.resume.testing.RecordingAppLogger
 import net.opatry.resume.testing.clientAnswering
 import net.opatry.resume.testing.clientWith
 import net.opatry.json.resume.JsonResumeClient
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -55,6 +62,7 @@ class ResumeViewModelTest {
 
     private companion object {
         const val SOURCE_URL = "https://jsonresume.org/@opatry.json"
+        const val SHOWN_AT = 1_000L
     }
 
 
@@ -66,6 +74,7 @@ class ResumeViewModelTest {
 
     private val isOnline = MutableStateFlow(true)
     private val connection = ConnectionMonitor { isOnline }
+    private val notices = EnglishNoticeRepository(FakePreferencesDataStore(), now = { SHOWN_AT })
 
     @Test
     fun `given the resume is not loaded yet, when the screen asks for it, then it shows loading until the resume arrives`() = runTest(mainDispatcher.dispatcher) {
@@ -88,6 +97,7 @@ class ResumeViewModelTest {
         val viewModel = ResumeViewModel(
             repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }, RecordingAppLogger()),
             connection,
+            notices,
         )
 
         // When
@@ -111,6 +121,7 @@ class ResumeViewModelTest {
                 RecordingAppLogger(),
             ),
             connection,
+            notices,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -163,6 +174,7 @@ class ResumeViewModelTest {
                 RecordingAppLogger(),
             ),
             connection,
+            notices,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -208,6 +220,7 @@ class ResumeViewModelTest {
                 RecordingAppLogger(),
             ),
             connection,
+            notices,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -274,6 +287,7 @@ class ResumeViewModelTest {
                 RecordingAppLogger(),
             ),
             connection,
+            notices,
         )
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
         viewModel.loadResume()
@@ -313,6 +327,7 @@ class ResumeViewModelTest {
         val viewModel = ResumeViewModel(
             repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }, RecordingAppLogger()),
             connection,
+            notices,
         )
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
 
@@ -336,6 +351,7 @@ class ResumeViewModelTest {
                 respond(RESUME_JSON.replace("Ada Lovelace", "Ada Byron"), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
             }),
             connection,
+            notices,
         )
 
         // When
@@ -358,6 +374,7 @@ class ResumeViewModelTest {
         val viewModel = ResumeViewModel(
             repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }),
             connection,
+            notices,
         )
 
         // When
@@ -375,6 +392,7 @@ class ResumeViewModelTest {
         val viewModel = ResumeViewModel(
             repositoryWith(clientWith { respond("", HttpStatusCode.ServiceUnavailable) }),
             connection,
+            notices,
         )
 
         // When
@@ -396,6 +414,7 @@ class ResumeViewModelTest {
                 respond(RESUME_JSON.replace("Ada Lovelace", "Ada Byron"), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "text/plain"))
             }),
             connection,
+            notices,
         )
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
         viewModel.loadResume()
@@ -421,6 +440,7 @@ class ResumeViewModelTest {
                 },
             ),
             connection,
+            notices,
         )
         viewModel.loadResume()
 
@@ -445,6 +465,7 @@ class ResumeViewModelTest {
                 },
             ),
             connection,
+            notices,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -472,6 +493,7 @@ class ResumeViewModelTest {
                 },
             ),
             connection,
+            notices,
         )
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
         viewModel.loadResume()
@@ -490,6 +512,87 @@ class ResumeViewModelTest {
         assertEquals(false, (viewModel.uiState.value as ResumeUiState.Ready).isStale)
     }
 
+    @Test
+    fun `given the app is in english and the notice was never shown, when the screen opens, then the notice appears after one and a half seconds and nothing is saved yet`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering(RESUME_JSON)
+
+        // When
+        viewModel.loadEnglishNotice(isEnglish = true)
+        advanceTimeBy(1_499)
+
+        // Then
+        assertFalse(viewModel.isEnglishNoticeShown.value)
+        advanceTimeBy(1)
+        advanceUntilIdle()
+        assertTrue(viewModel.isEnglishNoticeShown.value)
+        assertEquals(null, notices.shownAt())
+    }
+
+    @Test
+    fun `given a second wait for the notice begins before the first one is answered, when the notice is answered, then it does not come back`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering(RESUME_JSON)
+        viewModel.loadEnglishNotice(isEnglish = true)
+        advanceTimeBy(1_000)
+        viewModel.loadEnglishNotice(isEnglish = true)
+        advanceTimeBy(500)
+        runCurrent()
+        assertTrue(viewModel.isEnglishNoticeShown.value)
+
+        // When
+        viewModel.dismissEnglishNotice()
+        advanceUntilIdle()
+
+        // Then
+        assertFalse(viewModel.isEnglishNoticeShown.value)
+    }
+
+    @Test
+    fun `given the notice was shown before, when the screen opens again, then it is not shown again`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        notices.markShown()
+        val viewModel = viewModelAnswering(RESUME_JSON)
+
+        // When
+        viewModel.loadEnglishNotice(isEnglish = true)
+        advanceUntilIdle()
+
+        // Then
+        assertFalse(viewModel.isEnglishNoticeShown.value)
+        assertEquals(SHOWN_AT, notices.shownAt())
+    }
+
+    @Test
+    fun `given the app is not in english, when the screen opens, then no notice is shown and none is saved`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering(RESUME_JSON)
+
+        // When
+        viewModel.loadEnglishNotice(isEnglish = false)
+        advanceUntilIdle()
+
+        // Then
+        assertFalse(viewModel.isEnglishNoticeShown.value)
+        assertEquals(null, notices.shownAt())
+    }
+
+    @Test
+    fun `given the notice is on screen, when the reader answers it, then it goes away and its time is saved`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering(RESUME_JSON)
+        viewModel.loadEnglishNotice(isEnglish = true)
+        advanceUntilIdle()
+
+        // When
+        viewModel.dismissEnglishNotice()
+        advanceUntilIdle()
+
+        // Then
+        assertFalse(viewModel.isEnglishNoticeShown.value)
+        assertEquals(SHOWN_AT, notices.shownAt())
+    }
+
     private fun viewModelFollowingTheConnection() = ResumeViewModel(
         repositoryWith(
             clientWith {
@@ -499,6 +602,7 @@ class ResumeViewModelTest {
             RecordingAppLogger(),
         ),
         connection,
+        notices,
     )
 
     /** Ktor answers on its own dispatcher, so the test waits for the load to end instead of advancing a clock. */
@@ -512,5 +616,5 @@ class ResumeViewModelTest {
     private fun viewModelAnswering(
         body: String,
         status: HttpStatusCode = HttpStatusCode.OK,
-    ) = ResumeViewModel(repositoryWith(clientAnswering(body, status), RecordingAppLogger()), connection)
+    ) = ResumeViewModel(repositoryWith(clientAnswering(body, status), RecordingAppLogger()), connection, notices)
 }
