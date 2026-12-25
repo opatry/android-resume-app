@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -70,6 +71,7 @@ import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperSnackbarHost
 import net.opatry.resume.designsystem.component.PaperclipIndicator
 import net.opatry.resume.designsystem.component.StatusMessage
+import net.opatry.resume.designsystem.paper.PaperDialog
 import net.opatry.resume.designsystem.component.showPaperSnackbar
 import net.opatry.resume.designsystem.icon.LucideIcons
 import net.opatry.resume.designsystem.paper.PaperPile
@@ -83,11 +85,13 @@ import net.opatry.resume.presentation.resume.ResumeViewModel
 import net.opatry.resume.ui.profile.ProfileReveal
 import net.opatry.resume.ui.profile.ProfileSkeleton
 import org.koin.androidx.compose.koinViewModel
+import java.util.Locale
 
 /** Entry point: owns the ViewModel and asks it to load. */
 @Composable
 fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isEnglishNoticeShown by viewModel.isEnglishNoticeShown.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.loadResume()
@@ -100,6 +104,21 @@ fun ResumeScreen(viewModel: ResumeViewModel = koinViewModel()) {
     }
 
     ResumeContent(uiState = uiState, onRetry = viewModel::loadResume)
+
+    val isEnglish = LocalConfiguration.current.locales[0].language == Locale.ENGLISH.language
+    LaunchedEffect(Unit) {
+        viewModel.loadEnglishNotice(isEnglish)
+    }
+
+    if (isEnglishNoticeShown) {
+        PaperDialog(
+            title = stringResource(R.string.english_notice_title),
+            text = stringResource(R.string.english_notice_text),
+            confirmLabel = stringResource(R.string.english_notice_ok),
+            onConfirm = {},
+            onDismiss = viewModel::dismissEnglishNotice,
+        )
+    }
 }
 
 @Composable
