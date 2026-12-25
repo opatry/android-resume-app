@@ -54,21 +54,23 @@ class ResumeViewModel(
     val isEnglishNoticeShown: StateFlow<Boolean> = _isEnglishNoticeShown.asStateFlow()
 
     /**
-     * Shows the notice for English readers, once, after a few seconds on the profile. The resume is in French only,
-     * so a reader of another language never gets it, and nothing is saved for them.
+     * Shows the notice for English readers, once, a few seconds after the profile opens. The resume is in French
+     * only, so a reader of another language never gets it, and nothing is saved for them.
      */
     fun loadEnglishNotice(isEnglish: Boolean) {
         if (!isEnglish) return
         viewModelScope.launch {
             if (!notices.isDue()) return@launch
             delay(ENGLISH_NOTICE_DELAY_MS)
-            notices.markShown()
-            _isEnglishNoticeShown.value = true
+            // A wait begun before an answer must not bring the notice back after it.
+            if (notices.isDue()) _isEnglishNoticeShown.value = true
         }
     }
 
+    /** Any answer, back and a tap outside included, counts as seen: it is saved and never shown again. */
     fun dismissEnglishNotice() {
         _isEnglishNoticeShown.value = false
+        viewModelScope.launch { notices.markShown() }
     }
 
     /** True from the moment a refresh starts until it has settled, so a connection coming back waits for it. */
@@ -151,4 +153,4 @@ class ResumeViewModel(
 
 private val Offline = ResumeUiState.Error(ResumeFailure.Network)
 
-private const val ENGLISH_NOTICE_DELAY_MS = 3_000L
+private const val ENGLISH_NOTICE_DELAY_MS = 2_000L

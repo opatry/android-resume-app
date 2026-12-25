@@ -70,8 +70,8 @@
     <string name="error_unreadable">The resume could not be read.</string>
     <string name="error_unexpected">Something went wrong while loading the resume.</string>
     <string name="retry">Retry</string>
-    <string name="english_notice_title">Dear English-speaking visitor</string>
-    <string name="english_notice_text">The content of this résumé is in French only: the service it comes from can’t hold a second language without a second account. The English version is on LinkedIn, one tap away from the “Follow me” button.</string>
-    <string name="english_notice_ok">Ok</string>
+    <string name="english_notice_title" translatable="false">English-speaking visitor notice</string>
+    <string name="english_notice_text" translatable="false">The content of this résumé is in French only: JSON Resume, where it is published, can’t hold a second language without a second account. The English version is on LinkedIn, one tap away from the “Follow me” button.</string>
+    <string name="english_notice_ok" translatable="false">Ok</string>
     <string name="retrying">Retrying</string>
 </resources>

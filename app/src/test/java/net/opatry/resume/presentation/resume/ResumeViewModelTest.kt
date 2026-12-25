@@ -48,6 +48,7 @@ import net.opatry.resume.testing.clientWith
 import net.opatry.json.resume.JsonResumeClient
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -512,20 +513,39 @@ class ResumeViewModelTest {
     }
 
     @Test
-    fun `given the app is in english and the notice was never shown, when the screen opens, then the notice appears after three seconds and its time is saved`() = runTest(mainDispatcher.dispatcher) {
+    fun `given the app is in english and the notice was never shown, when the screen opens, then the notice appears after two seconds and nothing is saved yet`() = runTest(mainDispatcher.dispatcher) {
         // Given
         val viewModel = viewModelAnswering(RESUME_JSON)
 
         // When
         viewModel.loadEnglishNotice(isEnglish = true)
-        advanceTimeBy(2_999)
+        advanceTimeBy(1_999)
 
         // Then
         assertFalse(viewModel.isEnglishNoticeShown.value)
         advanceTimeBy(1)
         advanceUntilIdle()
         assertTrue(viewModel.isEnglishNoticeShown.value)
-        assertEquals(SHOWN_AT, notices.shownAt())
+        assertEquals(null, notices.shownAt())
+    }
+
+    @Test
+    fun `given a second wait for the notice begins before the first one is answered, when the notice is answered, then it does not come back`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering(RESUME_JSON)
+        viewModel.loadEnglishNotice(isEnglish = true)
+        advanceTimeBy(1_000)
+        viewModel.loadEnglishNotice(isEnglish = true)
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertTrue(viewModel.isEnglishNoticeShown.value)
+
+        // When
+        viewModel.dismissEnglishNotice()
+        advanceUntilIdle()
+
+        // Then
+        assertFalse(viewModel.isEnglishNoticeShown.value)
     }
 
     @Test
@@ -558,7 +578,7 @@ class ResumeViewModelTest {
     }
 
     @Test
-    fun `given the notice is on screen, when the reader taps ok, then it goes away and stays gone`() = runTest(mainDispatcher.dispatcher) {
+    fun `given the notice is on screen, when the reader answers it, then it goes away and its time is saved`() = runTest(mainDispatcher.dispatcher) {
         // Given
         val viewModel = viewModelAnswering(RESUME_JSON)
         viewModel.loadEnglishNotice(isEnglish = true)
@@ -566,11 +586,11 @@ class ResumeViewModelTest {
 
         // When
         viewModel.dismissEnglishNotice()
+        advanceUntilIdle()
 
         // Then
         assertFalse(viewModel.isEnglishNoticeShown.value)
-        advanceUntilIdle()
-        assertFalse(viewModel.isEnglishNoticeShown.value)
+        assertEquals(SHOWN_AT, notices.shownAt())
     }
 
     private fun viewModelFollowingTheConnection() = ResumeViewModel(
