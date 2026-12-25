@@ -165,7 +165,7 @@ fun ResumeContent(
     val restartLabel = stringResource(R.string.update_restart)
     LaunchedEffect(updateState) {
         if (updateState == AppUpdateUiState.Downloaded) {
-            val result = snackbars.showPaperSnackbar(updateMessage, icon = LucideIcons.Info, actionLabel = restartLabel)
+            val result = snackbars.showPaperSnackbar(updateMessage, icon = LucideIcons.PackageCheck, actionLabel = restartLabel)
             if (result == SnackbarResult.ActionPerformed) onRestartUpdate()
         }
     }
