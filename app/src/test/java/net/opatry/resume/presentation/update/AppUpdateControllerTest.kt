@@ -38,7 +38,7 @@ class AppUpdateControllerTest {
     fun `given a hotfix is available, when the update is checked, then the app offers it immediately`() = runTest {
         // Given
         val controller = AppUpdateController(
-            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 5) },
+            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 5, versionCode = 42) },
             logger = RecordingAppLogger(),
         )
 
@@ -46,14 +46,14 @@ class AppUpdateControllerTest {
         controller.checkForUpdate()
 
         // Then
-        assertEquals(AppUpdateUiState.Offer(AppUpdateKind.Immediate), controller.state.value)
+        assertEquals(AppUpdateUiState.Offer(AppUpdateKind.Immediate, 42), controller.state.value)
     }
 
     @Test
     fun `given a bugfix is available, when the update is checked, then the app offers it flexibly`() = runTest {
         // Given
         val controller = AppUpdateController(
-            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 3) },
+            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 3, versionCode = 42) },
             logger = RecordingAppLogger(),
         )
 
@@ -61,14 +61,14 @@ class AppUpdateControllerTest {
         controller.checkForUpdate()
 
         // Then
-        assertEquals(AppUpdateUiState.Offer(AppUpdateKind.Flexible), controller.state.value)
+        assertEquals(AppUpdateUiState.Offer(AppUpdateKind.Flexible, 42), controller.state.value)
     }
 
     @Test
     fun `given an update with no priority, when the update is checked, then nothing is offered`() = runTest {
         // Given
         val controller = AppUpdateController(
-            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 0) },
+            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 0, versionCode = 42) },
             logger = RecordingAppLogger(),
         )
 
@@ -83,7 +83,7 @@ class AppUpdateControllerTest {
     fun `given the store has no update, when the update is checked, then nothing is offered`() = runTest {
         // Given
         val controller = AppUpdateController(
-            check = { AppUpdateReport(isAvailable = false, isDownloaded = false, priority = 5) },
+            check = { AppUpdateReport(isAvailable = false, isDownloaded = false, priority = 5, versionCode = 42) },
             logger = RecordingAppLogger(),
         )
 
@@ -98,7 +98,7 @@ class AppUpdateControllerTest {
     fun `given a flexible update has downloaded, when the update is checked, then the app waits for a restart`() = runTest {
         // Given
         val controller = AppUpdateController(
-            check = { AppUpdateReport(isAvailable = true, isDownloaded = true, priority = 3) },
+            check = { AppUpdateReport(isAvailable = true, isDownloaded = true, priority = 3, versionCode = 42) },
             logger = RecordingAppLogger(),
         )
 
@@ -113,7 +113,7 @@ class AppUpdateControllerTest {
     fun `given an offer is pending, when the UI takes it, then it is no longer pending`() = runTest {
         // Given
         val controller = AppUpdateController(
-            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 1) },
+            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 1, versionCode = 42) },
             logger = RecordingAppLogger(),
         )
         controller.checkForUpdate()
@@ -129,7 +129,7 @@ class AppUpdateControllerTest {
     fun `given a download is waiting for a restart, when the UI takes an offer, then the download stays waiting`() = runTest {
         // Given
         val controller = AppUpdateController(
-            check = { AppUpdateReport(isAvailable = true, isDownloaded = true, priority = 3) },
+            check = { AppUpdateReport(isAvailable = true, isDownloaded = true, priority = 3, versionCode = 42) },
             logger = RecordingAppLogger(),
         )
         controller.checkForUpdate()
@@ -145,7 +145,7 @@ class AppUpdateControllerTest {
     fun `given a flexible update finishes downloading in the foreground, when it is reported, then the app waits for a restart`() {
         // Given
         val controller = AppUpdateController(
-            check = { AppUpdateReport(isAvailable = false, isDownloaded = false, priority = 0) },
+            check = { AppUpdateReport(isAvailable = false, isDownloaded = false, priority = 0, versionCode = 42) },
             logger = RecordingAppLogger(),
         )
 
@@ -188,5 +188,59 @@ class AppUpdateControllerTest {
         // Then
         assertTrue(failure is CancellationException)
         assertTrue(logger.nonFatals.isEmpty())
+    }
+
+    @Test
+    fun `given an offer was started, when the update is checked again for the same version, then it is not offered again`() = runTest {
+        // Given
+        val controller = AppUpdateController(
+            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 3, versionCode = 42) },
+            logger = RecordingAppLogger(),
+        )
+        controller.checkForUpdate()
+        controller.offerTaken()
+
+        // When
+        controller.checkForUpdate()
+
+        // Then
+        assertEquals(AppUpdateUiState.Idle, controller.state.value)
+    }
+
+    @Test
+    fun `given the user dismissed an immediate offer, when the update is checked again, then it is not offered again`() = runTest {
+        // Given
+        val controller = AppUpdateController(
+            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 5, versionCode = 42) },
+            logger = RecordingAppLogger(),
+        )
+        controller.checkForUpdate()
+        controller.offerTaken()
+
+        // When
+        controller.checkForUpdate()
+        controller.checkForUpdate()
+
+        // Then
+        assertEquals(AppUpdateUiState.Idle, controller.state.value)
+    }
+
+    @Test
+    fun `given an offer was made for one version, when a newer version is available, then it is offered`() = runTest {
+        // Given
+        var versionCode = 42
+        val controller = AppUpdateController(
+            check = { AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 3, versionCode = versionCode) },
+            logger = RecordingAppLogger(),
+        )
+        controller.checkForUpdate()
+        controller.offerTaken()
+        versionCode = 43
+
+        // When
+        controller.checkForUpdate()
+
+        // Then
+        assertEquals(AppUpdateUiState.Offer(AppUpdateKind.Flexible, 43), controller.state.value)
     }
 }

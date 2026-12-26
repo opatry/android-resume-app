@@ -43,11 +43,17 @@ import kotlin.coroutines.resumeWithException
  * Reduces the values Play reports about an install to what the app decides on. An immediate update that was started
  * and not finished reports [UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS]: it is still an update to offer.
  */
-internal fun appUpdateReport(availability: Int, installStatus: Int, priority: Int): AppUpdateReport = AppUpdateReport(
+internal fun appUpdateReport(
+    availability: Int,
+    installStatus: Int,
+    priority: Int,
+    versionCode: Int,
+): AppUpdateReport = AppUpdateReport(
     isAvailable = availability == UpdateAvailability.UPDATE_AVAILABLE ||
         availability == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS,
     isDownloaded = installStatus == InstallStatus.DOWNLOADED,
     priority = priority,
+    versionCode = versionCode,
 )
 
 /** The Play edge of the in-app update. Only this class talks to the Play update API. */
@@ -57,7 +63,12 @@ class PlayAppUpdates(private val manager: AppUpdateManager, private val logger: 
     suspend fun check(): AppUpdateReport {
         val info = manager.appUpdateInfo.awaitResult()
         latest = info
-        return appUpdateReport(info.updateAvailability(), info.installStatus(), info.updatePriority())
+        return appUpdateReport(
+            availability = info.updateAvailability(),
+            installStatus = info.installStatus(),
+            priority = info.updatePriority(),
+            versionCode = info.availableVersionCode(),
+        )
     }
 
     /** Starts Play's own flow for [kind], its result is delivered to [launcher]. A refused start is logged. */
@@ -74,8 +85,9 @@ class PlayAppUpdates(private val manager: AppUpdateManager, private val logger: 
         }
     }
 
+    /** Restarts into the downloaded update. A refused restart is logged: the user is otherwise left with nothing. */
     fun complete() {
-        manager.completeUpdate()
+        manager.completeUpdate().addOnFailureListener { logger.nonFatal(it, "app_update.complete") }
     }
 
     /** Calls [onDownloaded] when a flexible update finishes downloading. Returns the call that stops listening. */
