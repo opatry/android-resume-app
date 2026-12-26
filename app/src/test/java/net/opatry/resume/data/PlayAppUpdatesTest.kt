@@ -40,9 +40,9 @@ import io.mockk.verify
 import kotlinx.coroutines.test.runTest
 import net.opatry.resume.model.AppUpdateKind
 import net.opatry.resume.model.AppUpdateReport
+import net.opatry.resume.model.AppUpdateStatus
 import net.opatry.resume.testing.RecordingAppLogger
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
@@ -50,62 +50,47 @@ import java.io.IOException
 class PlayAppUpdatesTest {
 
     @Test
-    fun `given an update waiting on the store, when it is reported, then it is available`() {
-        // Given
-        val availability = UpdateAvailability.UPDATE_AVAILABLE
-
+    fun `given an update waiting on the store, when its status is read, then it is available`() {
         // When
-        val report = appUpdateReport(availability, InstallStatus.PENDING, priority = 3, versionCode = 42)
+        val status = appUpdateStatus(UpdateAvailability.UPDATE_AVAILABLE, InstallStatus.UNKNOWN)
 
         // Then
-        assertEquals(AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 3, versionCode = 42), report)
+        assertEquals(AppUpdateStatus.Available, status)
     }
 
     @Test
-    fun `given an immediate update that was started and not finished, when it is reported, then it is still available`() {
-        // Given
-        val availability = UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
-
+    fun `given an update that was accepted and not finished, when its status is read, then it is in progress`() {
         // When
-        val report = appUpdateReport(availability, InstallStatus.UNKNOWN, priority = 5, versionCode = 42)
+        val status =
+            appUpdateStatus(UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS, InstallStatus.DOWNLOADING)
 
         // Then
-        assertTrue(report.isAvailable)
+        assertEquals(AppUpdateStatus.InProgress, status)
     }
 
     @Test
-    fun `given no update on the store, when it is reported, then it is not available`() {
-        // Given
-        val availability = UpdateAvailability.UPDATE_NOT_AVAILABLE
-
+    fun `given no update on the store, when its status is read, then there is none`() {
         // When
-        val report = appUpdateReport(availability, InstallStatus.UNKNOWN, priority = 5, versionCode = 42)
+        val status = appUpdateStatus(UpdateAvailability.UPDATE_NOT_AVAILABLE, InstallStatus.UNKNOWN)
 
         // Then
-        assertFalse(report.isAvailable)
+        assertEquals(AppUpdateStatus.None, status)
     }
 
     @Test
-    fun `given a flexible update that finished downloading, when it is reported, then it is downloaded`() {
-        // Given
-        val installStatus = InstallStatus.DOWNLOADED
-
+    fun `given a flexible update that finished downloading, when its status is read, then it is downloaded`() {
         // When
-        val report = appUpdateReport(UpdateAvailability.UPDATE_AVAILABLE, installStatus, priority = 1, versionCode = 42)
+        val status =
+            appUpdateStatus(UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS, InstallStatus.DOWNLOADED)
 
         // Then
-        assertTrue(report.isDownloaded)
+        assertEquals(AppUpdateStatus.Downloaded, status)
     }
 
     @Test
     fun `given the store answers, when the update is checked, then the report carries what the store says`() = runTest {
         // Given
-        val info = mockk<AppUpdateInfo> {
-            every { updateAvailability() } returns UpdateAvailability.UPDATE_AVAILABLE
-            every { installStatus() } returns InstallStatus.PENDING
-            every { updatePriority() } returns 5
-            every { availableVersionCode() } returns 42
-        }
+        val info = availableUpdate(priority = 5)
         val manager = mockk<AppUpdateManager> {
             every { appUpdateInfo } returns completedTask(info)
         }
@@ -115,7 +100,27 @@ class PlayAppUpdatesTest {
         val report = edge.check()
 
         // Then
-        assertEquals(AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 5, versionCode = 42), report)
+        val expected = AppUpdateReport(
+            status = AppUpdateStatus.Available,
+            priority = 5,
+            versionCode = 42,
+            allowedKinds = setOf(AppUpdateKind.Flexible, AppUpdateKind.Immediate),
+        )
+        assertEquals(expected, report)
+    }
+
+    @Test
+    fun `given the store allows no kind of update, when the update is checked, then the report allows none`() = runTest {
+        // Given
+        val manager = mockk<AppUpdateManager> {
+            every { appUpdateInfo } returns completedTask(availableUpdate(priority = 5, isAllowed = false))
+        }
+
+        // When
+        val report = PlayAppUpdates(manager, RecordingAppLogger()).check()
+
+        // Then
+        assertEquals(emptySet<AppUpdateKind>(), report.allowedKinds)
     }
 
     @Test
@@ -136,12 +141,7 @@ class PlayAppUpdatesTest {
     @Test
     fun `given Play refuses to start the offer, when it is started, then the refusal is logged`() = runTest {
         // Given
-        val info = mockk<AppUpdateInfo> {
-            every { updateAvailability() } returns UpdateAvailability.UPDATE_AVAILABLE
-            every { installStatus() } returns InstallStatus.PENDING
-            every { updatePriority() } returns 3
-            every { availableVersionCode() } returns 42
-        }
+        val info = availableUpdate(priority = 3)
         val manager = mockk<AppUpdateManager> {
             every { appUpdateInfo } returns completedTask(info)
             every { startUpdateFlowForResult(any<AppUpdateInfo>(), any<androidx.activity.result.ActivityResultLauncher<androidx.activity.result.IntentSenderRequest>>(), any()) } returns false
@@ -160,12 +160,7 @@ class PlayAppUpdatesTest {
     @Test
     fun `given no update is offered, when it is started, then the start is refused as a programming error`() = runTest {
         // Given
-        val info = mockk<AppUpdateInfo> {
-            every { updateAvailability() } returns UpdateAvailability.UPDATE_AVAILABLE
-            every { installStatus() } returns InstallStatus.PENDING
-            every { updatePriority() } returns 0
-            every { availableVersionCode() } returns 42
-        }
+        val info = availableUpdate(priority = 0)
         val manager = mockk<AppUpdateManager> {
             every { appUpdateInfo } returns completedTask(info)
         }
@@ -264,6 +259,14 @@ class PlayAppUpdatesTest {
         // Then
         assertEquals(listOf("app_update.complete"), logger.nonFatals.map { it.second })
     }
+}
+
+private fun availableUpdate(priority: Int, isAllowed: Boolean = true): AppUpdateInfo = mockk {
+    every { updateAvailability() } returns UpdateAvailability.UPDATE_AVAILABLE
+    every { installStatus() } returns InstallStatus.UNKNOWN
+    every { updatePriority() } returns priority
+    every { availableVersionCode() } returns 42
+    every { isUpdateTypeAllowed(any<Int>()) } returns isAllowed
 }
 
 /** Play's task runs its callbacks on the main thread, which plain JVM tests do not have: these answer at once. */

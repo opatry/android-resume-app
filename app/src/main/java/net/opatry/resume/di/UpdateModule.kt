@@ -24,16 +24,14 @@ package net.opatry.resume.di
 
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import net.opatry.resume.data.AppUpdates
 import net.opatry.resume.data.PlayAppUpdates
-import net.opatry.resume.presentation.update.AppUpdateCheck
 import net.opatry.resume.presentation.update.AppUpdateController
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val updateModule = module {
     single<AppUpdateManager> { AppUpdateManagerFactory.create(androidContext()) }
-    single { PlayAppUpdates(manager = get(), logger = get()) }
-    single {
-        AppUpdateController(check = AppUpdateCheck { get<PlayAppUpdates>().check() }, logger = get())
-    }
+    single<AppUpdates> { PlayAppUpdates(manager = get(), logger = get()) }
+    single { AppUpdateController(updates = get(), logger = get()) }
 }

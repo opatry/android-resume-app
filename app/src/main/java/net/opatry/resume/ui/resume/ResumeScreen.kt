@@ -82,7 +82,6 @@ import net.opatry.resume.designsystem.theme.Motion
 import net.opatry.resume.model.ResumeFailure
 import net.opatry.resume.presentation.navigation.Route
 import net.opatry.resume.presentation.resume.ResumeUiState
-import net.opatry.resume.data.PlayAppUpdates
 import net.opatry.resume.presentation.resume.ResumeViewModel
 import net.opatry.resume.presentation.update.AppUpdateController
 import net.opatry.resume.presentation.update.AppUpdateUiState
@@ -98,7 +97,6 @@ import java.util.Locale
 fun ResumeScreen(
     viewModel: ResumeViewModel = koinViewModel(),
     updateController: AppUpdateController = koinInject(),
-    playUpdates: PlayAppUpdates = koinInject(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val updateState by updateController.state.collectAsStateWithLifecycle()
@@ -114,12 +112,12 @@ fun ResumeScreen(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.retryWhenBackOnline() }
     }
 
-    AppUpdateEffects(updateController, playUpdates)
+    AppUpdateEffects(updateController)
     ResumeContent(
         uiState = uiState,
         onRetry = viewModel::loadResume,
         updateState = updateState,
-        onRestartUpdate = playUpdates::complete,
+        onRestartUpdate = updateController::restartToUpdate,
     )
 
     val isEnglish = LocalConfiguration.current.locales[0].language == Locale.ENGLISH.language
@@ -160,13 +158,18 @@ fun ResumeContent(
         }
     }
 
-    // A flexible update that has downloaded: a quick note with a way to restart, and the install goes ahead on tap.
+    // A flexible update that has downloaded: a note with a way to restart. It leaves on its own, not to hold back the
+    // other notes, and comes back each time the app is resumed until the update is installed.
     val updateMessage = stringResource(R.string.update_downloaded)
     val restartLabel = stringResource(R.string.update_restart)
-    LaunchedEffect(updateState) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(updateState, lifecycle) {
         if (updateState == AppUpdateUiState.Downloaded) {
-            val result = snackbars.showPaperSnackbar(updateMessage, icon = LucideIcons.PackageCheck, actionLabel = restartLabel)
-            if (result == SnackbarResult.ActionPerformed) onRestartUpdate()
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                val result =
+                    snackbars.showPaperSnackbar(updateMessage, icon = LucideIcons.PackageCheck, actionLabel = restartLabel)
+                if (result == SnackbarResult.ActionPerformed) onRestartUpdate()
+            }
         }
     }
 
