@@ -23,6 +23,9 @@
 package net.opatry.resume.ui.about
 
 import android.net.Uri
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,6 +56,7 @@ import net.opatry.resume.designsystem.component.PaperButton
 import net.opatry.resume.designsystem.component.PaperOutlinedButton
 import net.opatry.resume.designsystem.paper.ModalPaperSheet
 import net.opatry.resume.designsystem.icon.LucideIcons
+import net.opatry.resume.designsystem.theme.Motion
 import net.opatry.resume.model.AppLanguage
 import net.opatry.resume.ui.component.ActionSpacing
 import net.opatry.resume.ui.component.DetailIcon
@@ -85,11 +89,8 @@ fun AboutDetail(
     DetailList(
         parent = stringResource(R.string.section_profile),
         title = stringResource(R.string.about_app),
-        subtitle = if (isVersionCodeShown) {
-            stringResource(R.string.about_version_with_code, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
-        } else {
-            stringResource(R.string.about_version, BuildConfig.VERSION_NAME)
-        },
+        // The name stays put: the code only fades in after it, so the subtitle never moves.
+        subtitle = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
         logo = { DetailIcon(LucideIcons.Info) },
         onBack = onBack,
         // No ripple: the version code is a detail for me, nothing should invite a reader to tap here.
@@ -98,6 +99,7 @@ fun AboutDetail(
             indication = null,
             onClickLabel = stringResource(R.string.about_version_toggle),
         ) { isVersionCodeShown = !isVersionCodeShown },
+        subtitleSuffix = { TypedVersionCode(BuildConfig.VERSION_CODE, isVersionCodeShown) },
     ) {
         item { Purpose() }
         item { AboutActions(email, onOpenLink) }
@@ -151,6 +153,25 @@ fun AboutDetail(
             onDismiss = { isLanguageChoiceShown = false },
         )
     }
+}
+
+/**
+ * The version code typed after the version name, one character at a time, and deleted the same way: the name
+ * never moves, only the end of the line grows and shrinks.
+ */
+@Composable
+private fun TypedVersionCode(code: Int, visible: Boolean) {
+    val suffix = stringResource(R.string.about_version_code, code)
+    val typedCount by animateIntAsState(
+        targetValue = if (visible) suffix.length else 0,
+        animationSpec = tween(durationMillis = suffix.length * Motion.TYPE_CHAR_MS, easing = LinearEasing),
+        label = "versionCodeTyping",
+    )
+    Text(
+        suffix.take(typedCount),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable
