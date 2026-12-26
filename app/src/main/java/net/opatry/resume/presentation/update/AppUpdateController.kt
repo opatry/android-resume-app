@@ -80,6 +80,9 @@ class AppUpdateController(private val check: AppUpdateCheck, private val logger:
 
 internal fun updateStateFor(report: AppUpdateReport): AppUpdateUiState = when {
     report.isDownloaded -> AppUpdateUiState.Downloaded
-    report.isAvailable -> appUpdateKindFor(report.priority)?.let { AppUpdateUiState.Offer(it) } ?: AppUpdateUiState.Idle
-    else -> AppUpdateUiState.Idle
+    !report.isAvailable -> AppUpdateUiState.Idle
+    else -> when (val kind = appUpdateKindFor(report.priority)) {
+        AppUpdateKind.None -> AppUpdateUiState.Idle
+        AppUpdateKind.Flexible, AppUpdateKind.Immediate -> AppUpdateUiState.Offer(kind)
+    }
 }

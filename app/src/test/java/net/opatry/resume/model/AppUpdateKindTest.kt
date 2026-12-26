@@ -72,6 +72,6 @@ class AppUpdateKindTest {
         val kind = appUpdateKindFor(priority)
 
         // Then
-        assertEquals(null, kind)
+        assertEquals(AppUpdateKind.None, kind)
     }
 }

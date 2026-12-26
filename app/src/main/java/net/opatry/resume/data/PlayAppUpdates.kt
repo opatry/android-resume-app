@@ -64,6 +64,7 @@ class PlayAppUpdates(private val manager: AppUpdateManager, private val logger: 
     fun start(kind: AppUpdateKind, launcher: ActivityResultLauncher<IntentSenderRequest>) {
         val info = checkNotNull(latest) { "The update flow starts only after a check" }
         val type = when (kind) {
+            AppUpdateKind.None -> error("Only an update that is offered can be started")
             AppUpdateKind.Flexible -> AppUpdateType.FLEXIBLE
             AppUpdateKind.Immediate -> AppUpdateType.IMMEDIATE
         }
