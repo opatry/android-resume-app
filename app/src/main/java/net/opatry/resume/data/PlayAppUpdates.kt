@@ -36,43 +36,38 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import net.opatry.resume.diagnostics.AppLogger
 import net.opatry.resume.model.AppUpdateKind
 import net.opatry.resume.model.AppUpdateReport
+import net.opatry.resume.model.AppUpdateStatus
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/**
- * Reduces the values Play reports about an install to what the app decides on. An immediate update that was started
- * and not finished reports [UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS]: it is still an update to offer.
- */
-internal fun appUpdateReport(
-    availability: Int,
-    installStatus: Int,
-    priority: Int,
-    versionCode: Int,
-): AppUpdateReport = AppUpdateReport(
-    isAvailable = availability == UpdateAvailability.UPDATE_AVAILABLE ||
-        availability == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS,
-    isDownloaded = installStatus == InstallStatus.DOWNLOADED,
-    priority = priority,
-    versionCode = versionCode,
-)
+/** Reduces the values Play reports about an install to where the update stands. */
+internal fun appUpdateStatus(availability: Int, installStatus: Int): AppUpdateStatus = when {
+    installStatus == InstallStatus.DOWNLOADED -> AppUpdateStatus.Downloaded
+    availability == UpdateAvailability.UPDATE_AVAILABLE -> AppUpdateStatus.Available
+    availability == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS -> AppUpdateStatus.InProgress
+    else -> AppUpdateStatus.None
+}
 
 /** The Play edge of the in-app update. Only this class talks to the Play update API. */
-class PlayAppUpdates(private val manager: AppUpdateManager, private val logger: AppLogger) {
+class PlayAppUpdates(private val manager: AppUpdateManager, private val logger: AppLogger) : AppUpdates {
     private var latest: AppUpdateInfo? = null
 
-    suspend fun check(): AppUpdateReport {
+    override suspend fun check(): AppUpdateReport {
         val info = manager.appUpdateInfo.awaitResult()
         latest = info
-        return appUpdateReport(
-            availability = info.updateAvailability(),
-            installStatus = info.installStatus(),
+        return AppUpdateReport(
+            status = appUpdateStatus(info.updateAvailability(), info.installStatus()),
             priority = info.updatePriority(),
             versionCode = info.availableVersionCode(),
+            allowedKinds = buildSet {
+                if (info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)) add(AppUpdateKind.Flexible)
+                if (info.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) add(AppUpdateKind.Immediate)
+            },
         )
     }
 
     /** Starts Play's own flow for [kind], its result is delivered to [launcher]. A refused start is logged. */
-    fun start(kind: AppUpdateKind, launcher: ActivityResultLauncher<IntentSenderRequest>) {
+    override fun start(kind: AppUpdateKind, launcher: ActivityResultLauncher<IntentSenderRequest>) {
         val info = checkNotNull(latest) { "The update flow starts only after a check" }
         val type = when (kind) {
             AppUpdateKind.None -> error("Only an update that is offered can be started")
@@ -86,12 +81,11 @@ class PlayAppUpdates(private val manager: AppUpdateManager, private val logger: 
     }
 
     /** Restarts into the downloaded update. A refused restart is logged: the user is otherwise left with nothing. */
-    fun complete() {
+    override fun complete() {
         manager.completeUpdate().addOnFailureListener { logger.nonFatal(it, "app_update.complete") }
     }
 
-    /** Calls [onDownloaded] when a flexible update finishes downloading. Returns the call that stops listening. */
-    fun listenForDownloads(onDownloaded: () -> Unit): () -> Unit {
+    override fun listenForDownloads(onDownloaded: () -> Unit): () -> Unit {
         val listener = InstallStateUpdatedListener { state ->
             if (state.installStatus() == InstallStatus.DOWNLOADED) onDownloaded()
         }

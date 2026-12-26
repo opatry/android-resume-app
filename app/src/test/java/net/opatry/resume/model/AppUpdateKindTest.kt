@@ -33,7 +33,7 @@ class AppUpdateKindTest {
         val priority = 5
 
         // When
-        val kind = appUpdateKindFor(priority)
+        val kind = appUpdateKindFor(priority, setOf(AppUpdateKind.Flexible, AppUpdateKind.Immediate))
 
         // Then
         assertEquals(AppUpdateKind.Immediate, kind)
@@ -45,7 +45,7 @@ class AppUpdateKindTest {
         val priority = 3
 
         // When
-        val kind = appUpdateKindFor(priority)
+        val kind = appUpdateKindFor(priority, setOf(AppUpdateKind.Flexible, AppUpdateKind.Immediate))
 
         // Then
         assertEquals(AppUpdateKind.Flexible, kind)
@@ -57,7 +57,7 @@ class AppUpdateKindTest {
         val priority = 1
 
         // When
-        val kind = appUpdateKindFor(priority)
+        val kind = appUpdateKindFor(priority, setOf(AppUpdateKind.Flexible, AppUpdateKind.Immediate))
 
         // Then
         assertEquals(AppUpdateKind.Flexible, kind)
@@ -69,7 +69,31 @@ class AppUpdateKindTest {
         val priority = 0
 
         // When
-        val kind = appUpdateKindFor(priority)
+        val kind = appUpdateKindFor(priority, setOf(AppUpdateKind.Flexible, AppUpdateKind.Immediate))
+
+        // Then
+        assertEquals(AppUpdateKind.None, kind)
+    }
+
+    @Test
+    fun `given a hotfix Play does not let block the app, when the kind is chosen, then the update is flexible`() {
+        // Given
+        val allowedKinds = setOf(AppUpdateKind.Flexible)
+
+        // When
+        val kind = appUpdateKindFor(priority = 5, allowedKinds)
+
+        // Then
+        assertEquals(AppUpdateKind.Flexible, kind)
+    }
+
+    @Test
+    fun `given a bugfix Play only allows as immediate, when the kind is chosen, then there is no offer`() {
+        // Given
+        val allowedKinds = setOf(AppUpdateKind.Immediate)
+
+        // When
+        val kind = appUpdateKindFor(priority = 3, allowedKinds)
 
         // Then
         assertEquals(AppUpdateKind.None, kind)
