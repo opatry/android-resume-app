@@ -39,6 +39,7 @@
     <string name="about_intro_lab">It is also my lab: a place to test ideas and keep up with what is new in Android development.</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_version_code">" (%1$d)"</string>
+    <string name="about_update_trace" translatable="false">Play update status (test build)</string>
     <string name="about_version_toggle">Show or hide the version code</string>
     <string name="about_write">Drop me a line</string>
     <string name="about_mail_subject">About your resume app</string>

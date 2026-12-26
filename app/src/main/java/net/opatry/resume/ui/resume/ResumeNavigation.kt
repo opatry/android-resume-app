@@ -47,6 +47,7 @@ import androidx.navigation3.runtime.NavEntry
 import kotlinx.coroutines.launch
 import net.opatry.resume.BuildConfig
 import net.opatry.resume.R
+import net.opatry.resume.data.AppUpdateTrace
 import net.opatry.resume.designsystem.paper.PaperNavDisplay
 import net.opatry.resume.designsystem.paper.SectionPresence
 import net.opatry.resume.designsystem.paper.detailSheet
@@ -73,6 +74,7 @@ import net.opatry.resume.ui.work.JobDetail
 import net.opatry.resume.ui.work.JobList
 import net.opatry.resume.ui.work.JobListHeaders
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 /** Under a sheet without a bar: as much desk as on its sides, clear of the system bar. */
 @Composable
@@ -183,6 +185,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                         val languageViewModel: AppLanguageViewModel = koinViewModel()
                         LaunchedEffect(languageViewModel) { languageViewModel.loadLanguage() }
                         val language by languageViewModel.language.collectAsStateWithLifecycle()
+                        val updateTrace by koinInject<AppUpdateTrace>().lines.collectAsStateWithLifecycle()
                         AboutDetail(
                             email = latest.profile?.email ?: stringResource(R.string.contact_email_fallback),
                             language = language.takeIf { languageViewModel.isSupported },
@@ -191,6 +194,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                             onLanguageSelected = languageViewModel::selectLanguage,
                             onCredits = { backStack.open(Route.Credits) },
                             onDeveloper = if (BuildConfig.DEBUG) ({ backStack.open(Route.Developer) }) else null,
+                            updateTrace = updateTrace,
                         )
                     }
 

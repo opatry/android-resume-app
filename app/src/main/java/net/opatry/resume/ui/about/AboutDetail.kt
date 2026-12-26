@@ -82,6 +82,7 @@ fun AboutDetail(
     onLanguageSelected: (AppLanguage) -> Unit,
     onCredits: () -> Unit,
     onDeveloper: (() -> Unit)?,
+    updateTrace: List<String> = emptyList(),
 ) {
     var isVersionCodeShown by rememberSaveable { mutableStateOf(false) }
     var isLanguageChoiceShown by rememberSaveable { mutableStateOf(false) }
@@ -102,6 +103,7 @@ fun AboutDetail(
         subtitleSuffix = { TypedVersionCode(BuildConfig.VERSION_CODE, isVersionCodeShown) },
     ) {
         item { Purpose() }
+        item { UpdateTrace(updateTrace) }
         item { AboutActions(email, onOpenLink) }
         if (language != null) {
             item {
@@ -223,6 +225,19 @@ private fun Purpose() {
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(stringResource(R.string.about_intro_lab), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}
+
+@Composable
+private fun UpdateTrace(lines: List<String>) {
+    SelectionContainer {
+        Column(
+            Modifier.padding(start = SheetMargin, top = 28.dp, end = SheetMargin),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.about_update_trace), style = MaterialTheme.typography.titleMedium)
+            lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
     }
 }

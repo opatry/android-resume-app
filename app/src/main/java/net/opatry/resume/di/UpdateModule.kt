@@ -24,14 +24,19 @@ package net.opatry.resume.di
 
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+import net.opatry.resume.data.AppUpdateTrace
 import net.opatry.resume.data.AppUpdates
 import net.opatry.resume.data.PlayAppUpdates
+import net.opatry.resume.data.TracedAppUpdateManager
 import net.opatry.resume.presentation.update.AppUpdateController
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
+import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 
 val updateModule = module {
-    single<AppUpdateManager> { AppUpdateManagerFactory.create(androidContext()) }
+    single { AppUpdateTrace(now = { LocalTime.now().truncatedTo(ChronoUnit.SECONDS).toString() }) }
+    single<AppUpdateManager> { TracedAppUpdateManager(AppUpdateManagerFactory.create(androidContext()), trace = get()) }
     single<AppUpdates> { PlayAppUpdates(manager = get(), logger = get()) }
     single { AppUpdateController(updates = get(), logger = get()) }
 }

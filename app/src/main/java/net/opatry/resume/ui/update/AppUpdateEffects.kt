@@ -32,15 +32,17 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
+import net.opatry.resume.data.AppUpdateTrace
 import net.opatry.resume.presentation.update.AppUpdateController
 import net.opatry.resume.presentation.update.AppUpdateUiState
+import org.koin.compose.koinInject
 
 /**
  * Keeps the update in step with the screen: checks it each time the app is resumed, starts the offer Play shows, and
  * hears when a flexible update has downloaded. What the user sees of a downloaded update is drawn by the screen.
  */
 @Composable
-fun AppUpdateEffects(controller: AppUpdateController) {
+fun AppUpdateEffects(controller: AppUpdateController, trace: AppUpdateTrace = koinInject()) {
     val state by controller.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
@@ -49,7 +51,9 @@ fun AppUpdateEffects(controller: AppUpdateController) {
     }
 
     // Play's result needs no handling here: an update still pending comes back through the next check.
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        trace.add("flow closed: result ${it.resultCode}")
+    }
     LaunchedEffect(state) {
         if (state is AppUpdateUiState.Offer) controller.startOffer(launcher)
     }
