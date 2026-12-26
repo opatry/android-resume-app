@@ -38,4 +38,9 @@ fun appUpdateKindFor(priority: Int): AppUpdateKind = when (priority) {
 }
 
 /** What Play reports about the update for this install, reduced to what the app decides on. */
-data class AppUpdateReport(val isAvailable: Boolean, val isDownloaded: Boolean, val priority: Int)
+data class AppUpdateReport(
+    val isAvailable: Boolean,
+    val isDownloaded: Boolean,
+    val priority: Int,
+    val versionCode: Int,
+)

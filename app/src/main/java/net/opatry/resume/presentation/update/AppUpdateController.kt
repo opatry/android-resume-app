@@ -37,7 +37,7 @@ sealed interface AppUpdateUiState {
     data object Idle : AppUpdateUiState
 
     /** An update to start with Play's flow. The UI starts it, then calls [AppUpdateController.offerTaken]. */
-    data class Offer(val kind: AppUpdateKind) : AppUpdateUiState
+    data class Offer(val kind: AppUpdateKind, val versionCode: Int) : AppUpdateUiState
 
     /** A flexible update downloaded in the background, waiting for the user to restart. */
     data object Downloaded : AppUpdateUiState
@@ -56,6 +56,10 @@ class AppUpdateController(private val check: AppUpdateCheck, private val logger:
     private val _state = MutableStateFlow<AppUpdateUiState>(AppUpdateUiState.Idle)
     val state: StateFlow<AppUpdateUiState> = _state.asStateFlow()
 
+    // Versions already offered in this process. Play reports an update until it is installed, so every resume would
+    // offer it again: an offer, or a dismissal, is kept for the process instead.
+    private val handledVersions = mutableSetOf<Int>()
+
     suspend fun checkForUpdate() {
         val report = try {
             check.check()
@@ -65,12 +69,19 @@ class AppUpdateController(private val check: AppUpdateCheck, private val logger:
             logger.nonFatal(error, "app_update.check")
             return
         }
-        _state.value = updateStateFor(report)
+        _state.value = updateStateFor(report, handled = report.versionCode in handledVersions)
     }
 
-    /** The UI has started the offer, so it is no longer pending. */
+    /** The UI has started the offer: it is no longer pending, and it is not offered again for this version. */
     fun offerTaken() {
-        _state.update { if (it is AppUpdateUiState.Offer) AppUpdateUiState.Idle else it }
+        _state.update {
+            if (it is AppUpdateUiState.Offer) {
+                handledVersions += it.versionCode
+                AppUpdateUiState.Idle
+            } else {
+                it
+            }
+        }
     }
 
     fun onDownloaded() {
@@ -78,11 +89,11 @@ class AppUpdateController(private val check: AppUpdateCheck, private val logger:
     }
 }
 
-internal fun updateStateFor(report: AppUpdateReport): AppUpdateUiState = when {
+internal fun updateStateFor(report: AppUpdateReport, handled: Boolean): AppUpdateUiState = when {
     report.isDownloaded -> AppUpdateUiState.Downloaded
-    !report.isAvailable -> AppUpdateUiState.Idle
+    !report.isAvailable || handled -> AppUpdateUiState.Idle
     else -> when (val kind = appUpdateKindFor(report.priority)) {
         AppUpdateKind.None -> AppUpdateUiState.Idle
-        AppUpdateKind.Flexible, AppUpdateKind.Immediate -> AppUpdateUiState.Offer(kind)
+        AppUpdateKind.Flexible, AppUpdateKind.Immediate -> AppUpdateUiState.Offer(kind, report.versionCode)
     }
 }

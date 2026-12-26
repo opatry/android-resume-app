@@ -55,10 +55,10 @@ class PlayAppUpdatesTest {
         val availability = UpdateAvailability.UPDATE_AVAILABLE
 
         // When
-        val report = appUpdateReport(availability, InstallStatus.PENDING, priority = 3)
+        val report = appUpdateReport(availability, InstallStatus.PENDING, priority = 3, versionCode = 42)
 
         // Then
-        assertEquals(AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 3), report)
+        assertEquals(AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 3, versionCode = 42), report)
     }
 
     @Test
@@ -67,7 +67,7 @@ class PlayAppUpdatesTest {
         val availability = UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
 
         // When
-        val report = appUpdateReport(availability, InstallStatus.UNKNOWN, priority = 5)
+        val report = appUpdateReport(availability, InstallStatus.UNKNOWN, priority = 5, versionCode = 42)
 
         // Then
         assertTrue(report.isAvailable)
@@ -79,7 +79,7 @@ class PlayAppUpdatesTest {
         val availability = UpdateAvailability.UPDATE_NOT_AVAILABLE
 
         // When
-        val report = appUpdateReport(availability, InstallStatus.UNKNOWN, priority = 5)
+        val report = appUpdateReport(availability, InstallStatus.UNKNOWN, priority = 5, versionCode = 42)
 
         // Then
         assertFalse(report.isAvailable)
@@ -91,7 +91,7 @@ class PlayAppUpdatesTest {
         val installStatus = InstallStatus.DOWNLOADED
 
         // When
-        val report = appUpdateReport(UpdateAvailability.UPDATE_AVAILABLE, installStatus, priority = 1)
+        val report = appUpdateReport(UpdateAvailability.UPDATE_AVAILABLE, installStatus, priority = 1, versionCode = 42)
 
         // Then
         assertTrue(report.isDownloaded)
@@ -104,6 +104,7 @@ class PlayAppUpdatesTest {
             every { updateAvailability() } returns UpdateAvailability.UPDATE_AVAILABLE
             every { installStatus() } returns InstallStatus.PENDING
             every { updatePriority() } returns 5
+            every { availableVersionCode() } returns 42
         }
         val manager = mockk<AppUpdateManager> {
             every { appUpdateInfo } returns completedTask(info)
@@ -114,7 +115,7 @@ class PlayAppUpdatesTest {
         val report = edge.check()
 
         // Then
-        assertEquals(AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 5), report)
+        assertEquals(AppUpdateReport(isAvailable = true, isDownloaded = false, priority = 5, versionCode = 42), report)
     }
 
     @Test
@@ -139,6 +140,7 @@ class PlayAppUpdatesTest {
             every { updateAvailability() } returns UpdateAvailability.UPDATE_AVAILABLE
             every { installStatus() } returns InstallStatus.PENDING
             every { updatePriority() } returns 3
+            every { availableVersionCode() } returns 42
         }
         val manager = mockk<AppUpdateManager> {
             every { appUpdateInfo } returns completedTask(info)
@@ -162,6 +164,7 @@ class PlayAppUpdatesTest {
             every { updateAvailability() } returns UpdateAvailability.UPDATE_AVAILABLE
             every { installStatus() } returns InstallStatus.PENDING
             every { updatePriority() } returns 0
+            every { availableVersionCode() } returns 42
         }
         val manager = mockk<AppUpdateManager> {
             every { appUpdateInfo } returns completedTask(info)
@@ -246,6 +249,21 @@ class PlayAppUpdatesTest {
         // Then
         verify { manager.completeUpdate() }
     }
+
+    @Test
+    fun `given Play refuses the restart, when the restart is asked, then the refusal is logged`() {
+        // Given
+        val manager = mockk<AppUpdateManager> {
+            every { completeUpdate() } returns failedTask(IOException("not downloaded"))
+        }
+        val logger = RecordingAppLogger()
+
+        // When
+        PlayAppUpdates(manager, logger).complete()
+
+        // Then
+        assertEquals(listOf("app_update.complete"), logger.nonFatals.map { it.second })
+    }
 }
 
 /** Play's task runs its callbacks on the main thread, which plain JVM tests do not have: these answer at once. */
@@ -267,4 +285,5 @@ private fun <T> failedTask(error: Exception): Task<T> {
         task
     }
     return task
+
 }
