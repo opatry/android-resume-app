@@ -32,6 +32,7 @@ Debug builds only, under About: resume answer mocks (`MockAnswer`, applied by an
 - The app version name lives in `gradle/libs.versions.toml`, key `app`. `app/build.gradle` reads it; the release tag is `v<app>`.
 - The version code is computed by the Play Store workflow (`.github/workflows/play-store-publish.yml`) as `9 + run number` and passed as `-Pci.version.code`. Play rejects a code not above the last published one (9). Off CI the code is `1`, so a dev-machine bundle can never duplicate or regress a published code.
 - Publishing: the workflow builds the AAB and runs `_ci/playstore.sh` (fastlane `supply` from `fastlane/`). Options: track, binary, store assets, in-app update level, and tagging the release.
+- In-app update level: feature and bugfix are offered as a flexible update, hotfix as an immediate one, none is not offered. Play counts the priority of every version between the installed one and the latest, on any track: a hotfix published on internal as a test also reaches the production users who skip it.
 
 ## Checking the UI
 

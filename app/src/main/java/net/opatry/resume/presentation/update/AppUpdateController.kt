@@ -22,37 +22,35 @@
 
 package net.opatry.resume.presentation.update
 
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import net.opatry.resume.data.AppUpdates
 import net.opatry.resume.diagnostics.AppLogger
 import net.opatry.resume.model.AppUpdateKind
 import net.opatry.resume.model.AppUpdateReport
+import net.opatry.resume.model.AppUpdateStatus
 import net.opatry.resume.model.appUpdateKindFor
 
 /** What the app shows about an update right now. */
 sealed interface AppUpdateUiState {
     data object Idle : AppUpdateUiState
 
-    /** An update to start with Play's flow. The UI starts it, then calls [AppUpdateController.offerTaken]. */
+    /** An update to start with Play's flow. The UI starts it with [AppUpdateController.startOffer]. */
     data class Offer(val kind: AppUpdateKind, val versionCode: Int) : AppUpdateUiState
 
     /** A flexible update downloaded in the background, waiting for the user to restart. */
     data object Downloaded : AppUpdateUiState
 }
 
-/** Asks Play for the update of this install. The Play edge implements it; tests pass a fake. */
-fun interface AppUpdateCheck {
-    suspend fun check(): AppUpdateReport
-}
-
 /**
  * Turns Play's report into what the app shows. A failed check is logged and leaves the state as it was: an update that
  * could not be checked never interrupts the resume.
  */
-class AppUpdateController(private val check: AppUpdateCheck, private val logger: AppLogger) {
+class AppUpdateController(private val updates: AppUpdates, private val logger: AppLogger) {
     private val _state = MutableStateFlow<AppUpdateUiState>(AppUpdateUiState.Idle)
     val state: StateFlow<AppUpdateUiState> = _state.asStateFlow()
 
@@ -60,40 +58,65 @@ class AppUpdateController(private val check: AppUpdateCheck, private val logger:
     // offer it again: an offer, or a dismissal, is kept for the process instead.
     private val handledVersions = mutableSetOf<Int>()
 
+    // Play does not say which kind of update is in progress, and only an immediate one has a flow to go back to.
+    private var startedKind = AppUpdateKind.None
+
+    private var isCheckFailureReported = false
+
     suspend fun checkForUpdate() {
         val report = try {
-            check.check()
+            updates.check()
         } catch (cancellation: CancellationException) {
             throw cancellation
         } catch (error: Exception) {
-            logger.nonFatal(error, "app_update.check")
+            logFailedCheck(error)
             return
         }
-        _state.value = updateStateFor(report, handled = report.versionCode in handledVersions)
+        _state.value = updateStateFor(report, handled = report.versionCode in handledVersions, startedKind = startedKind)
     }
 
-    /** The UI has started the offer: it is no longer pending, and it is not offered again for this version. */
-    fun offerTaken() {
-        _state.update {
-            if (it is AppUpdateUiState.Offer) {
-                handledVersions += it.versionCode
-                AppUpdateUiState.Idle
-            } else {
-                it
-            }
+    /** Starts the pending offer, which is then not made again for this version. Does nothing without an offer. */
+    fun startOffer(launcher: ActivityResultLauncher<IntentSenderRequest>) {
+        val offer = _state.value as? AppUpdateUiState.Offer ?: return
+        handledVersions += offer.versionCode
+        startedKind = offer.kind
+        _state.value = AppUpdateUiState.Idle
+        updates.start(offer.kind, launcher)
+    }
+
+    /** Follows the download of a flexible update. Returns the call that stops it. */
+    fun listenForDownloads(): () -> Unit = updates.listenForDownloads { _state.value = AppUpdateUiState.Downloaded }
+
+    fun restartToUpdate() {
+        updates.complete()
+    }
+
+    // An install that Play does not own, or a device offline, fails at every resume: one error report is enough.
+    private fun logFailedCheck(error: Exception) {
+        if (isCheckFailureReported) {
+            logger.event("app_update_check_failed", mapOf("error" to error::class.java.simpleName))
+        } else {
+            isCheckFailureReported = true
+            logger.nonFatal(error, "app_update.check")
         }
-    }
-
-    fun onDownloaded() {
-        _state.value = AppUpdateUiState.Downloaded
     }
 }
 
-internal fun updateStateFor(report: AppUpdateReport, handled: Boolean): AppUpdateUiState = when {
-    report.isDownloaded -> AppUpdateUiState.Downloaded
-    !report.isAvailable || handled -> AppUpdateUiState.Idle
-    else -> when (val kind = appUpdateKindFor(report.priority)) {
+internal fun updateStateFor(
+    report: AppUpdateReport,
+    handled: Boolean,
+    startedKind: AppUpdateKind,
+): AppUpdateUiState = when (report.status) {
+    AppUpdateStatus.None -> AppUpdateUiState.Idle
+    AppUpdateStatus.Downloaded -> AppUpdateUiState.Downloaded
+    AppUpdateStatus.Available -> when (val kind = appUpdateKindFor(report.priority, report.allowedKinds)) {
         AppUpdateKind.None -> AppUpdateUiState.Idle
-        AppUpdateKind.Flexible, AppUpdateKind.Immediate -> AppUpdateUiState.Offer(kind, report.versionCode)
+        AppUpdateKind.Flexible, AppUpdateKind.Immediate ->
+            if (handled) AppUpdateUiState.Idle else AppUpdateUiState.Offer(kind, report.versionCode)
+    }
+    // The user accepted this update, then left it before the end: Play expects the app to go back to its flow.
+    AppUpdateStatus.InProgress -> when (startedKind) {
+        AppUpdateKind.None, AppUpdateKind.Flexible -> AppUpdateUiState.Idle
+        AppUpdateKind.Immediate -> AppUpdateUiState.Offer(startedKind, report.versionCode)
     }
 }
