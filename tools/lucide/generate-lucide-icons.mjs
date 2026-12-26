@@ -28,6 +28,7 @@ const ICONS = {
   info: { name: "Info" },
   languages: { name: "Languages" },
   mail: { name: "Mail" },
+  "package-check": { name: "PackageCheck" },
   "map-pin": { name: "MapPin" },
   linkedin: { name: "Linkedin" },
   route: { name: "Route" },

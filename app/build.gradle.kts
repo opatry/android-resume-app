@@ -117,6 +117,8 @@ aboutLibraries {
             "BSD-3-Clause",
             "Android Software Development Kit License",
             "ASDKL",
+            "Play Core Software Development Kit Terms of Service",
+            "PCSDKToS",
         )
     }
 }
@@ -155,6 +157,7 @@ dependencies {
 
     implementation(libs.androidx.browser)
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.google.play.app.update)
     implementation(libs.androidx.datastore.preferences)
 
     implementation(platform(libs.androidx.compose.bom))
