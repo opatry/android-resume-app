@@ -38,7 +38,7 @@
     <string name="about_intro_resume"><![CDATA[Cette app présente mon CV, publié en ligne avec <a href="https://jsonresume.org/">JSON Resume</a>.]]></string>
     <string name="about_intro_lab">C’est aussi mon labo\u00A0: un endroit où tester des idées et suivre les nouveautés du développement Android.</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_version_with_code">Version %1$s (%2$d)</string>
+    <string name="about_version_code">" (%1$d)"</string>
     <string name="about_version_toggle">Afficher ou masquer le code de version</string>
     <string name="about_write">M’écrire</string>
     <string name="about_mail_subject">À propos de votre app CV</string>
