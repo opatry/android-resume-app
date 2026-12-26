@@ -111,6 +111,7 @@ internal fun DetailContent(
  * Like [DetailContent], for a detail made of rows: [content] spans the sheet and brings its own margins.
  *
  * @param titleModifier applied to the row of the logo, the title and the subtitle
+ * @param subtitleSuffix shown after the subtitle, on the same line, without moving the subtitle
  */
 @Composable
 internal fun DetailList(
@@ -120,6 +121,7 @@ internal fun DetailList(
     logo: @Composable () -> Unit,
     onBack: () -> Unit,
     titleModifier: Modifier = Modifier,
+    subtitleSuffix: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
     LazyColumn(
@@ -131,7 +133,7 @@ internal fun DetailList(
                 Modifier.padding(horizontal = SheetMargin),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                DetailHeading(parent, title, subtitle, logo, onBack, titleModifier)
+                DetailHeading(parent, title, subtitle, logo, onBack, titleModifier, subtitleSuffix)
             }
         }
         content()
@@ -147,6 +149,7 @@ private fun DetailHeading(
     logo: @Composable () -> Unit,
     onBack: () -> Unit,
     titleModifier: Modifier = Modifier,
+    subtitleSuffix: @Composable () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
@@ -180,7 +183,10 @@ private fun DetailHeading(
         logo()
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, Modifier.semantics { heading() }, style = typography.headlineMedium)
-            Text(subtitle, color = colors.onSurfaceVariant, style = typography.bodyMedium)
+            Row {
+                Text(subtitle, color = colors.onSurfaceVariant, style = typography.bodyMedium)
+                subtitleSuffix()
+            }
         }
     }
 }
