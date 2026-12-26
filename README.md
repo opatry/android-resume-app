@@ -1,5 +1,5 @@
 [![Build & Test](https://github.com/opatry/android-resume-app/actions/workflows/build.yml/badge.svg)](https://github.com/opatry/android-resume-app/actions/workflows/build.yml)
-![Coverage 97%](https://img.shields.io/badge/Coverage-97%25-rgb%2860%2C179%2C113%29)
+![Coverage 98%](https://img.shields.io/badge/Coverage-98%25-rgb%2860%2C179%2C113%29)
 
 <details>
 <summary>📊 Note about coverage…</summary>
