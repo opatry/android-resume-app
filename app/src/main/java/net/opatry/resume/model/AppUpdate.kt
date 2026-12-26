@@ -25,13 +25,12 @@ package net.opatry.resume.model
 /** How the app offers an update: a flexible one downloads behind the app, an immediate one blocks it until installed. */
 enum class AppUpdateKind { Flexible, Immediate }
 
-/**
- * Maps the priority the publisher set on the release (Play's 0 to 5 scale) to an offer. The levels the workflow sets are
- * 1 (feature) and 3 (bugfix), offered flexibly, and 5 (hotfix), offered immediately. 0 means no offer.
- */
+private const val FEATURE_PRIORITY = 1
+private const val HOTFIX_PRIORITY = 5
+
 fun appUpdateKindFor(priority: Int): AppUpdateKind? = when {
-    priority >= 5 -> AppUpdateKind.Immediate
-    priority >= 1 -> AppUpdateKind.Flexible
+    priority >= HOTFIX_PRIORITY -> AppUpdateKind.Immediate
+    priority >= FEATURE_PRIORITY -> AppUpdateKind.Flexible
     else -> null
 }
 
