@@ -156,6 +156,27 @@ class PlayAppUpdatesTest {
     }
 
     @Test
+    fun `given no update is offered, when it is started, then the start is refused as a programming error`() = runTest {
+        // Given
+        val info = mockk<AppUpdateInfo> {
+            every { updateAvailability() } returns UpdateAvailability.UPDATE_AVAILABLE
+            every { installStatus() } returns InstallStatus.PENDING
+            every { updatePriority() } returns 0
+        }
+        val manager = mockk<AppUpdateManager> {
+            every { appUpdateInfo } returns completedTask(info)
+        }
+        val edge = PlayAppUpdates(manager, RecordingAppLogger())
+        edge.check()
+
+        // When
+        val failure = runCatching { edge.start(AppUpdateKind.None, mockk(relaxed = true)) }.exceptionOrNull()
+
+        // Then
+        assertTrue(failure is IllegalStateException)
+    }
+
+    @Test
     fun `given a flexible update finishes downloading, when the listener hears it, then the download is reported`() {
         // Given
         val listener = slot<InstallStateUpdatedListener>()
