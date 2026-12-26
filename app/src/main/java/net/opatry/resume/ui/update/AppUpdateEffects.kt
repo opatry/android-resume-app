@@ -32,7 +32,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import net.opatry.resume.data.PlayAppUpdates
 import net.opatry.resume.presentation.update.AppUpdateController
 import net.opatry.resume.presentation.update.AppUpdateUiState
 
@@ -41,7 +40,7 @@ import net.opatry.resume.presentation.update.AppUpdateUiState
  * hears when a flexible update has downloaded. What the user sees of a downloaded update is drawn by the screen.
  */
 @Composable
-fun AppUpdateEffects(controller: AppUpdateController, playUpdates: PlayAppUpdates) {
+fun AppUpdateEffects(controller: AppUpdateController) {
     val state by controller.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
@@ -52,13 +51,11 @@ fun AppUpdateEffects(controller: AppUpdateController, playUpdates: PlayAppUpdate
     // Play's result needs no handling here: an update still pending comes back through the next check.
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {}
     LaunchedEffect(state) {
-        val offer = state as? AppUpdateUiState.Offer ?: return@LaunchedEffect
-        playUpdates.start(offer.kind, launcher)
-        controller.offerTaken()
+        if (state is AppUpdateUiState.Offer) controller.startOffer(launcher)
     }
 
-    DisposableEffect(playUpdates) {
-        val stopListening = playUpdates.listenForDownloads { controller.onDownloaded() }
+    DisposableEffect(controller) {
+        val stopListening = controller.listenForDownloads()
         onDispose(stopListening)
     }
 }
