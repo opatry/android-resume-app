@@ -33,9 +33,10 @@ import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.UriHandler
 import androidx.core.net.toUri
 import net.opatry.resume.designsystem.theme.Desk
+import net.opatry.resume.diagnostics.Analytics
+import net.opatry.resume.diagnostics.AnalyticsEvent
 import net.opatry.resume.diagnostics.AppLogger
 import net.opatry.resume.presentation.links.LinkRoute
 import net.opatry.resume.presentation.links.linkRouteFor
@@ -43,14 +44,20 @@ import net.opatry.resume.presentation.links.linkRouteFor
 /**
  * Opens links where they belong: an email goes to a mail app, a web link to the app that owns it when there is one
  * besides the browsers, and otherwise to a browser tab over this app, in the colour of the desk. [context] must be an
- * activity.
+ * activity. Each link opened is measured, with what it leads to.
  */
 class LinkUriHandler(
     private val context: Context,
     private val logger: AppLogger,
-) : UriHandler {
+    private val analytics: Analytics,
+) {
 
-    override fun openUri(uri: String) {
+    fun open(link: ExternalLink) {
+        analytics.track(AnalyticsEvent.LinkOpen(link.kind, link.network))
+        openUri(link.url)
+    }
+
+    private fun openUri(uri: String) {
         val target = uri.toUri()
         if (target.scheme == "mailto") {
             openMail(target)

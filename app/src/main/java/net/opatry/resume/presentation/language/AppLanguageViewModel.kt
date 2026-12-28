@@ -27,9 +27,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import net.opatry.resume.data.AppLanguageRepository
+import net.opatry.resume.diagnostics.Analytics
+import net.opatry.resume.diagnostics.AnalyticsEvent
 import net.opatry.resume.model.AppLanguage
 
-class AppLanguageViewModel(private val repository: AppLanguageRepository) : ViewModel() {
+class AppLanguageViewModel(
+    private val repository: AppLanguageRepository,
+    private val analytics: Analytics,
+) : ViewModel() {
     private val _language = MutableStateFlow(AppLanguage.FollowSystem)
     val language: StateFlow<AppLanguage> = _language.asStateFlow()
 
@@ -42,5 +47,12 @@ class AppLanguageViewModel(private val repository: AppLanguageRepository) : View
     fun selectLanguage(language: AppLanguage) {
         repository.select(language)
         _language.value = language
+        analytics.track(AnalyticsEvent.LanguageSelect(language.analyticsLanguage()))
+    }
+
+    private fun AppLanguage.analyticsLanguage(): AnalyticsEvent.LanguageSelect.Language = when (this) {
+        AppLanguage.FollowSystem -> AnalyticsEvent.LanguageSelect.Language.System
+        AppLanguage.English -> AnalyticsEvent.LanguageSelect.Language.English
+        AppLanguage.French -> AnalyticsEvent.LanguageSelect.Language.French
     }
 }

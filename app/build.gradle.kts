@@ -35,6 +35,7 @@ android {
         versionCode = versionCodeValue
         versionName = libs.versions.app.get()
         manifestPlaceholders["crashlyticsCollectionEnabled"] = isPublishedBuild
+        manifestPlaceholders["analyticsCollectionEnabled"] = isPublishedBuild
         buildConfigField("boolean", "SHOW_THIRD_PARTY_LOGOS", "${!storeScreenshots}")
         // Only the languages the app is written in: no library translation ships for any other locale.
         androidResources {
@@ -190,4 +191,5 @@ dependencies {
     // release only: debug builds log to Logcat and never send reports
     releaseImplementation(platform(libs.firebase.bom))
     releaseImplementation(libs.firebase.crashlytics)
+    releaseImplementation(libs.firebase.analytics)
 }

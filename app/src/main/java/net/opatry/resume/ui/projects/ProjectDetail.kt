@@ -34,10 +34,12 @@ import net.opatry.resume.ui.component.DetailLogoSize
 import net.opatry.resume.ui.component.LinkLabel
 import net.opatry.resume.ui.component.ProjectLogo
 import net.opatry.resume.ui.component.label
+import net.opatry.resume.ui.links.ExternalLink
+import net.opatry.resume.diagnostics.AnalyticsEvent.LinkOpen.LinkKind
 
 /** @param position the place of the project in the list, which shows the same logo or initial */
 @Composable
-fun ProjectDetail(project: Project, position: Int, onBack: () -> Unit, onOpenLink: (String) -> Unit) {
+fun ProjectDetail(project: Project, position: Int, onBack: () -> Unit, onOpenLink: (ExternalLink) -> Unit) {
     DetailContent(
         parent = stringResource(R.string.section_projects),
         title = project.name ?: stringResource(R.string.untitled),
@@ -50,7 +52,7 @@ fun ProjectDetail(project: Project, position: Int, onBack: () -> Unit, onOpenLin
     ) {
         project.url?.let { url ->
             PaperButton(
-                onClick = { onOpenLink(url) },
+                onClick = { onOpenLink(ExternalLink(url, LinkKind.Project)) },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {
                 LinkLabel(stringResource(R.string.learn_more))

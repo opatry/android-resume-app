@@ -53,12 +53,14 @@ import net.opatry.resume.ui.component.DetailList
 import net.opatry.resume.ui.component.SheetMargin
 import net.opatry.resume.ui.component.SheetRow
 import org.koin.androidx.compose.koinViewModel
+import net.opatry.resume.ui.links.ExternalLink
+import net.opatry.resume.diagnostics.AnalyticsEvent.LinkOpen.LinkKind
 
 /** The open source credits, read once when the sheet opens. */
 @Composable
 fun CreditsDetail(
     onBack: () -> Unit,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (ExternalLink) -> Unit,
     viewModel: CreditsViewModel = koinViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,7 +72,7 @@ fun CreditsDetail(
 internal fun CreditsContent(
     uiState: CreditsUiState,
     onBack: () -> Unit,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (ExternalLink) -> Unit,
     onRetry: () -> Unit,
 ) {
     DetailList(
@@ -116,13 +118,13 @@ private fun ProviderLabel(provider: String) {
 }
 
 @Composable
-private fun LibraryRow(position: Int, library: OpenSourceLibrary, onOpenLink: (String) -> Unit) {
+private fun LibraryRow(position: Int, library: OpenSourceLibrary, onOpenLink: (ExternalLink) -> Unit) {
     val website = library.website
     SheetRow(
         position = position,
         title = library.name,
         supporting = (listOfNotNull(library.version) + library.licenses).joinToString(" · "),
-        onClick = { website?.let(onOpenLink) },
+        onClick = { website?.let { onOpenLink(ExternalLink(it, LinkKind.Library)) } },
         leading = null,
         trailing = if (website == null) null else { { Icon(LucideIcons.ExternalLink, contentDescription = null) } },
     )

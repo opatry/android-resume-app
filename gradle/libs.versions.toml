@@ -86,6 +86,7 @@ ktor-client-mock = { module = "io.ktor:ktor-client-mock" }
 
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 
 # Koin versions come from the BOM: no version here except the BOM itself.
 koin-bom = { module = "io.insert-koin:koin-bom", version.ref = "koin" }
