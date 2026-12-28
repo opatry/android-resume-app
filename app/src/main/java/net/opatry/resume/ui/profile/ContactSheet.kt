@@ -41,9 +41,11 @@ import net.opatry.resume.model.Profile
 import net.opatry.resume.ui.component.SheetMargin
 import net.opatry.resume.ui.component.SheetRow
 import net.opatry.resume.ui.component.socialNetworkIcon
+import net.opatry.resume.ui.links.ExternalLink
+import net.opatry.resume.diagnostics.AnalyticsEvent.LinkOpen.LinkKind
 
 @Composable
-internal fun ContactSheet(profile: Profile, onOpenLink: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun ContactSheet(profile: Profile, onOpenLink: (ExternalLink) -> Unit, onDismiss: () -> Unit) {
     ModalPaperSheet(onDismiss = onDismiss, dismissLabel = stringResource(R.string.close)) {
         Text(
             stringResource(R.string.find_me_online),
@@ -56,7 +58,7 @@ internal fun ContactSheet(profile: Profile, onOpenLink: (String) -> Unit, onDism
         Column {
             profile.links.forEachIndexed { index, link ->
                 ContactRow(position = index, link.network, socialNetworkIcon(link.network) ?: LucideIcons.Globe) {
-                    onOpenLink(link.url)
+                    onOpenLink(ExternalLink(link.url, LinkKind.Social, network = link.network))
                 }
             }
             profile.websiteUrl?.let { website ->
@@ -65,7 +67,7 @@ internal fun ContactSheet(profile: Profile, onOpenLink: (String) -> Unit, onDism
                     label = stringResource(R.string.profile_website),
                     icon = LucideIcons.Globe,
                 ) {
-                    onOpenLink(website)
+                    onOpenLink(ExternalLink(website, LinkKind.Website))
                 }
             }
         }

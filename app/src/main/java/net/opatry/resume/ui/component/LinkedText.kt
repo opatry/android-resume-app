@@ -46,6 +46,8 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
+import net.opatry.resume.ui.links.ExternalLink
+import net.opatry.resume.diagnostics.AnalyticsEvent.LinkOpen.LinkKind
 
 private val PenWidth = 1.75.dp
 
@@ -57,7 +59,7 @@ private const val PEN_DEPTH = 0.3f
 
 /** The web addresses of [text] open on tap, whether written in full or as a bare domain such as "example.com". */
 @Composable
-internal fun LinkedText(text: String, onOpenLink: (String) -> Unit, style: TextStyle) {
+internal fun LinkedText(text: String, onOpenLink: (ExternalLink) -> Unit, style: TextStyle) {
     val linkStyles = paperLinkStyles()
     val linked = remember(text, linkStyles, onOpenLink) {
         text.withLinks(webAddresses(text), linkStyles, onOpenLink)
@@ -128,14 +130,14 @@ private fun webAddresses(text: String): List<IntRange> {
 internal fun String.withLinks(
     addresses: List<IntRange>,
     styles: TextLinkStyles?,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (ExternalLink) -> Unit,
 ): AnnotatedString = buildAnnotatedString {
     append(this@withLinks)
     addresses.forEach { range ->
         // The platform takes the full stop of a sentence for the end of a path.
         val address = substring(range).trimEnd('.', ',', ';', ':', '!', '?')
         val url = webUrl(address)
-        addLink(LinkAnnotation.Clickable(url, styles) { onOpenLink(url) }, range.first, range.first + address.length)
+        addLink(LinkAnnotation.Clickable(url, styles) { onOpenLink(ExternalLink(url, LinkKind.Website)) }, range.first, range.first + address.length)
     }
 }
 

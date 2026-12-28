@@ -66,6 +66,7 @@ import net.opatry.resume.ui.component.SectionContent
 import net.opatry.resume.ui.component.SheetMargin
 import net.opatry.resume.ui.component.fadeWithOverhang
 import net.opatry.resume.ui.component.format
+import net.opatry.resume.ui.links.ExternalLink
 
 /** Between the name and the location below it. */
 internal val LocationGap = 4.dp
@@ -81,8 +82,9 @@ internal fun ProfileSection(
     profile: Profile,
     pin: HeaderPin,
     reveal: ProfileReveal,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (ExternalLink) -> Unit,
     onOpenAbout: () -> Unit,
+    onContactOpen: () -> Unit,
 ) {
     var isContactOpen by rememberSaveable { mutableStateOf(false) }
     val hasContacts = profile.websiteUrl != null || profile.links.isNotEmpty()
@@ -140,7 +142,10 @@ internal fun ProfileSection(
                     item {
                         DisableSelection {
                             Action(ProfileItem.Button, reveal) {
-                                PaperButton(onClick = { isContactOpen = true }) {
+                                PaperButton(onClick = {
+                                    isContactOpen = true
+                                    onContactOpen()
+                                }) {
                                     Text(stringResource(R.string.follow_me))
                                 }
                             }

@@ -31,13 +31,13 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -52,16 +52,21 @@ import net.opatry.resume.designsystem.paper.SectionPresence
 import net.opatry.resume.designsystem.paper.detailSheet
 import net.opatry.resume.designsystem.paper.pagedDetailSheet
 import net.opatry.resume.designsystem.paper.sectionSheet
+import net.opatry.resume.diagnostics.Analytics
+import net.opatry.resume.diagnostics.AnalyticsEvent
+import net.opatry.resume.diagnostics.AnalyticsEvent.ScreenView
 import net.opatry.resume.model.Resume
 import net.opatry.resume.presentation.language.AppLanguageViewModel
 import net.opatry.resume.presentation.navigation.Route
 import net.opatry.resume.presentation.navigation.TopLevelBackStack
+import net.opatry.resume.presentation.navigation.screenView
 import net.opatry.resume.presentation.navigation.visibleSections
 import net.opatry.resume.ui.about.AboutDetail
 import net.opatry.resume.ui.component.DetailPager
 import net.opatry.resume.ui.component.HeaderPin
 import net.opatry.resume.ui.credits.CreditsDetail
 import net.opatry.resume.ui.developer.DeveloperDetail
+import net.opatry.resume.ui.links.LocalLinkOpener
 import net.opatry.resume.ui.profile.ClipBend
 import net.opatry.resume.ui.profile.ProfileReveal
 import net.opatry.resume.ui.profile.ProfileSection
@@ -73,6 +78,7 @@ import net.opatry.resume.ui.work.JobDetail
 import net.opatry.resume.ui.work.JobList
 import net.opatry.resume.ui.work.JobListHeaders
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 
 /** Under a sheet without a bar: as much desk as on its sides, clear of the system bar. */
 @Composable
@@ -92,7 +98,16 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
     val listStates = sections.associateWith { rememberLazyListState() }
     val profilePin = listStates[Route.Profile]?.let { remember(it) { HeaderPin(it) } }
     val scope = rememberCoroutineScope()
-    val uriHandler = LocalUriHandler.current
+    val openLink = LocalLinkOpener.current
+    val analytics: Analytics = koinInject()
+    // The screen is measured when it comes on top. Recreating the screen, a rotation for one, does not measure it again.
+    val topRoute = backStack.entries.last()
+    val trackedRoute = rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(topRoute) {
+        if (trackedRoute.value == topRoute.toString()) return@LaunchedEffect
+        trackedRoute.value = topRoute.toString()
+        topRoute.screenView()?.let(analytics::track)
+    }
     val presence = remember { SectionPresence() }
     // The navigation keeps the content lambda an entry was first given: it has to read a state to see a newer resume.
     val latest by rememberUpdatedState(resume)
@@ -146,8 +161,9 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                                 profile = it,
                                 pin = profilePin ?: remember { HeaderPin(listState) },
                                 reveal = reveal,
-                                onOpenLink = uriHandler::openUri,
+                                onOpenLink = openLink,
                                 onOpenAbout = { backStack.open(Route.About) },
+                                onContactOpen = { analytics.track(AnalyticsEvent.ContactOpen) },
                             )
                         }
                         Route.Work -> JobList(latest.jobs, latest.education, listState) { backStack.open(Route.Job(it)) }
@@ -163,8 +179,11 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                             opened = route.index,
                             listState = listStates.getValue(Route.Work),
                             listHeaders = JobListHeaders,
+                            onPageSettled = { position ->
+                                analytics.track(ScreenView(ScreenView.Screen.Job, item = latest.jobs[position].company))
+                            },
                         ) { position, job ->
-                            JobDetail(job, position, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
+                            JobDetail(job, position, onBack = backStack::goBack, onOpenLink = openLink)
                         }
                     }
 
@@ -174,8 +193,11 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                             opened = route.index,
                             listState = listStates.getValue(Route.Projects),
                             listHeaders = ProjectListHeaders,
+                            onPageSettled = { position ->
+                                analytics.track(ScreenView(ScreenView.Screen.Project, item = latest.projects[position].name))
+                            },
                         ) { position, project ->
-                            ProjectDetail(project, position, onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
+                            ProjectDetail(project, position, onBack = backStack::goBack, onOpenLink = openLink)
                         }
                     }
 
@@ -187,7 +209,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                             email = latest.profile?.email ?: stringResource(R.string.contact_email_fallback),
                             language = language.takeIf { languageViewModel.isSupported },
                             onBack = backStack::goBack,
-                            onOpenLink = uriHandler::openUri,
+                            onOpenLink = openLink,
                             onLanguageSelected = languageViewModel::selectLanguage,
                             onCredits = { backStack.open(Route.Credits) },
                             onDeveloper = if (BuildConfig.DEBUG) ({ backStack.open(Route.Developer) }) else null,
@@ -195,7 +217,7 @@ internal fun ResumeNavigation(resume: Resume, reveal: ProfileReveal, barHeight: 
                     }
 
                     Route.Credits -> NavEntry(route, metadata = detailSheet()) {
-                        CreditsDetail(onBack = backStack::goBack, onOpenLink = uriHandler::openUri)
+                        CreditsDetail(onBack = backStack::goBack, onOpenLink = openLink)
                     }
 
                     Route.Developer -> NavEntry(route, metadata = detailSheet()) {
