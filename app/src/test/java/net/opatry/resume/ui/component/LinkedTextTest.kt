@@ -24,6 +24,8 @@ package net.opatry.resume.ui.component
 
 import androidx.compose.ui.text.LinkAnnotation
 import org.junit.Assert.assertEquals
+import net.opatry.resume.diagnostics.AnalyticsEvent.LinkOpen.LinkKind
+import net.opatry.resume.ui.links.ExternalLink
 import org.junit.Test
 
 class LinkedTextTest {
@@ -31,7 +33,7 @@ class LinkedTextTest {
     @Test
     fun `given a bare domain in a sentence, when it is tapped, then the site opens over https`() {
         // Given
-        val opened = mutableListOf<String>()
+        val opened = mutableListOf<ExternalLink>()
         val text = "The app of example.com, for hikers.".withLinks(listOf(11..21), styles = null) { opened += it }
 
         // When
@@ -40,14 +42,14 @@ class LinkedTextTest {
         clickable.linkInteractionListener?.onClick(clickable)
 
         // Then
-        assertEquals(listOf("https://example.com"), opened)
+        assertEquals(listOf(ExternalLink("https://example.com", LinkKind.Website)), opened)
         assertEquals("example.com", text.text.substring(link.start, link.end))
     }
 
     @Test
     fun `given an address written in full, when it is tapped, then it opens as written`() {
         // Given
-        val opened = mutableListOf<String>()
+        val opened = mutableListOf<ExternalLink>()
         val text = "http://example.com/a".withLinks(listOf(0..19), styles = null) { opened += it }
 
         // When
@@ -55,13 +57,13 @@ class LinkedTextTest {
         clickable.linkInteractionListener?.onClick(clickable)
 
         // Then
-        assertEquals(listOf("http://example.com/a"), opened)
+        assertEquals(listOf(ExternalLink("http://example.com/a", LinkKind.Website)), opened)
     }
 
     @Test
     fun `given an address that ends a sentence, when it is tapped, then the full stop is not part of it`() {
         // Given
-        val opened = mutableListOf<String>()
+        val opened = mutableListOf<ExternalLink>()
         val text = "See https://example.com/a.".withLinks(listOf(4..25), styles = null) { opened += it }
 
         // When
@@ -70,7 +72,7 @@ class LinkedTextTest {
         clickable.linkInteractionListener?.onClick(clickable)
 
         // Then
-        assertEquals(listOf("https://example.com/a"), opened)
+        assertEquals(listOf(ExternalLink("https://example.com/a", LinkKind.Website)), opened)
         assertEquals("https://example.com/a", text.text.substring(link.start, link.end))
     }
 

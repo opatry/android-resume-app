@@ -26,6 +26,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.drop
 import net.opatry.resume.designsystem.paper.PaperPager
@@ -35,6 +37,7 @@ import net.opatry.resume.designsystem.paper.PaperPager
  * read, even when it was out of sight in the list.
  *
  * @param listHeaders how many items come before the first detail in the list
+ * @param onPageSettled called once for each page the reader settles on, not again when the screen is recreated
  */
 @Composable
 internal fun <T> DetailPager(
@@ -42,9 +45,19 @@ internal fun <T> DetailPager(
     opened: Int,
     listState: LazyListState,
     listHeaders: Int,
+    onPageSettled: (position: Int) -> Unit,
     detail: @Composable (position: Int, detail: T) -> Unit,
 ) {
     val pagerState = rememberPagerState(initialPage = opened) { details.size }
+    val reportedPage = rememberSaveable { mutableIntStateOf(NO_PAGE) }
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }.collect { page ->
+            if (page != reportedPage.intValue) {
+                reportedPage.intValue = page
+                onPageSettled(page)
+            }
+        }
+    }
 
     LaunchedEffect(pagerState, listState, listHeaders) {
         // The list already shows the detail that was opened from it.
@@ -52,6 +65,8 @@ internal fun <T> DetailPager(
     }
     PaperPager(pagerState) { detail(it, details[it]) }
 }
+
+private const val NO_PAGE = -1
 
 /** The list is not on screen meanwhile, so its layout is the one it was left with. */
 private fun LazyListState.keepInSight(index: Int) {

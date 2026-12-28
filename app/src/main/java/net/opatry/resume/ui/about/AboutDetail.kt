@@ -66,6 +66,8 @@ import net.opatry.resume.ui.component.LinkedText
 import net.opatry.resume.ui.component.SheetMargin
 import net.opatry.resume.ui.component.SheetRow
 import net.opatry.resume.ui.component.paperLinkStyles
+import net.opatry.resume.ui.links.ExternalLink
+import net.opatry.resume.diagnostics.AnalyticsEvent.LinkOpen.LinkKind
 
 /**
  * The app itself: what it is for, how to write to me, where its code is, then the language, the privacy policy, the
@@ -78,7 +80,7 @@ fun AboutDetail(
     email: String,
     language: AppLanguage?,
     onBack: () -> Unit,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (ExternalLink) -> Unit,
     onLanguageSelected: (AppLanguage) -> Unit,
     onCredits: () -> Unit,
     onDeveloper: (() -> Unit)?,
@@ -118,7 +120,7 @@ fun AboutDetail(
             SheetRow(
                 position = 1,
                 title = stringResource(R.string.about_privacy_policy),
-                onClick = { onOpenLink(privacyPolicyUrl) },
+                onClick = { onOpenLink(ExternalLink(privacyPolicyUrl, LinkKind.PrivacyPolicy)) },
                 leading = { Icon(LucideIcons.ShieldCheck, contentDescription = null) },
                 trailing = { Icon(LucideIcons.ExternalLink, contentDescription = null) },
             )
@@ -228,7 +230,7 @@ private fun Purpose() {
 }
 
 @Composable
-private fun AboutActions(email: String, onOpenLink: (String) -> Unit) {
+private fun AboutActions(email: String, onOpenLink: (ExternalLink) -> Unit) {
     val mailSubject = stringResource(R.string.about_mail_subject)
     val githubUrl = stringResource(R.string.github_url)
     Column(
@@ -238,10 +240,10 @@ private fun AboutActions(email: String, onOpenLink: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(ActionSpacing),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        PaperButton(onClick = { onOpenLink("mailto:$email?subject=${Uri.encode(mailSubject)}") }) {
+        PaperButton(onClick = { onOpenLink(ExternalLink("mailto:$email?subject=${Uri.encode(mailSubject)}", LinkKind.Mail)) }) {
             IconLabel(LucideIcons.Mail, stringResource(R.string.about_write))
         }
-        PaperOutlinedButton(onClick = { onOpenLink(githubUrl) }) {
+        PaperOutlinedButton(onClick = { onOpenLink(ExternalLink(githubUrl, LinkKind.SourceCode)) }) {
             IconLabel(LucideIcons.Github, stringResource(R.string.about_source))
         }
     }

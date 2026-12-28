@@ -22,6 +22,7 @@ private fun ProfileSectionPreview(@PreviewParameter(ProfileProvider::class) prof
             pin = rememberPin(),
             reveal = ProfileReveal(isDone = true),
             onOpenLink = {},
+            onContactOpen = {},
             onOpenAbout = {},
         )
     }
@@ -36,6 +37,7 @@ private fun ProfileLargeFontPreview() {
             pin = rememberPin(),
             reveal = ProfileReveal(isDone = true),
             onOpenLink = {},
+            onContactOpen = {},
             onOpenAbout = {},
         )
     }
@@ -50,6 +52,7 @@ private fun ProfileLandscapePreview() {
             pin = rememberPin(),
             reveal = ProfileReveal(isDone = true),
             onOpenLink = {},
+            onContactOpen = {},
             onOpenAbout = {},
         )
     }

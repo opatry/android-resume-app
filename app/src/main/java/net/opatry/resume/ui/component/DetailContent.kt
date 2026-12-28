@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.opatry.resume.R
 import net.opatry.resume.designsystem.icon.LucideIcons
+import net.opatry.resume.ui.links.ExternalLink
 
 /** What stands for the logo of a job or a project on a sheet about the app. */
 @Composable
@@ -73,7 +74,7 @@ internal fun DetailContent(
     summary: String?,
     highlights: List<String>,
     onBack: () -> Unit,
-    onOpenLink: (String) -> Unit,
+    onOpenLink: (ExternalLink) -> Unit,
     actions: @Composable ColumnScope.() -> Unit,
 ) {
     val typography = MaterialTheme.typography
@@ -192,7 +193,7 @@ private fun DetailHeading(
 }
 
 @Composable
-private fun Highlight(highlight: String, onOpenLink: (String) -> Unit) {
+private fun Highlight(highlight: String, onOpenLink: (ExternalLink) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("•", style = MaterialTheme.typography.bodyLarge)
         LinkedText(highlight, onOpenLink, style = MaterialTheme.typography.bodyLarge)
