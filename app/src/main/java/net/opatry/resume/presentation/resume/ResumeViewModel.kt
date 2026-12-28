@@ -36,6 +36,8 @@ import kotlinx.coroutines.launch
 import net.opatry.resume.data.ConnectionMonitor
 import net.opatry.resume.data.EnglishNoticeRepository
 import net.opatry.resume.data.ResumeRepository
+import net.opatry.resume.diagnostics.Analytics
+import net.opatry.resume.diagnostics.AnalyticsEvent
 import net.opatry.resume.model.ResumeFailure
 import net.opatry.resume.model.ResumeRefresh
 
@@ -43,6 +45,7 @@ class ResumeViewModel(
     private val repository: ResumeRepository,
     private val connection: ConnectionMonitor,
     private val notices: EnglishNoticeRepository,
+    private val analytics: Analytics,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ResumeUiState>(ResumeUiState.Idle)
@@ -135,13 +138,16 @@ class ResumeViewModel(
     }
 
     private suspend fun refresh() {
-        val next = when (val result = repository.refresh()) {
+        val shown = _uiState.value
+        val result = repository.refresh()
+        val next = when (result) {
             is ResumeRefresh.Updated -> ResumeUiState.Ready(result.resume)
             // An answer without a resume is read as an unreadable one, for the saved copy's sake.
             ResumeRefresh.Empty -> keepingSavedOr(ResumeFailure.Unreadable, ResumeUiState.Empty)
             is ResumeRefresh.Failed -> keepingSavedOr(result.failure, ResumeUiState.Error(result.failure))
         }
         _uiState.update { next }
+        analytics.track(result.loadEvent(isShowingSaved = shown is ResumeUiState.Ready))
     }
 
     /** A refresh that fails or answers nothing keeps the saved resume on screen, marked as not up to date and why. */
@@ -152,5 +158,28 @@ class ResumeViewModel(
 }
 
 private val Offline = ResumeUiState.Error(ResumeFailure.Network)
+
+/** How a refresh that has just settled went, as the analytics plan reports it. */
+private fun ResumeRefresh.loadEvent(isShowingSaved: Boolean): AnalyticsEvent.ResumeLoad = when (this) {
+    is ResumeRefresh.Updated -> AnalyticsEvent.ResumeLoad(AnalyticsEvent.ResumeLoad.Result.Updated)
+    ResumeRefresh.Empty -> if (isShowingSaved) {
+        AnalyticsEvent.ResumeLoad(AnalyticsEvent.ResumeLoad.Result.Stale, AnalyticsEvent.ResumeLoad.Reason.Unreadable)
+    } else {
+        AnalyticsEvent.ResumeLoad(AnalyticsEvent.ResumeLoad.Result.Empty)
+    }
+
+    is ResumeRefresh.Failed -> if (isShowingSaved) {
+        AnalyticsEvent.ResumeLoad(AnalyticsEvent.ResumeLoad.Result.Stale, failure.reason())
+    } else {
+        AnalyticsEvent.ResumeLoad(AnalyticsEvent.ResumeLoad.Result.Error, failure.reason())
+    }
+}
+
+private fun ResumeFailure.reason(): AnalyticsEvent.ResumeLoad.Reason = when (this) {
+    ResumeFailure.Network -> AnalyticsEvent.ResumeLoad.Reason.Network
+    is ResumeFailure.Server -> AnalyticsEvent.ResumeLoad.Reason.Server
+    ResumeFailure.Unreadable -> AnalyticsEvent.ResumeLoad.Reason.Unreadable
+    ResumeFailure.Unexpected -> AnalyticsEvent.ResumeLoad.Reason.Unexpected
+}
 
 private const val ENGLISH_NOTICE_DELAY_MS = 1_500L

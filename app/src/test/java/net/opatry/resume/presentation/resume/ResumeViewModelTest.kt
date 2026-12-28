@@ -37,9 +37,12 @@ import net.opatry.resume.data.ResumeCache
 import net.opatry.resume.data.ResumeRepository
 import net.opatry.resume.data.OwnProjectUrl
 import net.opatry.resume.data.ResumeSourceUrl
+import net.opatry.resume.diagnostics.AnalyticsEvent
+import net.opatry.resume.diagnostics.AnalyticsEvent.ResumeLoad
 import net.opatry.resume.diagnostics.AppLogger
 import net.opatry.resume.model.ResumeFailure
 import net.opatry.resume.testing.FakePreferencesDataStore
+import net.opatry.resume.testing.RecordingAnalytics
 import net.opatry.resume.testing.MainDispatcherRule
 import net.opatry.resume.testing.RESUME_JSON
 import net.opatry.resume.testing.RecordingAppLogger
@@ -75,6 +78,7 @@ class ResumeViewModelTest {
     private val isOnline = MutableStateFlow(true)
     private val connection = ConnectionMonitor { isOnline }
     private val notices = EnglishNoticeRepository(FakePreferencesDataStore(), now = { SHOWN_AT })
+    private val analytics = RecordingAnalytics()
 
     @Test
     fun `given the resume is not loaded yet, when the screen asks for it, then it shows loading until the resume arrives`() = runTest(mainDispatcher.dispatcher) {
@@ -98,6 +102,7 @@ class ResumeViewModelTest {
             repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }, RecordingAppLogger()),
             connection,
             notices,
+            analytics,
         )
 
         // When
@@ -122,6 +127,7 @@ class ResumeViewModelTest {
             ),
             connection,
             notices,
+            analytics,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -175,6 +181,7 @@ class ResumeViewModelTest {
             ),
             connection,
             notices,
+            analytics,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -221,6 +228,7 @@ class ResumeViewModelTest {
             ),
             connection,
             notices,
+            analytics,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -288,6 +296,7 @@ class ResumeViewModelTest {
             ),
             connection,
             notices,
+            analytics,
         )
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
         viewModel.loadResume()
@@ -328,6 +337,7 @@ class ResumeViewModelTest {
             repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }, RecordingAppLogger()),
             connection,
             notices,
+            analytics,
         )
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
 
@@ -352,6 +362,7 @@ class ResumeViewModelTest {
             }),
             connection,
             notices,
+            analytics,
         )
 
         // When
@@ -375,6 +386,7 @@ class ResumeViewModelTest {
             repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }),
             connection,
             notices,
+            analytics,
         )
 
         // When
@@ -393,6 +405,7 @@ class ResumeViewModelTest {
             repositoryWith(clientWith { respond("", HttpStatusCode.ServiceUnavailable) }),
             connection,
             notices,
+            analytics,
         )
 
         // When
@@ -415,6 +428,7 @@ class ResumeViewModelTest {
             }),
             connection,
             notices,
+            analytics,
         )
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
         viewModel.loadResume()
@@ -441,6 +455,7 @@ class ResumeViewModelTest {
             ),
             connection,
             notices,
+            analytics,
         )
         viewModel.loadResume()
 
@@ -466,6 +481,7 @@ class ResumeViewModelTest {
             ),
             connection,
             notices,
+            analytics,
         )
         viewModel.loadResume()
         awaitOutcome(viewModel)
@@ -494,6 +510,7 @@ class ResumeViewModelTest {
             ),
             connection,
             notices,
+            analytics,
         )
         backgroundScope.launch { viewModel.retryWhenBackOnline() }
         viewModel.loadResume()
@@ -593,6 +610,135 @@ class ResumeViewModelTest {
         assertEquals(SHOWN_AT, notices.shownAt())
     }
 
+    @Test
+    fun `given the source answers with the resume, when it loads, then the load is measured as updated`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering(RESUME_JSON)
+
+        // When
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+
+        // Then
+        assertEquals(listOf(loaded(ResumeLoad.Result.Updated)), analytics.loads())
+    }
+
+    @Test
+    fun `given the source is unreachable, when it loads, then the load is measured as an error for the network`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = ResumeViewModel(
+            repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }),
+            connection,
+            notices,
+            analytics,
+        )
+
+        // When
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+
+        // Then
+        assertEquals(listOf(loaded(ResumeLoad.Result.Error, ResumeLoad.Reason.Network)), analytics.loads())
+    }
+
+    @Test
+    fun `given the source answers with something else, when it loads, then the load is measured as an error for an unreadable resume`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering("this is not a resume")
+
+        // When
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+
+        // Then
+        assertEquals(listOf(loaded(ResumeLoad.Result.Error, ResumeLoad.Reason.Unreadable)), analytics.loads())
+    }
+
+    @Test
+    fun `given a saved resume and no connection, when the refresh fails, then the load is measured as stale for the network`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        viewModelAnswering(RESUME_JSON).apply {
+            loadResume()
+            awaitOutcome(this)
+        }
+        analytics.events.clear()
+        val viewModel = ResumeViewModel(
+            repositoryWith(clientWith { throw UnknownHostException("jsonresume.org") }),
+            connection,
+            notices,
+            analytics,
+        )
+
+        // When
+        viewModel.loadResume()
+        viewModel.uiState.first { it is ResumeUiState.Ready && it.isStale }
+
+        // Then
+        assertEquals(listOf(loaded(ResumeLoad.Result.Stale, ResumeLoad.Reason.Network)), analytics.loads())
+    }
+
+    @Test
+    fun `given the source answers with no resume, when it loads, then the load is measured as empty`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering("{}")
+
+        // When
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+
+        // Then
+        assertEquals(listOf(loaded(ResumeLoad.Result.Empty)), analytics.loads())
+    }
+
+    @Test
+    fun `given the source answers with a server error, when it loads, then the load is measured as an error for the server`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = viewModelAnswering("", HttpStatusCode.InternalServerError)
+
+        // When
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+
+        // Then
+        assertEquals(listOf(loaded(ResumeLoad.Result.Error, ResumeLoad.Reason.Server)), analytics.loads())
+    }
+
+    @Test
+    fun `given the source fails in an unforeseen way, when it loads, then the load is measured as an unexpected error`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        val viewModel = ResumeViewModel(
+            repositoryWith(clientWith { throw IllegalStateException("boom") }),
+            connection,
+            notices,
+            analytics,
+        )
+
+        // When
+        viewModel.loadResume()
+        awaitOutcome(viewModel)
+
+        // Then
+        assertEquals(listOf(loaded(ResumeLoad.Result.Error, ResumeLoad.Reason.Unexpected)), analytics.loads())
+    }
+
+    @Test
+    fun `given a saved resume, when the refresh answers with no resume, then the load is measured as stale for an unreadable one`() = runTest(mainDispatcher.dispatcher) {
+        // Given
+        viewModelAnswering(RESUME_JSON).apply {
+            loadResume()
+            awaitOutcome(this)
+        }
+        analytics.events.clear()
+        val viewModel = viewModelAnswering("{}")
+
+        // When
+        viewModel.loadResume()
+        viewModel.uiState.first { it is ResumeUiState.Ready && it.isStale }
+
+        // Then
+        assertEquals(listOf(loaded(ResumeLoad.Result.Stale, ResumeLoad.Reason.Unreadable)), analytics.loads())
+    }
+
     private fun viewModelFollowingTheConnection() = ResumeViewModel(
         repositoryWith(
             clientWith {
@@ -603,6 +749,7 @@ class ResumeViewModelTest {
         ),
         connection,
         notices,
+        analytics,
     )
 
     /** Ktor answers on its own dispatcher, so the test waits for the load to end instead of advancing a clock. */
@@ -610,11 +757,16 @@ class ResumeViewModelTest {
         it !is ResumeUiState.Loading && !(it is ResumeUiState.Error && it.isRetrying)
     }
 
+    private fun loaded(result: ResumeLoad.Result, reason: ResumeLoad.Reason? = null): AnalyticsEvent =
+        AnalyticsEvent.ResumeLoad(result, reason)
+
+    private fun RecordingAnalytics.loads(): List<AnalyticsEvent> = events
+
     private fun repositoryWith(client: JsonResumeClient, logger: AppLogger = RecordingAppLogger()) =
         ResumeRepository(client, ResumeSourceUrl(SOURCE_URL), OwnProjectUrl("https://source.test/own-project"), ResumeCache(File(folder.root, "resume.json")), logger)
 
     private fun viewModelAnswering(
         body: String,
         status: HttpStatusCode = HttpStatusCode.OK,
-    ) = ResumeViewModel(repositoryWith(clientAnswering(body, status), RecordingAppLogger()), connection, notices)
+    ) = ResumeViewModel(repositoryWith(clientAnswering(body, status), RecordingAppLogger()), connection, notices, analytics)
 }

@@ -30,17 +30,19 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import net.opatry.resume.designsystem.theme.Desk
 import net.opatry.resume.designsystem.theme.MyResumeTheme
+import net.opatry.resume.diagnostics.Analytics
 import net.opatry.resume.diagnostics.AppLogger
 import net.opatry.resume.ui.links.LinkUriHandler
+import net.opatry.resume.ui.links.LocalLinkOpener
 import net.opatry.resume.ui.resume.ResumeScreen
 import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
     private val appLogger: AppLogger by inject()
+    private val analytics: Analytics by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().exitOnceTieLanded()
@@ -52,10 +54,10 @@ class MainActivity : ComponentActivity() {
         val barStyle = SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
 
-        val linkOpener = LinkUriHandler(context = this, logger = appLogger)
+        val linkOpener = LinkUriHandler(context = this, logger = appLogger, analytics = analytics)
         setContent {
             MyResumeTheme {
-                CompositionLocalProvider(LocalUriHandler provides linkOpener) {
+                CompositionLocalProvider(LocalLinkOpener provides linkOpener::open) {
                     Surface(color = Desk) {
                         ResumeScreen()
                     }
