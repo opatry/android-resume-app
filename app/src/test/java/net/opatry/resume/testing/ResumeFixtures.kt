@@ -24,6 +24,8 @@ package net.opatry.resume.testing
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockEngineConfig
+import io.ktor.client.engine.mock.MockRequestHandler
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
@@ -31,6 +33,8 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import net.opatry.json.resume.JsonResumeClient
 
 /** A small but realistic resume: a profile, a running job, a finished job, a project and a skill group. */
@@ -60,12 +64,16 @@ val RESUME_JSON = """
 }
 """.trimIndent()
 
-/** A client whose source answers every request with [body]. */
+/**
+ * A client whose source answers every request with [body]. [dispatcher] runs the answer: a test passes its own, so
+ * its clock waits for the answer.
+ */
 fun clientAnswering(
     body: String,
     status: HttpStatusCode = HttpStatusCode.OK,
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
     onRequest: (HttpRequestData) -> Unit = {},
-): JsonResumeClient = JsonResumeClient(HttpClient(MockEngine { request ->
+): JsonResumeClient = JsonResumeClient(HttpClient(mockEngine(dispatcher) { request ->
     onRequest(request)
     respond(
         content = body,
@@ -74,9 +82,17 @@ fun clientAnswering(
     )
 }))
 
-/** A client whose source answers each request with whatever [answer] responds. */
-fun clientWith(answer: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData): JsonResumeClient =
-    JsonResumeClient(HttpClient(MockEngine { request -> answer(request) }))
+/** A client whose source answers each request with whatever [answer] responds, on [dispatcher]. */
+fun clientWith(
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    answer: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
+): JsonResumeClient = JsonResumeClient(HttpClient(mockEngine(dispatcher) { request -> answer(request) }))
+
+private fun mockEngine(dispatcher: CoroutineDispatcher, handler: MockRequestHandler): MockEngine =
+    MockEngine(MockEngineConfig().apply {
+        this.dispatcher = dispatcher
+        addHandler(handler)
+    })
 
 /** A client whose source fails the request with [error], as a dead network would. */
 fun clientFailingWith(error: Throwable): JsonResumeClient =

@@ -23,6 +23,7 @@
 
 package net.opatry.resume.data
 
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
@@ -39,21 +40,25 @@ data class SavedResume(
 )
 
 /** The last resume the source answered, kept as its raw body in one file of the app's private storage. */
-class ResumeCache(private val file: File) {
+class ResumeCache(
+    private val file: File,
+    // A seam for tests: they run the file work on their own scheduler, so the test clock waits for it.
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) {
 
     /** The saved copy, or null when none was ever written. A file that cannot be read throws. */
-    suspend fun read(): SavedResume? = withContext(Dispatchers.IO) {
+    suspend fun read(): SavedResume? = withContext(ioDispatcher) {
         if (file.exists()) Json.decodeFromString<SavedResume>(file.readText()) else null
     }
 
-    suspend fun isSaved(): Boolean = withContext(Dispatchers.IO) { file.exists() }
+    suspend fun isSaved(): Boolean = withContext(ioDispatcher) { file.exists() }
 
     /** Forgets the saved copy, so that the next start is a first load. */
     suspend fun clear() {
-        withContext(Dispatchers.IO) { file.delete() }
+        withContext(ioDispatcher) { file.delete() }
     }
 
-    suspend fun write(saved: SavedResume) = withContext(Dispatchers.IO) {
+    suspend fun write(saved: SavedResume) = withContext(ioDispatcher) {
         file.writeText(Json.encodeToString(SavedResume.serializer(), saved))
     }
 }
