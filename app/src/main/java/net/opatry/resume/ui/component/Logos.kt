@@ -74,6 +74,7 @@ private fun ownAppLogo(name: String): Logo? = when {
     name.contains("taskfolio", ignoreCase = true) -> Logo(R.drawable.logo_taskfolio, isAppIcon = true)
     name.contains("h₂go", ignoreCase = true) -> Logo(R.drawable.logo_h2go, isAppIcon = true)
     name.contains("nafix", ignoreCase = true) -> Logo(R.drawable.logo_nafix, isAppIcon = true)
+    name.contains("shiki", ignoreCase = true) -> Logo(R.drawable.logo_shiki, isAppIcon = true)
     else -> null
 }
 
