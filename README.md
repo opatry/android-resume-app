@@ -46,7 +46,9 @@ It is also where I test ideas and keep up with what is new in Android: Kotlin, J
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_about.png" alt="It’s also my Android lab: about the app" width="24%">
 </div>
 
-[![Get Olivier Patry: Resume & Lab on Google Play](assets/GetItOnGooglePlay_Badge_Web_color_English.png)](https://play.google.com/store/apps/details?id=net.opatry.resume)
+<div align="center">
+<a href="https://play.google.com/store/apps/details?id=net.opatry.resume"><img src="assets/GetItOnGooglePlay_Badge_Web_color_English.png" alt="Get Olivier Patry: Resume & Lab on Google Play" width="250"></a>
+</div>
 
 ## Build and run
 
