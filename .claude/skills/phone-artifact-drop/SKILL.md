@@ -10,7 +10,17 @@ open on the phone, serving an APK they can install in one tap, plus screenshots 
 Two failure modes are worse than slow: handing over an artifact that isn't the commit you think it
 is, and handing over a link that silently cannot be reached.
 
-Keep everything in one throw-away directory: `DROP=$(mktemp -d)`. Never in the repository.
+Everything lives in one throw-away directory, never in the repository:
+
+- `$DROP/src`: the checkout that is built. It holds ignored local files: **never serve it**.
+- `$DROP/www`: the only directory that is served.
+
+```bash
+DROP=$(mktemp -d) && mkdir "$DROP/www" && echo "$DROP"
+```
+
+Shell variables may not survive from one command to the next: note the value of `DROP`, `PORT` and
+`HTTPS_PORT`, and set them again.
 
 ## 1. Pin the artifact to a commit, not to a build directory
 
@@ -31,7 +41,7 @@ git -C "$DROP/src" status --porcelain | wc -l         # must be 0: a clean check
 ```
 
 Name the file **with that sha**: `app-debug-<sha>.apk`. The wrong build must be un-grabbable, not just
-unlikely. Delete superseded files from the drop dir rather than leaving two.
+unlikely. Delete superseded files from `$DROP/www` rather than leaving two.
 
 ## 2. Identify the APK before you offer it
 
@@ -51,28 +61,36 @@ what changed since the build they already have.
 
 A `python3 -m http.server` on the LAN IP fails when the phone is elsewhere: different network, and the
 macOS application firewall (`socketfilterfw --getglobalstate`) blocks inbound to an unsigned
-interpreter. Let **tailscaled** be the listener:
+interpreter. Let **tailscaled** be the listener, in front of a server that only this machine reaches.
+
+Other drops may be open, from other sessions or projects: take free ports and leave theirs alone.
 
 ```bash
-tailscale ip -4 && tailscale status                   # your node + is THEIR node online?
-cp <apk> "$DROP/"
-cd "$DROP" && nohup python3 -m http.server 8123 --bind 127.0.0.1 >"$DROP/server.log" 2>&1 &
-tailscale serve --bg http://127.0.0.1:8123
-tailscale serve status                                # → https://<machine>.<tailnet>.ts.net
-timeout 25 curl -s -o /dev/null -w '%{http_code}\n' https://<machine>.<tailnet>.ts.net/
+tailscale status                                      # is THEIR phone online?
+tailscale serve status                                # HTTPS ports already taken
+lsof -nP -iTCP -sTCP:LISTEN | grep ':81[0-9][0-9]'    # local ports already taken
+
+PORT=<free local port>; HTTPS_PORT=<free HTTPS port, such as 8446>
+cp <apk> "$DROP/www/app-debug-<sha>.apk"
+nohup python3 -m http.server "$PORT" --bind 127.0.0.1 --directory "$DROP/www" >"$DROP/server.log" 2>&1 &
+echo $! > "$DROP/server.pid"
+tailscale serve --bg --https="$HTTPS_PORT" "http://127.0.0.1:$PORT"
+tailscale serve status                                # the URL: https://<machine>.<tailnet>.ts.net:<HTTPS_PORT>
+curl -s -m 25 "https://<machine>.<tailnet>.ts.net:$HTTPS_PORT/<apk file>" | shasum -a 256   # same as section 2
 ```
 
 - **Discover** the host and tailnet names every time; never hardcode them from a previous session.
 - If `tailscale status` shows their device `offline`, say so: the URL cannot resolve for them until
   they turn Tailscale on, and an unexplained timeout looks like your bug.
-- A local 200 rules out the server and the proxy config; it does not prove reachability from the phone.
+- A download that works from this machine rules out the server and the proxy config; it does not prove
+  reachability from the phone.
 - `http.server` ignores `Range`: downloads complete in one shot; do not promise resumable downloads.
 - Nothing is exposed to the LAN or the internet: the tailnet ACL decides who can connect.
 
 ## 4. The landing page does the talking
 
 Build the page from the project template, not from scratch: copy `design/drop-template.html` to
-`index.html` in the drop dir and replace every `{{PLACEHOLDER}}`:
+`$DROP/www/index.html` and replace every `{{PLACEHOLDER}}`:
 
 - `{{BUILD_TYPE}}` is `debug` or `release`, in lower case: it picks the teal or the orange tie.
 - `{{PACKAGE}}`, `{{APP_LABEL}}`, `{{SHA}}`, `{{SHA256}}`, `{{SIZE}}`, `{{APK_FILE}}` and `{{APK_LABEL}}` come from
@@ -81,10 +99,10 @@ Build the page from the project template, not from scratch: copy `design/drop-te
 - `{{SIGNER_NOTE}}` says whether the signer matches the debug fingerprint, and if not, tells them to
   uninstall the old entry first.
 - `{{CHANGES_LI}}` and `{{CHECKLIST_LI}}` are `<li>` items: what changed since their build, and what to check.
-- `{{SCREENSHOTS_FIGURES}}` are `<figure>` items for the screenshots copied into the drop dir.
+- `{{SCREENSHOTS_FIGURES}}` are `<figure>` items for the screenshots copied into `$DROP/www`.
 - `{{CLOSE_TIME}}` is when the route will be torn down (section 6).
 
-Before serving, `grep -o '{{[A-Z_0-9]*}}' index.html` must print nothing.
+Before serving, `grep -o '{{[A-Z_0-9]*}}' "$DROP/www/index.html"` must print nothing.
 Keep the APK link **first** and keep `<meta name="viewport">`: without it a phone renders the page at
 ~980 px and the link becomes a hunt.
 
@@ -95,10 +113,10 @@ stub, so a grep for the new code comes back empty on a build that has the featur
 installing the exact bytes you serve and exercising the feature:
 
 ```bash
-adb -s <serial> install -r "$DROP/app-debug-<sha>.apk"
+adb -s <serial> install -r "$DROP/www/app-debug-<sha>.apk"
 adb -s <serial> shell am force-stop net.opatry.resume.debug
 adb -s <serial> shell am start -n net.opatry.resume.debug/<activity>
-adb -s <serial> exec-out screencap -p > "$DROP/proof.png"
+adb -s <serial> exec-out screencap -p > "$DROP/www/proof.png"
 ```
 
 Tap targets from a fresh `android layout --device=<serial>` dump, not from eyeballing a screenshot.
@@ -108,9 +126,11 @@ owns the adb server: use the device that tool already has, or wait.
 
 ## 6. Teardown, and say so
 
+Close only what this drop opened: no `tailscale serve reset`, no `pkill`.
+
 ```bash
-tailscale serve --https=443 off
-pkill -f "http.server 8123"
+tailscale serve --https="$HTTPS_PORT" off
+kill "$(cat "$DROP/server.pid")"
 git -C <repo> worktree remove "$DROP/src"
 ```
 
